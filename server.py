@@ -225,6 +225,12 @@ async def images(path):
 async def css(path):
 	return send_from_directory(TEMPLATES_DIR + "/css", path)
 
+@app.route("/ruffle/<path:path>")
+async def ruffle_files(path):
+	# Locally bundled Ruffle (Flash emulator), no CDN needed
+	mimetype = "application/wasm" if path.endswith(".wasm") else None
+	return send_from_directory(TEMPLATES_DIR + "/ruffle", path, mimetype=mimetype)
+
 @app.route("/js/<path:path>")
 async def js(path):
 	return send_from_directory(TEMPLATES_DIR + "/js", path)
