@@ -7,7 +7,7 @@ import asyncio
 from flask import Flask, render_template, send_from_directory, request, redirect
 from flask import session as flasksession
 from flask.debughelpers import attach_enctype_error_multidict
-from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR, BASE_DIR, CACHE_DIR, LOGS_DIR
+from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR, BASE_DIR, CACHE_DIR, LOGS_DIR, DESKTOP_MODE, OFFLINE_MODE
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
 
@@ -96,11 +96,11 @@ async def login():
 	if request.method == 'POST':
 		flasksession['USERID'] = request.form['USERID']
 		flasksession['GAMEVERSION'] = request.form['GAMEVERSION']
-		flasksession['RUNNER'] = request.form['RUNNER']
+		flasksession['RUNNER'] = "RUFFLE" if DESKTOP_MODE else request.form['RUNNER']
 
 		uid = request.form['USERID']
 		version = request.form['GAMEVERSION']
-		runner = request.form['RUNNER']
+		runner = flasksession['RUNNER']
 		log.info(f"[LOGIN] USERID={uid}, GAMEVERSION={version}, RUNNER={runner}")
 
 		if flasksession['RUNNER'] == "RUFFLE":
@@ -112,12 +112,12 @@ async def login():
 	# Login page
 	if request.method == 'GET':
 		saves_info = all_saves_info()
-		return render_template("login.html", saves_info=saves_info, version=version_name)
+		return render_template("login.html", saves_info=saves_info, version=version_name, desktop=DESKTOP_MODE)
 
 @app.route("/reg", methods=['GET', 'POST'])
 async def new_player():
 	do_logout()
-	return render_template("new_empire.html", version=version_name, avatars=get_avatars())
+	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE)
 
 @app.route("/reg/new", methods=['POST'])
 async def new_player_register():
@@ -139,7 +139,7 @@ async def new_player_register():
 	avatar = request.values["AVATAR"]
 
 	flasksession['GAMEVERSION'] = request.form['GAMEVERSION']
-	flasksession['RUNNER'] = request.form['RUNNER']
+	flasksession['RUNNER'] = "RUFFLE" if DESKTOP_MODE else request.form['RUNNER']
 
 	if "0926" not in flasksession['GAMEVERSION']:
 		skiptutorial = 1
@@ -179,6 +179,9 @@ async def play():
 	if flasksession['USERID'] not in all_saves_userid():
 		return redirect("/")
     
+	if DESKTOP_MODE:
+		return redirect("/play/ruffle")
+
 	USERID = flasksession['USERID']
 	GAMEVERSION = flasksession['GAMEVERSION']
 	log.info(f"[PLAY] USERID={USERID}, GAMEVERSION={GAMEVERSION}")
@@ -225,6 +228,10 @@ async def images(path):
 async def css(path):
 	return send_from_directory(TEMPLATES_DIR + "/css", path)
 
+@app.route("/desktop/health")
+async def desktop_health():
+	return {"ok": True, "version": version_name}
+
 @app.route("/ruffle/<path:path>")
 async def ruffle_files(path):
 	# Locally bundled Ruffle (Flash emulator), no CDN needed
@@ -255,6 +262,8 @@ async def static_assets_loader(path):
 	# return send_from_directory(ASSETS_DIR, path)
 	if not os.path.exists(ASSETS_DIR + "/"+ path):
 		# File does not exists in provided assets
+		if OFFLINE_MODE:
+			return ("", 404)
 		if not os.path.exists(f"{ASSETS_DIR}/../download_assets/assets/{path}"):
 			# Download file from SP's CDN if it doesn't exist
 
@@ -267,15 +276,15 @@ async def static_assets_loader(path):
 			URL = f"https://static.socialpointgames.com/static/socialempires/assets/{path}"
 			try:
 				response = urllib.request.urlretrieve(URL, f"{ASSETS_DIR}/../download_assets/assets/{path}")
-			except urllib.error.HTTPError:
+			except Exception:
 				return ("", 404)
 
 			log.info(f"====== DOWNLOADED ASSET: {URL}")
-			return send_from_directory("{ASSETS_DIR}/../download_assets/assets", path)
+			return send_from_directory(f"{ASSETS_DIR}/../download_assets/assets", path)
 		else:
 			# Use downloaded CDN asset
 			log.info(f"====== USING EXTERNAL: download_assets/assets/{path}")
-			return send_from_directory("{ASSETS_DIR}/../download_assets/assets", path)
+			return send_from_directory(f"{ASSETS_DIR}/../download_assets/assets", path)
 	else:
 		# Use provided asset
 		return send_from_directory(ASSETS_DIR, path)
@@ -512,10 +521,12 @@ def image_cache(url, userid):
 			os.mkdir(CACHE_DIR)
 
 		dest = f"{userid}.png"
+		if OFFLINE_MODE or not str(url).startswith(("http://", "https://")):
+			return None
 		try:
 			response = urllib.request.urlretrieve(url, os.path.join(CACHE_DIR, dest))
-		except urllib.error.HTTPError:
-			return ("", 404)
+		except Exception:
+			return None
 		__image_cache.append(url)
 		__image_cache_filename.append(dest)
 		image_cache_save()
@@ -799,7 +810,7 @@ async def clean_assaults():
 log.info(" [+] Running server...")
 
 if __name__ == '__main__':
-	app.secret_key = 'SECRET_KEY'
+	app.secret_key = os.environ.get("SE_SECRET_KEY", 'SECRET_KEY')
 	# TODO: post to console this after running the app
 	if logging.getLogger('werkzeug').disabled:
 		log.info(f" * Running on http://{host}:{port}")

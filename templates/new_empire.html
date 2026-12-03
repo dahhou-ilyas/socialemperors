@@ -83,6 +83,7 @@
 					</div>
 					<div style="float: left">
 						<!-- RUNNER  SELECTION -->
+						{% if desktop %}<input type="hidden" id="RUNNER" name="RUNNER" value="RUFFLE">{% else %}
 						<br>
 						<b>Flash Client</b>
 						<br><br>
@@ -101,6 +102,7 @@
 								<br><br>
 							</div>
 						</div>
+						{% endif %}
 						<!-- RELEASE SELECTION -->
 						<b>Game version</b>
 						<br><br>

@@ -47,6 +47,7 @@
 						<br><br>
 						<br>
 						<!-- RUNNER  SELECTION -->
+						{% if desktop %}<input type="hidden" id="RUNNER" name="RUNNER" value="RUFFLE">{% else %}
 						<b>Flash Client</b>
 						<br><br>
 						<div style="overflow: auto; display: inblock;">
@@ -64,6 +65,7 @@
 								<br><br>
 							</div>
 						</div>
+						{% endif %}
 						<!-- RELEASE SELECTION -->
 						<b>Game version</b>
 						<br><br>
