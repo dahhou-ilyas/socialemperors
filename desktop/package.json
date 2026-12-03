@@ -29,6 +29,7 @@
     "files": [
       "main.js",
       "server-process.js",
+      "saves.js",
       "loading.html",
       "resources/icon.png"
     ],

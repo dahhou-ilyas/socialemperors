@@ -141,13 +141,16 @@ class GameServer {
   }
 
   // Stop the server and wait until the process is gone
+  async stopAndWait() {
+    if (!this.proc || this.exited) return;
+    const proc = this.proc;
+    const gone = new Promise((resolve) => proc.once('exit', resolve));
+    this.stop();
+    await Promise.race([gone, new Promise((r) => setTimeout(r, 10000))]);
+  }
+
   async restart(onLog, extraEnv = {}) {
-    if (this.proc && !this.exited) {
-      const proc = this.proc;
-      const gone = new Promise((resolve) => proc.once('exit', resolve));
-      this.stop();
-      await Promise.race([gone, new Promise((r) => setTimeout(r, 10000))]);
-    }
+    await this.stopAndWait();
     return this.start(onLog, extraEnv);
   }
 

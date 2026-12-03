@@ -6,6 +6,7 @@ const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron')
 const fs = require('fs');
 const path = require('path');
 const { GameServer } = require('./server-process');
+const { SaveManager } = require('./saves');
 
 const APP_TITLE = 'Social Empires';
 const PROJECT_URL = 'https://github.com/dahhou-ilyas/socialemperors';
@@ -167,6 +168,25 @@ function gameplayEnv() {
   return { SE_GAME_SPEED: String(settings.speed || 1), SE_HARVEST: String(settings.harvest || 1) };
 }
 
+// Reload the game window after a server restart (the port can change)
+function reloadGame(url) {
+  if (mainWindow) mainWindow.loadURL(url + (mainWindow.webContents.getURL().includes('/play') ? '/play' : '/'));
+  if (encyclopediaWindow) encyclopediaWindow.close();
+}
+
+let saveManager = null;
+async function runSaveAction(action) {
+  if (restarting) return;
+  restarting = true;
+  try {
+    await saveManager[action]();
+  } catch (err) {
+    dialog.showErrorBox('Social Empires', err.message);
+  } finally {
+    restarting = false;
+  }
+}
+
 // Speed and harvest are applied to the game config when the server starts: restart it
 let restarting = false;
 async function setGameplay(key, value) {
@@ -175,9 +195,7 @@ async function setGameplay(key, value) {
   settings = { ...settings, [key]: value };
   saveSettings(settings);
   try {
-    const url = await server.restart(null, gameplayEnv());
-    if (mainWindow) mainWindow.loadURL(url + (mainWindow.webContents.getURL().includes('/play') ? '/play' : '/'));
-    if (encyclopediaWindow) encyclopediaWindow.close();
+    reloadGame(await server.restart(null, gameplayEnv()));
   } catch (err) {
     dialog.showErrorBox('Social Empires', `Le serveur de jeu n'a pas pu redémarrer.\n\n${err.message}`);
   } finally {
@@ -278,6 +296,10 @@ function buildMenu() {
     {
       label: 'Fichiers',
       submenu: [
+        { label: 'Restaurer une sauvegarde automatique…', click: () => runSaveAction('restoreBackup') },
+        { label: 'Exporter une sauvegarde…', click: () => runSaveAction('exportSave') },
+        { label: 'Importer une sauvegarde…', click: () => runSaveAction('importSave') },
+        { type: 'separator' },
         { label: 'Ouvrir le dossier des sauvegardes', click: () => shell.openPath(path.join(server.dataDir, 'saves')) },
         { label: 'Ouvrir le dossier des mods', click: () => shell.openPath(path.join(server.dataDir, 'mods')) },
         { label: 'Ouvrir les journaux', click: () => shell.openPath(path.join(server.dataDir, 'logs')) },
@@ -318,6 +340,7 @@ async function start() {
 
   createLoadingWindow();
   server = new GameServer(app);
+  saveManager = new SaveManager(server, () => mainWindow, reloadGame, gameplayEnv);
   try {
     settings = loadSettings();
     // Static files are cached by the browser; start clean after an update
