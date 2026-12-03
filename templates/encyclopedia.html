@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8"/>
+	<title>Encyclopédie - Social Empires</title>
+	<link rel="icon" type="image/png" href="/img/icon.gif"/>
+	<style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0; font-family: 'Segoe UI', Tahoma, Verdana, sans-serif; font-size: 13px;
+			background: #f3ecd2; color: #2b2011;
+		}
+		header {
+			position: sticky; top: 0; z-index: 2; padding: 10px 14px;
+			background: linear-gradient(#9ccc2a, #7aa61d); border-bottom: 3px solid #6e5335;
+			display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+		}
+		header h1 { margin: 0 12px 0 0; font-size: 18px; }
+		header input[type=search], header select {
+			height: 28px; border: 1.5px solid #9e7747; border-radius: 5px; padding: 0 8px;
+			background: #fffbe0; font: inherit;
+		}
+		header input[type=search] { width: 220px; }
+		header label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+		.chips { display: flex; gap: 4px; }
+		.chip {
+			border: 1.5px solid #9e7747; border-radius: 14px; padding: 3px 10px; cursor: pointer;
+			background: rgb(255, 245, 131); user-select: none;
+		}
+		.chip.off { background: #e8dfb8; opacity: .6; }
+		#count { margin-left: auto; opacity: .75; }
+		main {
+			display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+			gap: 10px; padding: 14px;
+		}
+		.card {
+			background: #fffdf3; border: 2px solid #d8c48f; border-radius: 8px; padding: 6px;
+			text-align: center; cursor: pointer; transition: transform .08s, box-shadow .08s;
+		}
+		.card:hover { transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,.15); border-color: #9e7747; }
+		.thumb {
+			height: 96px; display: flex; align-items: center; justify-content: center;
+			background: #eef3dc; border-radius: 5px; margin-bottom: 5px; overflow: hidden;
+		}
+		.thumb img { max-width: 100%; max-height: 96px; }
+		.thumb .none { font-size: 34px; opacity: .3; }
+		.name { font-weight: 600; line-height: 1.2; min-height: 2.4em; }
+		.meta { font-size: 11px; opacity: .7; }
+		.race-h { border-top: 4px solid #3b7dd8; }
+		.race-t { border-top: 4px solid #7a9d2a; }
+		.race-a { border-top: 4px solid #c99a1a; }
+		.race-e { border-top: 4px solid #8c2f2f; }
+		.race-n { border-top: 4px solid #6b6b6b; }
+		#detail {
+			position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none;
+			align-items: center; justify-content: center; z-index: 5;
+		}
+		#detail.open { display: flex; }
+		#detail .box {
+			background: #fffdf3; border: 3px solid #6e5335; border-radius: 10px; width: 420px;
+			max-width: 92vw; padding: 16px; position: relative;
+		}
+		#detail .close { position: absolute; top: 6px; right: 10px; cursor: pointer; font-size: 20px; }
+		#detail h2 { margin: 0 0 4px; }
+		#detail .big { height: 150px; display: flex; align-items: center; justify-content: center; margin: 10px 0; background: #eef3dc; border-radius: 6px; }
+		#detail .big img { max-height: 150px; max-width: 100%; }
+		#detail table { width: 100%; border-collapse: collapse; }
+		#detail td { padding: 3px 4px; border-bottom: 1px solid #eadfba; }
+		#detail td:first-child { opacity: .7; width: 45%; }
+		.empty { grid-column: 1 / -1; text-align: center; padding: 40px; opacity: .6; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1>📖 Encyclopédie</h1>
+		<input id="q" type="search" placeholder="Rechercher un nom…" autofocus>
+		<div class="chips" id="races"></div>
+		<select id="kind">
+			<option value="">Unités et bâtiments</option>
+			<option value="unit">Unités</option>
+			<option value="building">Bâtiments</option>
+		</select>
+		<select id="sort">
+			<option value="level">Trier par niveau</option>
+			<option value="name">Trier par nom</option>
+			<option value="attack">Trier par attaque</option>
+			<option value="life">Trier par vie</option>
+			<option value="cost">Trier par prix</option>
+		</select>
+		<label><input type="checkbox" id="store"> En boutique</label>
+		<span id="count"></span>
+	</header>
+	<main id="grid"></main>
+	<div id="detail"><div class="box"><span class="close">×</span><div id="detailBody"></div></div></div>
+
+	<script>
+		var DATA = {{ data | tojson }};
+		var RACE_ORDER = DATA.race_order;
+		var activeRaces = new Set(RACE_ORDER);
+		var grid = document.getElementById("grid");
+
+		function esc(s) {
+			return String(s).replace(/[&<>"']/g, function (c) {
+				return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+			});
+		}
+
+		var racesBox = document.getElementById("races");
+		RACE_ORDER.forEach(function (r) {
+			var chip = document.createElement("span");
+			chip.className = "chip";
+			chip.textContent = DATA.races[r];
+			chip.onclick = function () {
+				if (activeRaces.has(r)) { activeRaces.delete(r); chip.classList.add("off"); }
+				else { activeRaces.add(r); chip.classList.remove("off"); }
+				render();
+			};
+			racesBox.appendChild(chip);
+		});
+
+		function thumb(item, cls) {
+			return item.img
+				? '<img loading="lazy" src="' + esc(item.img) + '" alt="">'
+				: '<span class="none">' + (item.kind === "unit" ? "⚔" : "🏠") + '</span>';
+		}
+
+		function render() {
+			var q = document.getElementById("q").value.trim().toLowerCase();
+			var kind = document.getElementById("kind").value;
+			var sort = document.getElementById("sort").value;
+			var store = document.getElementById("store").checked;
+			var list = DATA.items.filter(function (it) {
+				return activeRaces.has(it.race)
+					&& (!kind || it.kind === kind)
+					&& (!store || it.in_store)
+					&& (!q || it.name.toLowerCase().indexOf(q) !== -1);
+			});
+			list.sort(function (a, b) {
+				if (sort === "name") return a.name.localeCompare(b.name);
+				if (sort === "level") return a.min_level - b.min_level || a.name.localeCompare(b.name);
+				return b[sort] - a[sort] || a.name.localeCompare(b.name);
+			});
+			document.getElementById("count").textContent = list.length + " / " + DATA.items.length;
+			if (!list.length) { grid.innerHTML = '<div class="empty">Aucun résultat</div>'; return; }
+			grid.innerHTML = list.slice(0, 600).map(function (it) {
+				return '<div class="card race-' + esc(it.race) + '" data-id="' + it.id + '">'
+					+ '<div class="thumb">' + thumb(it) + '</div>'
+					+ '<div class="name">' + esc(it.name) + '</div>'
+					+ '<div class="meta">' + esc(DATA.races[it.race] || "") + ' · niv. ' + it.min_level + '</div></div>';
+			}).join("");
+		}
+
+		var byId = {};
+		DATA.items.forEach(function (it) { byId[it.id] = it; });
+
+		grid.addEventListener("click", function (e) {
+			var card = e.target.closest(".card");
+			if (!card) return;
+			var it = byId[card.dataset.id];
+			var rows = [
+				["Type", it.kind === "unit" ? "Unité" : "Bâtiment"],
+				["Civilisation", DATA.races[it.race] || ""],
+				["Catégorie", [it.category, it.subcategory].filter(Boolean).join(" › ")],
+				["Niveau requis", it.min_level],
+				["Prix", it.cost ? it.cost + " " + it.cost_type : "—"],
+				["Vie", it.life],
+				["Attaque", it.attack],
+				["Défense", it.defense]
+			];
+			if (it.kind === "unit") {
+				rows.push(["Vitesse", it.speed], ["Portée", it.range], ["Volant", it.flying ? "Oui" : "Non"]);
+			} else {
+				rows.push(["Taille", it.size]);
+			}
+			rows.push(["En boutique", it.in_store ? "Oui" : "Non"], ["ID", it.id]);
+			rows = rows.filter(function (r) { return r[1] !== "" && r[1] !== null; });
+			document.getElementById("detailBody").innerHTML =
+				'<h2>' + esc(it.name) + '</h2>'
+				+ '<div class="big">' + thumb(it) + '</div>'
+				+ '<table>' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join("") + '</table>';
+			document.getElementById("detail").classList.add("open");
+		});
+
+		document.getElementById("detail").addEventListener("click", function (e) {
+			if (e.target.id === "detail" || e.target.classList.contains("close")) this.classList.remove("open");
+		});
+		document.addEventListener("keydown", function (e) {
+			if (e.key === "Escape") document.getElementById("detail").classList.remove("open");
+		});
+		["q", "kind", "sort", "store"].forEach(function (id) {
+			document.getElementById(id).addEventListener("input", render);
+		});
+		render();
+	</script>
+</body>
+</html>

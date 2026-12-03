@@ -162,6 +162,26 @@ function setSetting(key, value) {
   applySettings(true);
 }
 
+let encyclopediaWindow = null;
+
+function openEncyclopedia() {
+  if (encyclopediaWindow) {
+    encyclopediaWindow.focus();
+    return;
+  }
+  encyclopediaWindow = new BrowserWindow({
+    width: 1000,
+    height: 760,
+    title: 'Encyclopédie - Social Empires',
+    autoHideMenuBar: true,
+    backgroundColor: '#f3ecd2',
+    icon: path.join(__dirname, 'resources', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  encyclopediaWindow.on('closed', () => (encyclopediaWindow = null));
+  encyclopediaWindow.loadURL(server.url + '/encyclopedia');
+}
+
 function buildMenu() {
   const quality = (label, value) => ({
     label,
@@ -174,6 +194,7 @@ function buildMenu() {
       label: 'Jeu',
       submenu: [
         { label: 'Écran de connexion', accelerator: 'CmdOrCtrl+H', click: () => mainWindow && mainWindow.loadURL(server.url + '/') },
+        { label: 'Encyclopédie', accelerator: 'CmdOrCtrl+E', click: () => openEncyclopedia() },
         { label: 'Recharger', accelerator: 'F5', click: () => mainWindow && mainWindow.reload() },
         { type: 'separator' },
         { label: 'Plein écran', role: 'togglefullscreen', accelerator: 'F11' },

@@ -39,6 +39,7 @@
 		<img src="/img/icon.gif" alt="">
 		<span><b>{{save_info.name}}</b> &middot; niveau {{save_info.level}}</span>
 		<span class="version">{{ version }}</span>
+		<a class="push" href="/encyclopedia" target="_blank">📖 Encyclopédie</a>
 		<a href="/">Changer d'empire</a>
 	</div>
 	<style>
@@ -51,8 +52,9 @@
 		}
 		#desktopBar img { height: 20px; }
 		#desktopBar .version { opacity: .65; font-size: 11px; }
+		#desktopBar a.push { margin-left: auto; }
 		#desktopBar a {
-			margin-left: auto; color: #2b2011; text-decoration: none; padding: 2px 8px;
+			color: #2b2011; text-decoration: none; padding: 2px 8px;
 			background: rgb(255, 245, 131); border: 1.5px solid #9e7747; border-radius: 5px;
 		}
 		#desktopBar a:hover { background: rgb(250, 237, 90); }

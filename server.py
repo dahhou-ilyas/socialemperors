@@ -230,6 +230,11 @@ async def images(path):
 async def css(path):
 	return send_from_directory(TEMPLATES_DIR + "/css", path)
 
+@app.route("/encyclopedia")
+async def encyclopedia():
+	from encyclopedia import get_encyclopedia
+	return render_template("encyclopedia.html", data=get_encyclopedia())
+
 @app.route("/desktop/health")
 async def desktop_health():
 	return {"ok": True, "version": version_name}
