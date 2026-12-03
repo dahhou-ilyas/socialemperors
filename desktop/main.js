@@ -276,8 +276,14 @@ async function start() {
   createLoadingWindow();
   server = new GameServer(app);
   try {
-    const url = await server.start();
     settings = loadSettings();
+    // Static files are cached by the browser; start clean after an update
+    if (settings.appVersion !== app.getVersion()) {
+      await session.defaultSession.clearCache();
+      settings = { ...settings, appVersion: app.getVersion() };
+      saveSettings(settings);
+    }
+    const url = await server.start();
     buildMenu();
     createMainWindow(url);
   } catch (err) {

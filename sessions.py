@@ -20,7 +20,7 @@ from version import migrate_loaded_save
 from constants import Constant
 from get_game_config import get_game_config
 from avatars import assign_random_avatar
-from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR
+from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR, OFFLINE_MODE
 from jsonio import load_json, write_json_atomic
 
 __villages = {}  # ALL static neighbors (excluding friend/ and enemy/)
@@ -720,7 +720,7 @@ def pvp_get_ranks():
 	for userid in all_saves_userid():
 		info = session(userid)["playerInfo"]
 		ranks.append({
-			"img": info["pic"] if info["pic"] != "" else "/img/profile/default.jpg",
+			"img": client_pic(info["pic"]),
 			"name": info["name"],
 			"honor": info["honor_points"],
 			"w": info["attacks_won"],
@@ -775,10 +775,18 @@ def fb_friends_str(USERID: str):
 
 	return friends
 
+DEFAULT_PIC = "/img/profile/default.jpg"
+
+def client_pic(pic):
+	# Picture URL for the game client: no internet pictures when playing offline
+	if not pic:
+		return DEFAULT_PIC
+	if OFFLINE_MODE and pic.startswith(("http://", "https://")):
+		return DEFAULT_PIC
+	return pic
+
 def fb_friend_info(playerInfo):
-	pic = "/img/profile/default.jpg"
-	if playerInfo["pic"]:
-		pic = playerInfo["pic"]
+	pic = client_pic(playerInfo["pic"])
 
 	return {
 		"uid": playerInfo["pid"],

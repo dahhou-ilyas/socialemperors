@@ -13,6 +13,31 @@ from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR, BASE_DIR, CACHE_DIR, LOG
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
 
+# Browser cache for static files. Game assets never change, so the client
+# keeps them instead of asking the server again on every load.
+_CACHE_RULES = (
+	("/default01.static.socialpointgames.com/", 30 * 86400),
+	("/ruffle/", 86400),
+	("/img/", 3600),
+	("/css/", 3600),
+	("/js/", 3600),
+)
+
+@app.after_request
+def _static_cache_headers(response):
+	if response.status_code not in (200, 304) or request.method != "GET":
+		return response
+	path = request.path
+	if path.startswith("/ruffle/") and path.endswith(".wasm"):
+		# the wasm file name carries a content hash
+		response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+		return response
+	for prefix, max_age in _CACHE_RULES:
+		if path.startswith(prefix):
+			response.headers["Cache-Control"] = f"public, max-age={max_age}"
+			break
+	return response
+
 # SILENCE FLASK BUT NOT SERVER LOGGER
 logging.getLogger('werkzeug').disabled = True        # False enables flask logging
 
@@ -563,9 +588,22 @@ async def get_game_config_response():
 	#log.info(f"get_game_config: USERID: {USERID}. --", request.values)
 	
 	config_refresh(timestamp_now())
+	return _signed_game_config(language)
 
+# The game config is ~2 MB of JSON: serialize and sign it once per language and config change
+__signed_config_cache = {}
+
+def _signed_game_config(language):
 	from localization import localize_config
-	return construct_hash_and_payload(localize_config(get_game_config(), language))
+	from get_game_config import config_generation
+	key = (language, config_generation())
+	payload = __signed_config_cache.get(key)
+	if payload is None:
+		if len(__signed_config_cache) > 8:
+			__signed_config_cache.clear()
+		payload = construct_hash_and_payload(localize_config(get_game_config(), language))
+		__signed_config_cache[key] = payload
+	return payload
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php", methods=['POST'])
 async def get_player_info_response():
