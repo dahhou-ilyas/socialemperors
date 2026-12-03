@@ -41,7 +41,10 @@
     "asar": true,
     "compression": "normal",
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "zip"
+      ],
       "icon": "resources/icon.ico"
     },
     "nsis": {
@@ -51,14 +54,25 @@
       "shortcutName": "Social Empires"
     },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Game",
-      "icon": "resources/icon.png"
+      "icon": "resources/icon.png",
+      "executableName": "social-empires"
     },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "category": "public.app-category.strategy-games",
       "icon": "resources/icon.png"
-    }
+    },
+    "publish": null,
+    "artifactName": "Social-Empires-${version}-${os}-${arch}.${ext}"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dahhou-ilyas/socialemperors.git"
   }
 }
