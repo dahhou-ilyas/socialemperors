@@ -33,6 +33,7 @@
 					<!-- NEW PLAYER REGISTRATION -->
 					<b>Create a New Save</b>
 					<br><br>
+					{% if error %}<div style="color:#a30000; background:#ffe3e3; border:1px solid #e39a9a; padding:6px 8px; margin-bottom:10px; max-width:330px;">{{ error }}</div>{% endif %}
 					<div style="float: left">
 						<label>Player Name:</label>
 						<input type="text" id="playername" name="playername" placeholder="Emperor" minlength="3" maxlength="16" title="Player Name must be between 3-16 characters, spaces are allowed but no special characters" required/>

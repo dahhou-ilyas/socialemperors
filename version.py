@@ -150,7 +150,7 @@ def fix_bought_units(maps, privateState):
 		# race check
 		ignored_race = "t"
 		if race == "t":
-			ignored_race == "h"
+			ignored_race = "h"
 
 		# items:
 		for item in map["items"]:
@@ -545,7 +545,8 @@ def save_reset_stuff(save, player_visiting_own_save = False):
 			if temp // 604800 != last_darts_reset // 604800:
 				privateState["timeStampDartsReset"] = 0
 
-		check_quest_times(map["lastQuestTimes"], now)
+		for _map in save["maps"]:
+			check_quest_times(_map.get("lastQuestTimes", []), now)
 		check_animals(save)
 		check_si_buildings(save)
 		daily_bonus_process(save, now)

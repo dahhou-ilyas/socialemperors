@@ -1064,7 +1064,7 @@ def cmd_set_strategy(player, cmd, args, gameversion, last_town_id):
 	# strategy
 	strategy = args[0]
 
-	save["privateState"]["strategy"] = strategy
+	player["privateState"]["strategy"] = strategy
 
 	return True
 

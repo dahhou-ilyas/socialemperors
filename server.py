@@ -1,6 +1,8 @@
 import os
 import json
-import urllib
+import urllib.parse
+import urllib.request
+import urllib.error
 import logging
 import asyncio
 
@@ -117,7 +119,7 @@ async def login():
 @app.route("/reg", methods=['GET', 'POST'])
 async def new_player():
 	do_logout()
-	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE)
+	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE, error=request.args.get("error"))
 
 @app.route("/reg/new", methods=['POST'])
 async def new_player_register():
@@ -127,9 +129,7 @@ async def new_player_register():
 
 	result = check_player_name(request.values["playername"])
 	if not result["ok"]:
-		# TODO: show msg to user
-		#log.info(result["msg"])
-		return redirect("/reg")
+		return redirect("/reg?" + urllib.parse.urlencode({"error": result["msg"]}))
 
 	playername = request.values["playername"].strip()
 	# skiptutorial = 0
