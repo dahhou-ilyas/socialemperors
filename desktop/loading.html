@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'">
+  <title>Social Empires</title>
+  <style>
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #8cc63f, #4f7d1f);
+      font-family: 'Segoe UI', Tahoma, Verdana, sans-serif; color: #fff; user-select: none;
+      border: 3px solid #6e5335; box-sizing: border-box; -webkit-app-region: drag;
+    }
+    img { width: 96px; height: 96px; margin-bottom: 14px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+    h1 { margin: 0 0 6px; font-size: 22px; text-shadow: 0 2px 2px rgba(0,0,0,.4); }
+    p { margin: 0 0 16px; font-size: 13px; opacity: .9; }
+    .bar { width: 240px; height: 8px; border-radius: 4px; background: rgba(0,0,0,.25); overflow: hidden; }
+    .bar::after {
+      content: ''; display: block; width: 40%; height: 100%; border-radius: 4px;
+      background: #ffd34d; animation: slide 1.2s ease-in-out infinite;
+    }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  </style>
+</head>
+<body>
+  <img src="resources/icon.png" alt="">
+  <h1>Social Empires</h1>
+  <p>Démarrage du serveur de jeu…</p>
+  <div class="bar"></div>
+</body>
+</html>

@@ -1,0 +1,197 @@
+// Social Empires desktop app.
+// Starts the local game server, then shows the game in its own window
+// with the bundled Ruffle player. No browser, no Flash Player, no internet.
+
+const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
+const path = require('path');
+const { GameServer } = require('./server-process');
+
+const APP_TITLE = 'Social Empires';
+const PROJECT_URL = 'https://github.com/dahhou-ilyas/socialemperors';
+
+let mainWindow = null;
+let loadingWindow = null;
+let server = null;
+
+// Ruffle renders with WebGL/WebGPU: use the GPU even on blocklisted drivers,
+// the software fallback is much slower.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+  app.whenReady().then(start);
+}
+
+function isLocal(url) {
+  return server && url.startsWith(server.url);
+}
+
+function createLoadingWindow() {
+  loadingWindow = new BrowserWindow({
+    width: 420,
+    height: 260,
+    frame: false,
+    resizable: false,
+    show: false,
+    backgroundColor: '#669C2C',
+    icon: path.join(__dirname, 'resources', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  loadingWindow.loadFile(path.join(__dirname, 'loading.html'));
+  loadingWindow.once('ready-to-show', () => loadingWindow.show());
+}
+
+function createMainWindow(url) {
+  mainWindow = new BrowserWindow({
+    width: 1100,
+    height: 860,
+    minWidth: 800,
+    minHeight: 640,
+    show: false,
+    title: APP_TITLE,
+    backgroundColor: '#669C2C',
+    icon: path.join(__dirname, 'resources', 'icon.png'),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      backgroundThrottling: false, // keep timers running while the window is in the background
+      spellcheck: false,
+    },
+  });
+
+  mainWindow.webContents.setWindowOpenHandler(({ url: target }) => {
+    if (isLocal(target)) {
+      // In-game popups (PVP ranking, potions, hire friends) open in app windows
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          parent: mainWindow,
+          width: 820,
+          height: 700,
+          autoHideMenuBar: true,
+          icon: path.join(__dirname, 'resources', 'icon.png'),
+          webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+        },
+      };
+    }
+    if (/^https?:\/\//.test(target)) shell.openExternal(target);
+    return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, target) => {
+    if (!isLocal(target)) {
+      event.preventDefault();
+      if (/^https?:\/\//.test(target)) shell.openExternal(target);
+    }
+  });
+
+  mainWindow.on('page-title-updated', (event) => {
+    event.preventDefault();
+    mainWindow.setTitle(APP_TITLE);
+  });
+
+  mainWindow.once('ready-to-show', () => {
+    if (loadingWindow) {
+      loadingWindow.destroy();
+      loadingWindow = null;
+    }
+    mainWindow.show();
+  });
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  mainWindow.loadURL(url + '/');
+}
+
+function buildMenu() {
+  const template = [
+    {
+      label: 'Jeu',
+      submenu: [
+        { label: 'Écran de connexion', accelerator: 'CmdOrCtrl+H', click: () => mainWindow && mainWindow.loadURL(server.url + '/') },
+        { label: 'Recharger', accelerator: 'F5', click: () => mainWindow && mainWindow.reload() },
+        { type: 'separator' },
+        { label: 'Plein écran', role: 'togglefullscreen', accelerator: 'F11' },
+        { label: 'Zoom avant', role: 'zoomIn', accelerator: 'CmdOrCtrl+=' },
+        { label: 'Zoom arrière', role: 'zoomOut', accelerator: 'CmdOrCtrl+-' },
+        { label: 'Taille réelle', role: 'resetZoom', accelerator: 'CmdOrCtrl+0' },
+        { type: 'separator' },
+        { label: 'Quitter', role: 'quit' },
+      ],
+    },
+    {
+      label: 'Fichiers',
+      submenu: [
+        { label: 'Ouvrir le dossier des sauvegardes', click: () => shell.openPath(path.join(server.dataDir, 'saves')) },
+        { label: 'Ouvrir le dossier des mods', click: () => shell.openPath(path.join(server.dataDir, 'mods')) },
+        { label: 'Ouvrir les journaux', click: () => shell.openPath(path.join(server.dataDir, 'logs')) },
+        { label: 'Modifier la configuration du serveur', click: () => shell.openPath(path.join(server.dataDir, 'server_config.json')) },
+      ],
+    },
+    {
+      label: 'Aide',
+      submenu: [
+        { label: 'Projet sur GitHub', click: () => shell.openExternal(PROJECT_URL) },
+        { label: 'Outils de développement', accelerator: 'CmdOrCtrl+Shift+I', role: 'toggleDevTools' },
+        {
+          label: 'À propos',
+          click: () =>
+            dialog.showMessageBox(mainWindow, {
+              type: 'info',
+              title: APP_TITLE,
+              message: `${APP_TITLE} ${app.getVersion()}`,
+              detail:
+                'Version desktop du projet de préservation Social Emperors.\n' +
+                'Serveur de jeu local + lecteur Flash Ruffle intégré.\n\n' +
+                `Données : ${server.dataDir}\n\nLicence GPL v3.`,
+            }),
+        },
+      ],
+    },
+  ];
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+async function start() {
+  // Block every request that does not go to the local game server.
+  session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
+    const u = details.url;
+    const allowed = u.startsWith('http://127.0.0.1:') || u.startsWith('file:') || u.startsWith('devtools:') || u.startsWith('data:') || u.startsWith('blob:');
+    callback({ cancel: !allowed });
+  });
+
+  createLoadingWindow();
+  server = new GameServer(app);
+  try {
+    const url = await server.start();
+    buildMenu();
+    createMainWindow(url);
+  } catch (err) {
+    if (loadingWindow) loadingWindow.destroy();
+    dialog.showErrorBox(
+      'Social Empires - erreur de démarrage',
+      `Le serveur de jeu n'a pas pu démarrer.\n\n${err.message}\n\nJournal : ${path.join(app.getPath('userData'), 'logs', 'server.log')}`
+    );
+    server.stop();
+    app.quit();
+  }
+}
+
+app.on('window-all-closed', () => {
+  app.quit();
+});
+
+app.on('before-quit', () => {
+  if (server) server.stop();
+});
