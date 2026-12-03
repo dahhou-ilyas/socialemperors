@@ -315,7 +315,38 @@ def apply_shop_rotation(ts, refresh = False):
 
 	random.setstate(_rng)
 
+def _scaled(value, factor):
+	# scale a config number, keeping its type (numbers are often stored as strings)
+	try:
+		num = float(value)
+	except (TypeError, ValueError):
+		return value
+	out = num * factor
+	out = int(round(out)) if float(out).is_integer() or abs(out) >= 10 else round(out, 2)
+	return str(out) if isinstance(value, str) else out
+
+def apply_gameplay(speed, harvest):
+	# speed: production and training go `speed` times faster
+	# harvest: production buildings give `harvest` times more resources
+	speed = max(1.0, min(10.0, float(speed)))
+	harvest = max(1.0, min(10.0, float(harvest)))
+	if speed == 1 and harvest == 1:
+		return
+	for item in __game_config["items"]:
+		producer = item.get("type") == "b" and float(item.get("collect") or 0) > 0
+		if speed != 1:
+			for key in ("training_time", "sm_training_time"):
+				if item.get(key):
+					item[key] = _scaled(item[key], 1 / speed)
+			if producer and float(item.get("activation") or 0) > 0:
+				item["activation"] = _scaled(item["activation"], 1 / speed)
+		if harvest != 1 and producer:
+			item["collect"] = _scaled(item["collect"], harvest)
+	log.info(f" * Gameplay: speed x{speed:g}, harvest x{harvest:g}")
+
 def apply_server_config():
+	gameplay = get_server_config().get("gameplay", {})
+	apply_gameplay(os.environ.get("SE_GAME_SPEED", gameplay.get("speed", 1)), os.environ.get("SE_HARVEST", gameplay.get("harvest", 1)))
 	__game_config["globals"]["PVP_TIMER_SECONDS"] = int(get_server_config()["pvp"]["time_limit_minutes"] * 60)
 	cap_mult = max(1, min(10000, int(get_server_config()["pvp"]["resource_cap_multiplier"])))
 

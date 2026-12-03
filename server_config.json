@@ -35,6 +35,11 @@
 
 		]
 	},
+	"gameplay":
+	{
+		"speed":							1,
+		"harvest":							1
+	},
 	"misc": 
 	{
 		"language":							"en",

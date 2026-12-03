@@ -119,7 +119,7 @@ function createMainWindow(url) {
 }
 
 // Display settings (also mirrored in the page's localStorage, read by ruffle.html)
-const DEFAULT_SETTINGS = { quality: 'high', fit: true, lang: 'fr' };
+const DEFAULT_SETTINGS = { quality: 'high', fit: true, lang: 'fr', speed: 1, harvest: 1 };
 
 function settingsPath() {
   return path.join(app.getPath('userData'), 'desktop-settings.json');
@@ -163,6 +163,29 @@ function setSetting(key, value) {
   applySettings(true);
 }
 
+function gameplayEnv() {
+  return { SE_GAME_SPEED: String(settings.speed || 1), SE_HARVEST: String(settings.harvest || 1) };
+}
+
+// Speed and harvest are applied to the game config when the server starts: restart it
+let restarting = false;
+async function setGameplay(key, value) {
+  if (restarting || Number(settings[key]) === value) return;
+  restarting = true;
+  settings = { ...settings, [key]: value };
+  saveSettings(settings);
+  try {
+    const url = await server.restart(null, gameplayEnv());
+    if (mainWindow) mainWindow.loadURL(url + (mainWindow.webContents.getURL().includes('/play') ? '/play' : '/'));
+    if (encyclopediaWindow) encyclopediaWindow.close();
+  } catch (err) {
+    dialog.showErrorBox('Social Empires', `Le serveur de jeu n'a pas pu redémarrer.\n\n${err.message}`);
+  } finally {
+    restarting = false;
+    buildMenu();
+  }
+}
+
 let encyclopediaWindow = null;
 
 function openEncyclopedia() {
@@ -195,6 +218,12 @@ function buildMenu() {
     type: 'radio',
     checked: settings.lang === value,
     click: () => setSetting('lang', value),
+  });
+  const gameplay = (label, key, value) => ({
+    label,
+    type: 'radio',
+    checked: Number(settings[key]) === value,
+    click: () => setGameplay(key, value),
   });
   const template = [
     {
@@ -230,6 +259,20 @@ function buildMenu() {
         { label: 'Langue du jeu', enabled: false },
         language('Français', 'fr'),
         language('English', 'en'),
+      ],
+    },
+    {
+      label: 'Partie',
+      submenu: [
+        { label: 'Vitesse de production et d\'entraînement', enabled: false },
+        gameplay('Normale (x1)', 'speed', 1),
+        gameplay('Rapide (x2)', 'speed', 2),
+        gameplay('Très rapide (x4)', 'speed', 4),
+        { type: 'separator' },
+        { label: 'Ressources récoltées', enabled: false },
+        gameplay('Normales (x1)', 'harvest', 1),
+        gameplay('Abondantes (x2)', 'harvest', 2),
+        gameplay('Très abondantes (x3)', 'harvest', 3),
       ],
     },
     {
@@ -283,7 +326,7 @@ async function start() {
       settings = { ...settings, appVersion: app.getVersion() };
       saveSettings(settings);
     }
-    const url = await server.start();
+    const url = await server.start(null, gameplayEnv());
     buildMenu();
     createMainWindow(url);
   } catch (err) {

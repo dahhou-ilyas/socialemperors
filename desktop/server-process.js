@@ -69,7 +69,24 @@ class GameServer {
     return this.app.getPath('userData');
   }
 
-  async start(onLog) {
+  // Kept between launches so the login session survives a server restart
+  secretKey() {
+    const file = path.join(this.dataDir, 'secret.key');
+    try {
+      const key = fs.readFileSync(file, 'utf-8').trim();
+      if (key.length >= 32) return key;
+    } catch (e) {
+      // first launch
+    }
+    const key = crypto.randomBytes(24).toString('hex');
+    fs.mkdirSync(this.dataDir, { recursive: true });
+    fs.writeFileSync(file, key, { mode: 0o600 });
+    return key;
+  }
+
+  async start(onLog, extraEnv = {}) {
+    this.exited = false;
+    this.logTail = [];
     this.port = await findFreePort(5050);
     const { command, args, cwd } = serverCommand(this.app);
 
@@ -87,7 +104,8 @@ class GameServer {
         SE_DATA_DIR: this.dataDir,
         SE_HOST: HOST,
         SE_PORT: String(this.port),
-        SE_SECRET_KEY: crypto.randomBytes(24).toString('hex'),
+        SE_SECRET_KEY: this.secretKey(),
+        ...extraEnv,
         PYTHONIOENCODING: 'utf-8',
         PYTHONUNBUFFERED: '1',
       },
@@ -120,6 +138,17 @@ class GameServer {
       await new Promise((r) => setTimeout(r, 300));
     }
     throw new Error('The game server did not start in time.\n\n' + this.logTail.slice(-15).join('\n'));
+  }
+
+  // Stop the server and wait until the process is gone
+  async restart(onLog, extraEnv = {}) {
+    if (this.proc && !this.exited) {
+      const proc = this.proc;
+      const gone = new Promise((resolve) => proc.once('exit', resolve));
+      this.stop();
+      await Promise.race([gone, new Promise((r) => setTimeout(r, 10000))]);
+    }
+    return this.start(onLog, extraEnv);
   }
 
   stop() {
