@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+# Only build the latest push of a branch
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     strategy:
