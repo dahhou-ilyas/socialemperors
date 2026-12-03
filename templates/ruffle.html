@@ -9,10 +9,58 @@
 		<link rel="icon" type="image/png" href="/img/icon.gif"/>
 		<script src="/js/external_interface.js"></script>
 		<!-- Ruffle is bundled locally so the game works offline -->
-		<script>window.RufflePlayer = window.RufflePlayer || {}; window.RufflePlayer.config = { publicPath: "/ruffle/", polyfills: false, autoplay: "on", unmuteOverlay: "hidden", splashScreen: false, contextMenu: "rightClickOnly" };</script>
+		<script>
+			// Display settings, saved per computer (changed from the desktop app menu)
+			var seQuality = localStorage.getItem("se_quality") || "high";   // high | medium | low
+			var seFit = {% if desktop %}localStorage.getItem("se_fit") !== "original"{% else %}false{% endif %};
+			window.RufflePlayer = window.RufflePlayer || {};
+			window.RufflePlayer.config = {
+				publicPath: "/ruffle/",
+				polyfills: false,
+				autoplay: "on",
+				unmuteOverlay: "hidden",
+				splashScreen: false,
+				contextMenu: "rightClickOnly",
+				quality: seQuality,
+				// The game prints thousands of trace lines: only log errors
+				logLevel: "error",
+				// Long loading frames (big maps) must not trigger the "script is slow" error
+				maxExecutionDuration: 30,
+				letterbox: "on",
+				openUrlMode: "allow"
+			};
+		</script>
 		<script src="/ruffle/ruffle.js"></script>
 	</head>
-	<body style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
+	<body class="{% if desktop %}desktop{% endif %}" style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
+	{% if desktop %}
+	<!-- DESKTOP TOP BAR -->
+	<div id="desktopBar">
+		<img src="/img/icon.gif" alt="">
+		<span><b>{{save_info.name}}</b> &middot; niveau {{save_info.level}}</span>
+		<span class="version">{{ version }}</span>
+		<a href="/">Changer d'empire</a>
+	</div>
+	<style>
+		html, body.desktop { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #669C2C; }
+		body.desktop #header, body.desktop #gameBar, body.desktop > center > br { display: none; }
+		#desktopBar {
+			height: 30px; display: flex; align-items: center; gap: 12px; padding: 0 10px;
+			background: linear-gradient(#9ccc2a, #7aa61d); border-bottom: 3px solid #6e5335;
+			font-size: 13px; color: #2b2011; box-sizing: content-box;
+		}
+		#desktopBar img { height: 20px; }
+		#desktopBar .version { opacity: .65; font-size: 11px; }
+		#desktopBar a {
+			margin-left: auto; color: #2b2011; text-decoration: none; padding: 2px 8px;
+			background: rgb(255, 245, 131); border: 1.5px solid #9e7747; border-radius: 5px;
+		}
+		#desktopBar a:hover { background: rgb(250, 237, 90); }
+		body.desktop.fit #ruffle ruffle-player { width: 100vw !important; height: calc(100vh - 33px) !important; display: block; }
+		body.desktop:not(.fit) #ruffle { margin-top: 12px; }
+	</style>
+	<script>if (seFit) document.body.classList.add("fit");</script>
+	{% endif %}
 	<center>
 		<!-- SESSION HEADER -->
 		<div id="header" style="width: 760px; margin-top: 50px;">

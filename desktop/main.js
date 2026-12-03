@@ -3,6 +3,7 @@
 // with the bundled Ruffle player. No browser, no Flash Player, no internet.
 
 const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const { GameServer } = require('./server-process');
 
@@ -111,10 +112,63 @@ function createMainWindow(url) {
     mainWindow = null;
   });
 
+  // Push the saved display settings into the page before the game starts
+  mainWindow.webContents.on('did-finish-load', () => applySettings(false));
+
   mainWindow.loadURL(url + '/');
 }
 
+// Display settings (also mirrored in the page's localStorage, read by ruffle.html)
+const DEFAULT_SETTINGS = { quality: 'high', fit: true };
+
+function settingsPath() {
+  return path.join(app.getPath('userData'), 'desktop-settings.json');
+}
+
+function loadSettings() {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(fs.readFileSync(settingsPath(), 'utf-8')) };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveSettings(settings) {
+  try {
+    fs.writeFileSync(settingsPath(), JSON.stringify(settings, null, 2));
+  } catch {
+    // not critical
+  }
+}
+
+let settings = DEFAULT_SETTINGS;
+
+async function applySettings(reload) {
+  if (!mainWindow) return;
+  const js =
+    `localStorage.setItem('se_quality', ${JSON.stringify(settings.quality)});` +
+    `localStorage.setItem('se_fit', ${JSON.stringify(settings.fit ? 'fit' : 'original')});`;
+  try {
+    await mainWindow.webContents.executeJavaScript(js);
+  } catch {
+    // page not ready yet
+  }
+  if (reload && mainWindow.webContents.getURL().includes('/play')) mainWindow.reload();
+}
+
+function setSetting(key, value) {
+  settings = { ...settings, [key]: value };
+  saveSettings(settings);
+  applySettings(true);
+}
+
 function buildMenu() {
+  const quality = (label, value) => ({
+    label,
+    type: 'radio',
+    checked: settings.quality === value,
+    click: () => setSetting('quality', value),
+  });
   const template = [
     {
       label: 'Jeu',
@@ -128,6 +182,22 @@ function buildMenu() {
         { label: 'Taille réelle', role: 'resetZoom', accelerator: 'CmdOrCtrl+0' },
         { type: 'separator' },
         { label: 'Quitter', role: 'quit' },
+      ],
+    },
+    {
+      label: 'Affichage',
+      submenu: [
+        {
+          label: 'Adapter le jeu à la fenêtre',
+          type: 'checkbox',
+          checked: settings.fit,
+          click: (item) => setSetting('fit', item.checked),
+        },
+        { type: 'separator' },
+        { label: 'Qualité graphique', enabled: false },
+        quality('Haute', 'high'),
+        quality('Moyenne (plus rapide)', 'medium'),
+        quality('Basse (PC modestes)', 'low'),
       ],
     },
     {
@@ -175,6 +245,7 @@ async function start() {
   server = new GameServer(app);
   try {
     const url = await server.start();
+    settings = loadSettings();
     buildMenu();
     createMainWindow(url);
   } catch (err) {
