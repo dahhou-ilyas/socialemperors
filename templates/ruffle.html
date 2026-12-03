@@ -12,6 +12,7 @@
 		<script>
 			// Display settings, saved per computer (changed from the desktop app menu)
 			var seQuality = localStorage.getItem("se_quality") || "high";   // high | medium | low
+			var seLang = localStorage.getItem("se_lang") || "{{ default_lang }}";  // en | fr
 			var seFit = {% if desktop %}localStorage.getItem("se_fit") !== "original"{% else %}false{% endif %};
 			window.RufflePlayer = window.RufflePlayer || {};
 			window.RufflePlayer.config = {
@@ -160,7 +161,7 @@
 						&skiphash12341=notnull&brk=0\
 						&fb_sig_user={{save_info.userid}}&brk=0\
 						&user_key=123456789&brk=0\
-						&language=en&brk=0\
+						&language=' + seLang + '&brk=0\
 						&accessToken=AAABbZAm0wdMUBALsOrR0Ho68CLjaOT8SV3vftKg9mbo1zZColaW5FljRVaLxPGxXXnm1M98mTZCAttcQ4GHwvSyXfsyxYmvKMH8Hmn5iliSPnjvIsZA6&brk=0\
 						&sex=m&brk=0\
 						&lastLoggedIn={{save_info.last_logged_in}}&brk=0\

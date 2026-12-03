@@ -37,6 +37,7 @@
 	},
 	"misc": 
 	{
+		"language":							"en",
 		"daily_bonus_repeatable":			false,
 		"quests_reset_hours":				6,
 		"graveyard_max_slots":				10000,

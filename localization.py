@@ -1,0 +1,54 @@
+import os
+import logging
+
+from bundle import CONFIG_DIR
+from jsonio import load_json
+
+log = logging.getLogger('__main__')
+
+# Game translations.
+# The English texts come from config/patch/0-language_en.json (localization_strings).
+# config/lang/<code>.json maps a string name to its translation, for example:
+#   { "TUTORIAL_INTRO_TITULO": "Bienvenue dans votre Empire !" }
+# Missing names keep the English text, so a translation can be partial.
+
+LANG_DIR = os.path.join(CONFIG_DIR, "lang")
+
+_translations = {}
+_localized_strings = {}
+
+
+def available_languages():
+	langs = ["en"]
+	if os.path.isdir(LANG_DIR):
+		langs += sorted(os.path.splitext(f)[0] for f in os.listdir(LANG_DIR) if f.endswith(".json"))
+	return langs
+
+
+def _load(lang):
+	if lang not in _translations:
+		path = os.path.join(LANG_DIR, f"{lang}.json")
+		try:
+			_translations[lang] = load_json(path) if os.path.exists(path) else {}
+		except (ValueError, OSError):
+			log.info(f" * Could not load translation {path}")
+			_translations[lang] = {}
+	return _translations[lang]
+
+
+def localize_config(config, lang):
+	# Returns the config with translated localization_strings (shallow copy, cached)
+	lang = (lang or "en").lower()[:5]
+	if lang == "en":
+		return config
+	translations = _load(lang)
+	if not translations:
+		return config
+
+	strings = config.get("localization_strings", [])
+	key = (lang, id(strings))
+	if key not in _localized_strings:
+		_localized_strings[key] = [
+			{**s, "text": translations.get(s.get("name"), s.get("text"))} for s in strings
+		]
+	return {**config, "localization_strings": _localized_strings[key]}

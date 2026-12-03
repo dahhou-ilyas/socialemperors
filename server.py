@@ -207,7 +207,7 @@ async def ruffle():
 	
 	log.info(f"[RUFFLE] USERID={USERID}, GAMEVERSION={GAMEVERSION}")
 
-	return render_template("ruffle.html", save_info=save_info(USERID, True), serverTime=timestamp_now(), friendsInfo=fb_friends_str(USERID), version=version_name, GAMEVERSION=GAMEVERSION, SERVERIP=host, PORT=port, offers=get_version_settings(GAMEVERSION)["show_offers"], desktop=DESKTOP_MODE)
+	return render_template("ruffle.html", save_info=save_info(USERID, True), serverTime=timestamp_now(), friendsInfo=fb_friends_str(USERID), version=version_name, GAMEVERSION=GAMEVERSION, SERVERIP=host, PORT=port, offers=get_version_settings(GAMEVERSION)["show_offers"], desktop=DESKTOP_MODE, default_lang=get_server_config()["misc"].get("language", "en"))
 
 
 @app.route("/new")
@@ -564,7 +564,8 @@ async def get_game_config_response():
 	
 	config_refresh(timestamp_now())
 
-	return construct_hash_and_payload(get_game_config())
+	from localization import localize_config
+	return construct_hash_and_payload(localize_config(get_game_config(), language))
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php", methods=['POST'])
 async def get_player_info_response():

@@ -119,7 +119,7 @@ function createMainWindow(url) {
 }
 
 // Display settings (also mirrored in the page's localStorage, read by ruffle.html)
-const DEFAULT_SETTINGS = { quality: 'high', fit: true };
+const DEFAULT_SETTINGS = { quality: 'high', fit: true, lang: 'fr' };
 
 function settingsPath() {
   return path.join(app.getPath('userData'), 'desktop-settings.json');
@@ -147,7 +147,8 @@ async function applySettings(reload) {
   if (!mainWindow) return;
   const js =
     `localStorage.setItem('se_quality', ${JSON.stringify(settings.quality)});` +
-    `localStorage.setItem('se_fit', ${JSON.stringify(settings.fit ? 'fit' : 'original')});`;
+    `localStorage.setItem('se_fit', ${JSON.stringify(settings.fit ? 'fit' : 'original')});` +
+    `localStorage.setItem('se_lang', ${JSON.stringify(settings.lang)});`;
   try {
     await mainWindow.webContents.executeJavaScript(js);
   } catch {
@@ -189,6 +190,12 @@ function buildMenu() {
     checked: settings.quality === value,
     click: () => setSetting('quality', value),
   });
+  const language = (label, value) => ({
+    label,
+    type: 'radio',
+    checked: settings.lang === value,
+    click: () => setSetting('lang', value),
+  });
   const template = [
     {
       label: 'Jeu',
@@ -219,6 +226,10 @@ function buildMenu() {
         quality('Haute', 'high'),
         quality('Moyenne (plus rapide)', 'medium'),
         quality('Basse (PC modestes)', 'low'),
+        { type: 'separator' },
+        { label: 'Langue du jeu', enabled: false },
+        language('Français', 'fr'),
+        language('English', 'en'),
       ],
     },
     {
