@@ -37,7 +37,9 @@ _logging_setup(logging.StreamHandler())
 
 log.info(" [+] Loading basics...")
 
-if os.name == 'nt':
+if DESKTOP_MODE:
+	pass  # no console window in the desktop app
+elif os.name == 'nt':
 	os.system("color")
 	os.system("title Social Empires Server")
 else:
