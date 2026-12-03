@@ -1,4 +1,5 @@
 import json
+from jsonio import load_json
 import logging
 import os
 import random
@@ -13,7 +14,7 @@ def load_avatars():
 	global __user_avatars
 
 	try:
-		avatars = json.load(open(os.path.join(CONFIG_DIR, "avatars.json")))
+		avatars = load_json(os.path.join(CONFIG_DIR, "avatars.json"))
 
 		__user_avatars = [{
 			"url": "",
@@ -46,7 +47,7 @@ def _create_avatar_json():
 	for file in os.listdir(path):
 		avatars[f"img/profile/user/{file}"] = file 
 
-	with open(os.path.join(CONFIG_DIR, "avatars.json"), 'w') as f:
+	with open(os.path.join(CONFIG_DIR, "avatars.json"), 'w', encoding='utf-8') as f:
 		json.dump(avatars, f, indent='\t')
 
 # random excluding default avatar, returns default avatar if none are defined

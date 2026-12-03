@@ -21,6 +21,7 @@ from constants import Constant
 from get_game_config import get_game_config
 from avatars import assign_random_avatar
 from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR
+from jsonio import load_json, write_json_atomic
 
 __villages = {}  # ALL static neighbors (excluding friend/ and enemy/)
 __saves = {}  # ALL saved villages
@@ -64,8 +65,8 @@ for uid in arthur_ids:
 # Unit Packs states
 __unit_pack_state = {}
 
-__initial_village = json.load(open(os.path.join(VILLAGES_DIR, "initial.json")))
-# __initial_village1407 = json.load(open(os.path.join(VILLAGES_DIR, "initial1407.json")))
+__initial_village = load_json(os.path.join(VILLAGES_DIR, "initial.json"))
+# __initial_village1407 = load_json(os.path.join(VILLAGES_DIR, "initial1407.json"))
 
 __assign_avatars = get_server_config()["misc"]["assign_random_avatars"]
 
@@ -133,7 +134,7 @@ def load_static_villages(add_to_pvp = False):
 		if file == "initial.json" or file == "initial1407.json" or not file.endswith(".json"):
 			continue
 		#log.info(f" * Loading static {file}... ", end='')
-		village = json.load(open(os.path.join(VILLAGES_DIR, file)))
+		village = load_json(os.path.join(VILLAGES_DIR, file))
 		if not is_valid_village(village):
 			#log.info("Invalid neighbour")
 			continue
@@ -155,10 +156,14 @@ def load_saves(add_to_pvp = False):
 			continue
 		
 		try:
-			save = json.load(open(os.path.join(SAVES_DIR, file)))
-		except json.decoder.JSONDecodeError as e:
+			save = load_json(os.path.join(SAVES_DIR, file))
+		except (ValueError, OSError) as e:
 			log.info(f" * Player data corrupted -> {file}")
-			continue
+			save = latest_backup(file[:-len(".save.json")])
+			if save is None:
+				continue
+			log.info(f" * Restored {file} from the latest backup")
+			write_json_atomic(os.path.join(SAVES_DIR, file), save)
 		if not is_valid_village(save):
 			log.info(f" * Player data invalid -> {file}")
 			continue
@@ -197,7 +202,7 @@ def load_friends(add_to_pvp = False):
 			continue
 		# log.info(f" * Loading static enemy {file}... ", end='')
 		try:
-			village = json.load(open(os.path.join(FRIENDS_DIR, file)))
+			village = load_json(os.path.join(FRIENDS_DIR, file))
 		except json.decoder.JSONDecodeError as e:
 			log.info(f"Corrupt friends {file}")
 			continue
@@ -215,8 +220,7 @@ def load_friends(add_to_pvp = False):
 				migrate_loaded_save(village)
 				if __assign_avatars:
 					assign_random_avatar(village)
-				with open(os.path.join(FRIENDS_DIR, file), 'w') as f:
-					json.dump(village, f, indent='\t')
+				write_json_atomic(os.path.join(FRIENDS_DIR, file), village)
 
 			__friend_info[USERID] = fb_friend_info(village["playerInfo"])
 			__friend_info_neighbor[USERID] = neighbor_data(village, 0)
@@ -234,7 +238,7 @@ def load_enemies(add_to_pvp = False):
 			continue
 		# log.info(f" * Loading static enemy {file}... ", end='')
 		try:
-			village = json.load(open(os.path.join(ENEMIES_DIR, file)))
+			village = load_json(os.path.join(ENEMIES_DIR, file))
 		except json.decoder.JSONDecodeError as e:
 			log.info(f"Corrupt enemy {file}")
 			continue
@@ -250,8 +254,7 @@ def load_enemies(add_to_pvp = False):
 			if "version" in village:
 				log.info(f"migrating enemy file for {USERID}...")
 				migrate_loaded_save(village)
-				with open(os.path.join(ENEMIES_DIR, file), 'w') as f:
-					json.dump(village, f, indent='\t')
+				write_json_atomic(os.path.join(ENEMIES_DIR, file), village)
 
 			if add_to_pvp:
 				pvp_pool_add(USERID, village, SESSION_ENEMY, 0)
@@ -260,9 +263,9 @@ def get_friend_save(userid):
 	path = os.path.join(FRIENDS_DIR, userid)
 	data = None
 	if os.path.exists(path + ".save.json"):
-		data = json.load(open(path + ".save.json"))
+		data = load_json(path + ".save.json")
 	if os.path.exists(path + ".json"):
-		data = json.load(open(path + ".json"))
+		data = load_json(path + ".json")
 	if data:
 		migrate_loaded_save(data)
 	return data
@@ -271,9 +274,9 @@ def get_enemy_save(userid):
 	path = os.path.join(ENEMIES_DIR, userid)
 	data = None
 	if os.path.exists(path + ".save.json"):
-		data = json.load(open(path + ".save.json"))
+		data = load_json(path + ".save.json")
 	if os.path.exists(path + ".json"):
-		data = json.load(open(path + ".json"))
+		data = load_json(path + ".json")
 	if data:
 		migrate_loaded_save(data)
 	return data
@@ -841,12 +844,42 @@ def is_valid_village(save: dict):
 
 # Persistency
 
+_BACKUP_INTERVAL_SECONDS = 15 * 60
+_BACKUPS_KEPT = 10
+__last_backup = {}
+
 def backup_session(USERID: str):
-	# TODO 
-	return
+	# Keep a few older copies of each save in saves/backups/<USERID>/
+	import time
+	now = time.time()
+	if now - __last_backup.get(USERID, 0) < _BACKUP_INTERVAL_SECONDS:
+		return
+	src = os.path.join(SAVES_DIR, f"{USERID}.save.json")
+	if not os.path.exists(src):
+		return
+	__last_backup[USERID] = now
+	try:
+		backup_dir = os.path.join(SAVES_DIR, "backups", str(USERID))
+		os.makedirs(backup_dir, exist_ok=True)
+		shutil.copyfile(src, os.path.join(backup_dir, f"{int(now)}.save.json"))
+		backups = sorted(f for f in os.listdir(backup_dir) if f.endswith(".save.json"))
+		for old in backups[:-_BACKUPS_KEPT]:
+			os.remove(os.path.join(backup_dir, old))
+	except OSError as e:
+		log.info(f" * Could not back up save {USERID}: {e}")
+
+def latest_backup(USERID: str):
+	backup_dir = os.path.join(SAVES_DIR, "backups", str(USERID))
+	if not os.path.isdir(backup_dir):
+		return None
+	for name in sorted(os.listdir(backup_dir), reverse=True):
+		try:
+			return load_json(os.path.join(backup_dir, name))
+		except (ValueError, OSError):
+			continue
+	return None
 
 def save_session(USERID, write_ts = True):
-	# TODO 
 	file = f"{USERID}.save.json"
 	save = session(USERID)
 
@@ -854,11 +887,9 @@ def save_session(USERID, write_ts = True):
 	if write_ts:
 		save["playerInfo"]["last_logged_in"] = timestamp_now()
 
-	with open(os.path.join(SAVES_DIR, file), 'w') as f:
-		json.dump(save, f, indent='\t')
+	backup_session(USERID)
+	write_json_atomic(os.path.join(SAVES_DIR, file), save)
 
 def save_session_path(USERID: str, save: dict, path: str):
-	# TODO
 	file = f"{USERID}.save.json"
-	with open(os.path.join(path, file), 'w') as f:
-		json.dump(save, f, indent='\t')
+	write_json_atomic(os.path.join(path, file), save)
