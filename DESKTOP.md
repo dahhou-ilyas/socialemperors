@@ -1,0 +1,120 @@
+# Social Empires – version desktop
+
+Une application Windows / Linux qui lance le jeu sans navigateur et sans plugin Flash :
+
+- le serveur de jeu (Python / Flask) tourne en local, sur `127.0.0.1` seulement ;
+- le jeu Flash est lu par [Ruffle](https://ruffle.rs) (WebAssembly), inclus dans l'application ;
+- tout fonctionne hors ligne : l'application bloque toute requête qui ne va pas vers le serveur local.
+
+## Installer
+
+Les builds sont produits par GitHub Actions (workflow *Desktop build*) :
+
+| Système | Fichier |
+| --- | --- |
+| Windows | `Social-Empires-<version>-win-x64.exe` (installateur) ou `…-win-x64.zip` (portable, sur les releases) |
+| Linux | `Social-Empires-<version>-linux-x86_64.AppImage` (`chmod +x` puis lancer) |
+
+Une release est publiée automatiquement quand un tag `v*` est poussé (`git tag v0.5.0 && git push --tags`).
+Pour chaque push sur `desktop-electron`, les fichiers sont dans les *artifacts* du run (gardés 7 jours).
+
+## Menus
+
+| Menu | Contenu |
+| --- | --- |
+| **Jeu** | écran de connexion (Ctrl+H), encyclopédie (Ctrl+E), recharger (F5), plein écran (F11), zoom |
+| **Affichage** | adapter le jeu à la fenêtre, qualité graphique (Haute / Moyenne / Basse), langue (Français / English) |
+| **Partie** | vitesse de production et d'entraînement (x1, x2, x4), ressources récoltées (x1, x2, x3) |
+| **Fichiers** | restaurer une sauvegarde automatique, exporter / importer une sauvegarde, dossiers des sauvegardes, mods et journaux, configuration du serveur |
+| **Aide** | page du projet, outils de développement, à propos |
+
+Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vitesse ou les récoltes redémarre le serveur
+(quelques secondes) puis recharge la partie.
+
+## Contenu ajouté
+
+- **Calendrier d'événements** : l'Île de la Forge infernale, le Dragon de Pâques, le Défi d'ivoire et la Forge de nuit
+  tournent automatiquement, une semaine chacun. Chaque nouvelle édition d'un événement repart de zéro pour le joueur.
+  Réglage : `event_calendar` dans `server_config.json` (`enabled`, `days_per_event`, `rotation`).
+  Avec `"enabled": false`, la liste `events` (dates fixes) est utilisée comme avant.
+- **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
+  (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
+  Les objectifs se trouvent dans `config/content/goals_*.json` ; un nouveau fichier ajoute une nouvelle série.
+- **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
+- **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
+- **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
+
+## Où sont les données
+
+Un seul dossier, séparé de l'application (les mises à jour ne touchent pas aux parties) :
+
+| Système | Dossier |
+| --- | --- |
+| Windows | `%APPDATA%\Social Empires` |
+| Linux | `~/.config/Social Empires` |
+
+| Contenu | Chemin |
+| --- | --- |
+| Sauvegardes | `saves/<id>.save.json` |
+| Sauvegardes automatiques | `saves/backups/<id>/` (toutes les 15 minutes de jeu, les 10 dernières) |
+| Configuration du serveur | `server_config.json` (les nouveaux réglages sont ajoutés automatiquement) |
+| Mods | `mods/` et `mods/mods.txt` |
+| Journal du serveur | `logs/server.log` |
+
+Les sauvegardes sont écrites de façon atomique (fichier temporaire puis remplacement). Une sauvegarde abîmée est
+restaurée automatiquement depuis la dernière sauvegarde automatique au démarrage.
+
+## Développer
+
+Prérequis : Python 3.10+ et Node.js 20+.
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+cd desktop && npm install
+```
+
+```bash
+npm start
+```
+
+`npm start` lance Electron avec `../server.py` et le Python du système (`SE_PYTHON` pour en choisir un autre).
+
+Le serveur seul, dans un navigateur, avec les réglages du mode desktop :
+
+```bash
+SE_DESKTOP=1 SE_DATA_DIR=/tmp/se-data python3 server.py
+```
+
+### Variables d'environnement du serveur
+
+| Variable | Rôle |
+| --- | --- |
+| `SE_DATA_DIR` | dossier des données (sauvegardes, config, mods, journaux) |
+| `SE_DESKTOP` | mode desktop : Ruffle uniquement, interface adaptée |
+| `SE_OFFLINE` | aucune requête vers Internet (activé par défaut en mode desktop) |
+| `SE_HOST`, `SE_PORT` | adresse d'écoute (l'application choisit un port libre à partir de 5050) |
+| `SE_SECRET_KEY` | clé des sessions (gardée dans `secret.key` par l'application) |
+| `SE_GAME_SPEED`, `SE_HARVEST` | multiplicateurs de vitesse et de récoltes |
+
+## Construire
+
+```bash
+pip install pyinstaller
+```
+
+```bash
+cd desktop && npm run dist:win
+```
+
+ou `npm run dist:linux`. `build_server.py` construit d'abord le serveur avec PyInstaller (`desktop/build/server`),
+puis electron-builder produit les paquets dans `desktop/dist/`. Le jeu pèse environ 1,4 Go à cause des ressources graphiques.
+
+## Performances
+
+- Les fichiers statiques sont envoyés avec des en-têtes de cache : au deuxième lancement, le moteur Ruffle (14 Mo)
+  et les ressources du jeu sont lus depuis le cache disque. Le cache est vidé après une mise à jour de l'application.
+- La configuration du jeu (2,3 Mo de JSON) est sérialisée et signée une fois par langue, au lieu de chaque chargement.
+- Qualité graphique réglable, journal Ruffle réduit aux erreurs, accélération GPU activée dans Electron.

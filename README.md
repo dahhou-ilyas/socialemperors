@@ -16,6 +16,11 @@ This project is dedicated to preserving this Flash game so that it's not lost to
 
 :information_source: For older versions check [this](RELEASES.md).
 
+## Desktop App (Windows / Linux)
+
+:computer: Play without a browser or Flash plugin: the game server and the Ruffle Flash player run inside one app, fully offline.
+See [DESKTOP.md](DESKTOP.md) (in French) for downloads, menus, new content and how to build it.
+
 ## Reporting Bugs and Contacting
 
 :speech_balloon: Check our [Discord group](https://discord.gg/zW5gSbQJBw)
