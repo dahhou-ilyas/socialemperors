@@ -51,4 +51,15 @@ def localize_config(config, lang):
 		_localized_strings[key] = [
 			{**s, "text": translations.get(s.get("name"), s.get("text"))} for s in strings
 		]
-	return {**config, "localization_strings": _localized_strings[key]}
+
+	# Goal texts live in the goals list, translated with GOAL_<id>_TITLE / GOAL_<id>_DESC
+	goals = config.get("goals", [])
+	gkey = (lang, "goals", id(goals))
+	if gkey not in _localized_strings:
+		_localized_strings[gkey] = [
+			{**g,
+			 "title": translations.get(f"GOAL_{g['id']}_TITLE", g["title"]),
+			 "description": translations.get(f"GOAL_{g['id']}_DESC", g["description"])}
+			for g in goals
+		]
+	return {**config, "localization_strings": _localized_strings[key], "goals": _localized_strings[gkey]}

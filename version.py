@@ -503,6 +503,8 @@ def migrate_loaded_save(save):
 	if len(privateState["collectGame"]) != 6:
 		privateState["collectGame"] = _fix_hellforge()
 	fix_variable(privateState, "collectGameGivenPrizes", [])
+	from event_system import refresh_player_events
+	refresh_player_events(privateState, ts_now)
 
 	# auto complete goals that could softlock
 	_fix_goal_softlocks(maps[0], privateState)

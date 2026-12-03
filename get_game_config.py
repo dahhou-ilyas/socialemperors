@@ -9,7 +9,7 @@ import logging
 from mods import *
 from bundle import MODS_DIR, CONFIG_DIR, CONFIG_PATCH_DIR
 from constants import Constant
-from event_system import apply_events
+from event_system import apply_events, next_event_change
 
 log = logging.getLogger('__main__')
 
@@ -98,7 +98,32 @@ def apply_config_patch(filename):
 		jsonpatch.apply_patch(__game_config, patch, in_place=True)
 		log.info(f" * Patch applied: {fname}")
 
+def load_content_goals():
+	# Extra goal chains from config/content/goals_*.json, played after the original goals
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	if not os.path.isdir(content_dir):
+		return
+	known = {goal["id"] for goal in __goals}
+	for fname in sorted(os.listdir(content_dir)):
+		if not (fname.startswith("goals_") and fname.endswith(".json")):
+			continue
+		try:
+			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+		except ValueError:
+			log.info(f" * Invalid goal pack: {fname}")
+			continue
+		added = 0
+		for goal in pack.get("goals", []):
+			if goal["id"] in known:
+				log.info(f" * [{fname}] Goal id {goal['id']} already exists, skipped")
+				continue
+			__goals.append(goal)
+			known.add(goal["id"])
+			added += 1
+		log.info(f" * Goal pack: {pack.get('name', fname)} ({added} goals)")
+
 def apply_goals():
+	load_content_goals()
 	__game_config["goals"] = __goals
 
 	images = __game_config["images"]
@@ -125,11 +150,25 @@ def get_item(item_id):
 	return None
 
 # config refresh
+__next_event_change = None
+__config_generation = 0
+
+def config_generation():
+	# changes every time the config content changes (shop rotation, darts, events)
+	return __config_generation
+
 def config_refresh(ts):
+	global __next_event_change, __config_generation
 	if ts >= __shop_rotation_refresh:
 		apply_shop_rotation(ts, True)
 		refresh_darts(get_game_config(), ts)
 		apply_events(ts)
+		__next_event_change = next_event_change(ts)
+		__config_generation += 1
+	elif __next_event_change is not None and ts >= __next_event_change:
+		apply_events(ts)
+		__next_event_change = next_event_change(ts)
+		__config_generation += 1
 
 def _cost_str(t):
 	types = {
@@ -358,6 +397,7 @@ apply_shop_rotation(_ts)
 from darts import refresh_darts
 refresh_darts(__game_config, _ts)
 apply_events(_ts)
+__next_event_change = next_event_change(_ts)
 apply_server_config()
 grab_animals()
 

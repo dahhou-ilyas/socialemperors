@@ -46,6 +46,12 @@
 		"banned_items":						[],
 		"assign_random_avatars":			false
 	},
+	"event_calendar":
+	{
+		"enabled":							true,
+		"days_per_event":					7,
+		"rotation":							["HELL_FORGE_ISLAND", "EASTER_DRAGON", "IVORY_CHALLENGE", "NIGHT_FORGE"]
+	},
 	"events": 
 	[
 		{
