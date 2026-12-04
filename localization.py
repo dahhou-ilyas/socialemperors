@@ -76,5 +76,16 @@ def localize_config(config, lang):
 		_localized_strings[hkey] = [
 			{**h, "rank": translations.get(f"HONOR_RANK_{h.get('id')}", h.get("rank"))} for h in honor
 		]
+	# Shop tabs: categories.<id>.sub[].name (STORE_SUB_<NAME>, e.g. STORE_SUB_SIEGE_WEAPONS)
+	categories = config.get("categories", {})
+	ckey = (lang, "categories", id(categories))
+	if ckey not in _localized_strings:
+		def sub_name(name):
+			return translations.get("STORE_SUB_" + str(name).upper().replace(" ", "_"), name)
+		_localized_strings[ckey] = {
+			cid: {**cat, "sub": [{**sub, "name": sub_name(sub.get("name", ""))} for sub in cat.get("sub", [])]}
+			for cid, cat in categories.items()
+		} if isinstance(categories, dict) else categories
 	return {**config, "localization_strings": _localized_strings[key], "goals": _localized_strings[gkey],
-		"levels": _localized_strings[lkey], "honor_levels": _localized_strings[hkey]}
+		"levels": _localized_strings[lkey], "honor_levels": _localized_strings[hkey],
+		"categories": _localized_strings[ckey]}
