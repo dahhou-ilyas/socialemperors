@@ -39,6 +39,7 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   Avec `"enabled": false`, la liste `events` (dates fixes) est utilisée comme avant.
 - **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
   (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
+  Les rangs des niveaux et d'honneur sont traduits (`RANK_<NOM>`, `HONOR_RANK_<id>`).
   Les objectifs se trouvent dans `config/content/goals_*.json` ; un nouveau fichier ajoute une nouvelle série.
 - **Légendes de l'Empire** (`config/content/units_legends.json`) :
   - 35 nouvelles collections d'unités (Cadeaux > Unités) pour les familles de dragons sans collection
@@ -50,6 +51,15 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - quatre dragons cachés deviennent des unités du joueur (ils étaient marqués ennemis et attaquaient la carte).
   Un fichier `units_*.json` peut ajouter des chaînes, des collections, des packs et modifier des unités ;
   ce qui est incohérent (unité inconnue, déjà dans une collection, sans image) est ignoré et signalé dans le journal.
+- **La Frontière** : l'île passe de 9 à 25 parcelles. Les 16 parcelles autour du carré 3 × 3 (l'anneau
+  extérieur de la grille 5 × 5) s'achètent comme les autres, avec le panneau « À vendre », une fois une parcelle
+  voisine possédée : chaque joueur dessine la forme de son île. Prix progressifs, de 600 000 à 4 000 000 d'or
+  (ou 65 à 140 cash), et 5 objectifs « Frontière » (12, 15, 19, 22 et 25 parcelles).
+  - Le client du jeu est modifié par `tools/patch_client_lands.py` (déjà appliqué aux fichiers de `assets/flash/`,
+    `--check` pour vérifier) ; les prix sont dans `config/content/lands_frontier.json`.
+  - En solo, l'exigence de voisins réels pour acheter une extension est retirée (elle bloquait la partie à la
+    2e extension) : `lands.neighbors_required` dans `server_config.json`.
+  - Le serveur vérifie chaque achat (parcelle de la grille, libre, voisine d'une parcelle possédée, prix existant).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

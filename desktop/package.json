@@ -1,7 +1,7 @@
 {
   "name": "social-empires-desktop",
   "productName": "Social Empires",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Social Empires desktop app: local game server + bundled Ruffle, no browser and no internet needed.",
   "main": "main.js",
   "license": "GPL-3.0-only",

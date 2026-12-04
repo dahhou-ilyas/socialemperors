@@ -344,7 +344,38 @@ def apply_gameplay(speed, harvest):
 			item["collect"] = _scaled(item["collect"], harvest)
 	log.info(f" * Gameplay: speed x{speed:g}, harvest x{harvest:g}")
 
+LAND_GRID_SIZE = 5			# the map is a 5 x 5 grid of plots, numbered 1..25
+LAND_CENTER_PLOT = 13
+
+def apply_lands(neighbors_required):
+	# land expansions: the 8 original plots, then the Frontier (config/content/lands_*.json)
+	prices = __game_config["expansion_prices"]
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	max_prices = LAND_GRID_SIZE * LAND_GRID_SIZE - 1
+	if os.path.isdir(content_dir):
+		for fname in sorted(os.listdir(content_dir)):
+			if not (fname.startswith("lands_") and fname.endswith(".json")):
+				continue
+			try:
+				pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+			except ValueError:
+				log.info(f" * Invalid land pack: {fname}")
+				continue
+			added = 0
+			for price in pack.get("expansion_prices", []):
+				if len(prices) >= max_prices:
+					break
+				prices.append({"coins": int(price["coins"]), "cash": int(price["cash"]), "neighbors": int(price.get("neighbors", 0))})
+				added += 1
+			log.info(f" * Land pack: {pack.get('name', fname)} ({added} plots)")
+	if not neighbors_required:
+		# a single player has no real neighbours: without this, only the first expansion can be bought
+		for price in prices:
+			price["neighbors"] = 0
+	log.info(f" * Lands: {len(prices) + 1} plots" + ("" if neighbors_required else ", no neighbours required"))
+
 def apply_server_config():
+	apply_lands(bool(get_server_config().get("lands", {}).get("neighbors_required", False)))
 	gameplay = get_server_config().get("gameplay", {})
 	apply_gameplay(os.environ.get("SE_GAME_SPEED", gameplay.get("speed", 1)), os.environ.get("SE_HARVEST", gameplay.get("harvest", 1)))
 	__game_config["globals"]["PVP_TIMER_SECONDS"] = int(get_server_config()["pvp"]["time_limit_minutes"] * 60)

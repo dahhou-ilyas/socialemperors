@@ -1088,9 +1088,20 @@ def cmd_exchange_cash(player, cmd, args, gameversion, last_town_id):
 
 	return True
 
+def can_buy_plot(owned, plot):
+	# plots are numbered 1..25 on a 5 x 5 grid; the client offers a plot when the plot
+	# before, after, above or below it (plot -1, +1, -5, +5) is owned: same rule here
+	if not isinstance(plot, int) or isinstance(plot, bool):
+		return False
+	if not 1 <= plot <= LAND_GRID_SIZE * LAND_GRID_SIZE or plot in owned:
+		return False
+	return any(plot + step in owned for step in (-1, 1, -LAND_GRID_SIZE, LAND_GRID_SIZE))
+
 def cmd_expand(player, cmd, args, gameversion, last_town_id):
 	# land_idx, currency_type, town_id
 	land_idx = args[0]
+	if isinstance(land_idx, str) and land_idx.isdigit():
+		land_idx = int(land_idx)
 	currency_type = args[1]
 	town_id = args[2]
 
@@ -1100,10 +1111,13 @@ def cmd_expand(player, cmd, args, gameversion, last_town_id):
 
 	_map = player["maps"][town_id]
 	expansions = _map["expansions"]
-	if land_idx in expansions:
+	if not can_buy_plot(expansions, land_idx):
+		log.info(f"cmd_expand: plot {land_idx} cannot be bought (owned: {expansions})")
 		return False
 
 	prices = get_game_config()["expansion_prices"]
+	if len(expansions) - 1 >= len(prices):
+		return False
 	price = prices[len(expansions) - 1]
 
 	if currency_type == "cash":

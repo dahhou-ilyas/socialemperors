@@ -32,6 +32,10 @@ def _static_cache_headers(response):
 		# the wasm file name carries a content hash
 		response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
 		return response
+	if path.startswith("/default01.static.socialpointgames.com/static/socialempires/flash/"):
+		# the game client: cheap to revalidate (304), must not stay stale after an update
+		response.headers["Cache-Control"] = "no-cache"
+		return response
 	for prefix, max_age in _CACHE_RULES:
 		if path.startswith(prefix):
 			response.headers["Cache-Control"] = f"public, max-age={max_age}"

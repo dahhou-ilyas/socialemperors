@@ -40,6 +40,10 @@
 		"speed":							1,
 		"harvest":							1
 	},
+	"lands":
+	{
+		"neighbors_required":				false
+	},
 	"misc": 
 	{
 		"language":							"en",

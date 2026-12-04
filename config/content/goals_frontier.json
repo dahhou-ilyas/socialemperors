@@ -1,0 +1,71 @@
+{
+	"name": "The Frontier",
+	"description": "Goals for the 16 plots of the Frontier (outer ring of the island), after the Chronicles of the Empire",
+	"goals": [
+		{
+			"types": "own_big_tiles",
+			"reward": 700,
+			"title": "Beyond the walls",
+			"description": "The lands beyond your island are wild and free. Buy a plot of the Frontier: own 12 plots of land.",
+			"orders": 1,
+			"instructions": "",
+			"id": 3101,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_03.png",
+			"params": "{\"ammount\":12}"
+		},
+		{
+			"types": "own_big_tiles",
+			"reward": 750,
+			"title": "Frontier settler",
+			"description": "Settle the Frontier: own 15 plots of land. More land means more farms, more houses and a bigger army!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3102,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_09.png",
+			"params": "{\"ammount\":15}"
+		},
+		{
+			"types": "own_big_tiles",
+			"reward": 800,
+			"title": "Lord of the Marches",
+			"description": "Your banners fly over the marches of the Frontier. Own 19 plots of land.",
+			"orders": 1,
+			"instructions": "",
+			"id": 3103,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_13.png",
+			"params": "{\"ammount\":19}"
+		},
+		{
+			"types": "own_big_tiles",
+			"reward": 850,
+			"title": "Master of the Frontier",
+			"description": "Only a few wild plots remain. Own 22 plots of land.",
+			"orders": 1,
+			"instructions": "",
+			"id": 3104,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_17.png",
+			"params": "{\"ammount\":22}"
+		},
+		{
+			"types": "own_big_tiles",
+			"reward": 990,
+			"title": "The whole island",
+			"description": "Conquer every plot of the island: own all 25 plots of land!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3105,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_01.png",
+			"params": "{\"ammount\":25}"
+		}
+	]
+}

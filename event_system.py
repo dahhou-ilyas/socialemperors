@@ -161,7 +161,7 @@ def apply_events(ts):
 		except Exception:
 			traceback.print_exc()
 
-def refresh_player_events(privateState, ts):
+def refresh_player_events(privateState, ts, quiet=False):
 	# A new run of a calendar event: the player plays it again from the start
 	slot = calendar_slot(ts)
 	if not slot:
@@ -178,7 +178,8 @@ def refresh_player_events(privateState, ts):
 		privateState["collectGame"] = _fix_hellforge()
 		privateState["collectGameGivenPrizes"] = []
 	runs[name] = start
-	log.info(f" * [{_events[name]['name']}] New event run, player progress reset")
+	if not quiet:
+		log.info(f" * [{_events[name]['name']}] New event run, player progress reset")
 	return True
 
 def get_active_events(config, ts):

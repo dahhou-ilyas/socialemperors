@@ -62,4 +62,19 @@ def localize_config(config, lang):
 			 "description": translations.get(f"GOAL_{g['id']}_DESC", g["description"])}
 			for g in goals
 		]
-	return {**config, "localization_strings": _localized_strings[key], "goals": _localized_strings[gkey]}
+	# Rank names live in levels (RANK_<NAME>, e.g. RANK_SECOND_LIEUTENANT) and honor_levels (HONOR_RANK_<id>)
+	levels = config.get("levels", [])
+	lkey = (lang, "levels", id(levels))
+	if lkey not in _localized_strings:
+		_localized_strings[lkey] = [
+			{**l, "name": translations.get("RANK_" + str(l.get("name", "")).upper().replace(" ", "_"), l.get("name"))}
+			for l in levels
+		]
+	honor = config.get("honor_levels", [])
+	hkey = (lang, "honor", id(honor))
+	if hkey not in _localized_strings:
+		_localized_strings[hkey] = [
+			{**h, "rank": translations.get(f"HONOR_RANK_{h.get('id')}", h.get("rank"))} for h in honor
+		]
+	return {**config, "localization_strings": _localized_strings[key], "goals": _localized_strings[gkey],
+		"levels": _localized_strings[lkey], "honor_levels": _localized_strings[hkey]}

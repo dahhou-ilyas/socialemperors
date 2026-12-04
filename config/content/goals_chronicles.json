@@ -4,7 +4,7 @@
 	"goals": [
 		{
 			"types": "built_id",
-			"reward": 2000,
+			"reward": 520,
 			"title": "Build the Dragon Breeding Nest",
 			"description": "Dragons are the pride of every great empire. Build the Dragon Breeding Nest and raise your own dragons!",
 			"orders": 1,
@@ -17,7 +17,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 2500,
+			"reward": 540,
 			"title": "Misty Isle on 2 stars",
 			"description": "The mists hide stronger trolls than before. Complete Misty Isle on 2 stars!",
 			"orders": 1,
@@ -30,7 +30,7 @@
 		},
 		{
 			"types": "assaults_won",
-			"reward": 3000,
+			"reward": 560,
 			"title": "Warlord",
 			"description": "Prove your strength: defeat 5 players in battle.",
 			"orders": 1,
@@ -43,7 +43,7 @@
 		},
 		{
 			"types": "soulmixer_mix_unit",
-			"reward": 3000,
+			"reward": 580,
 			"title": "Master of Souls",
 			"description": "Combine units in the Soul Mixer 3 times and discover new creatures.",
 			"orders": 1,
@@ -56,7 +56,7 @@
 		},
 		{
 			"types": "built_id",
-			"reward": 4000,
+			"reward": 600,
 			"title": "Build the Wizard's Castle",
 			"description": "The wizards of the realm need a home worthy of their magic. Build the Wizard's Castle!",
 			"orders": 1,
@@ -69,7 +69,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 4000,
+			"reward": 620,
 			"title": "Dune Isle on 2 stars",
 			"description": "The desert trolls have regrouped. Complete Dune Isle on 2 stars!",
 			"orders": 1,
@@ -82,7 +82,7 @@
 		},
 		{
 			"types": "killed_enemy",
-			"reward": 4500,
+			"reward": 640,
 			"title": "Troll Hunter",
 			"description": "Your borders are never safe. Kill 30 enemies.",
 			"orders": 1,
@@ -95,7 +95,7 @@
 		},
 		{
 			"types": "built_id",
-			"reward": 5000,
+			"reward": 660,
 			"title": "Build the Monsters Nest",
 			"description": "Tame the wildest creatures of the world. Build the Monsters Nest!",
 			"orders": 1,
@@ -108,7 +108,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 5000,
+			"reward": 680,
 			"title": "Desert Isle on 2 stars",
 			"description": "Return to the Desert Isle and complete it on 2 stars!",
 			"orders": 1,
@@ -121,7 +121,7 @@
 		},
 		{
 			"types": "attack_player",
-			"reward": 5000,
+			"reward": 700,
 			"title": "Conqueror's Road",
 			"description": "An empire grows through conquest. Attack 5 players.",
 			"orders": 1,
@@ -134,7 +134,7 @@
 		},
 		{
 			"types": "population",
-			"reward": 6000,
+			"reward": 720,
 			"title": "A Great Nation",
 			"description": "Reach a population of 150. Upgrade your Town Hall and build wonders to house your people!",
 			"orders": 1,
@@ -147,7 +147,7 @@
 		},
 		{
 			"types": "market_trade",
-			"reward": 6000,
+			"reward": 740,
 			"title": "Royal Granary",
 			"description": "Prepare for long campaigns: buy 1000 food at the Market.",
 			"orders": 1,
@@ -160,7 +160,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 7000,
+			"reward": 760,
 			"title": "The Dragon Returns",
 			"description": "The Furious Dragon is back and angrier than ever. Defeat it on Nest Isle on 2 stars!",
 			"orders": 1,
@@ -173,7 +173,7 @@
 		},
 		{
 			"types": "built_id",
-			"reward": 8000,
+			"reward": 800,
 			"title": "Build the Supreme Dragon Temple",
 			"description": "Only the greatest rulers can call the Supreme Bahamut. Build the Supreme Dragon Temple!",
 			"orders": 1,
@@ -186,7 +186,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 9000,
+			"reward": 850,
 			"title": "Misty Isle on 3 stars",
 			"description": "Face the hardest version of Misty Isle and complete it on 3 stars!",
 			"orders": 1,
@@ -199,7 +199,7 @@
 		},
 		{
 			"types": "assaults_won",
-			"reward": 10000,
+			"reward": 900,
 			"title": "Undefeated",
 			"description": "Your name is feared across the world. Defeat 10 players.",
 			"orders": 1,
@@ -212,7 +212,7 @@
 		},
 		{
 			"types": "complete_quest",
-			"reward": 15000,
+			"reward": 990,
 			"title": "Legend of the Empire",
 			"description": "The final challenge: defeat the Furious Dragon on Nest Isle on 3 stars and become a legend!",
 			"orders": 1,
