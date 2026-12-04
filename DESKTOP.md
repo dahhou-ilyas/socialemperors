@@ -174,6 +174,12 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     `config/content/goals_rift.json`, les cartes `villages/quests/100000111` à `115` et les textes français ;
   - la carte des quêtes a une 8ᵉ page : `tools/patch_client_quest_pages.py` (le client en chargeait 7) ; le
     serveur déclare l'image de la page de chaque île ajoutée ;
+  - la carte s'ouvrait toujours sur la page de la prochaine quête de la campagne (page 1 pour un nouveau
+    joueur), même au retour d'une quête de saga : `tools/patch_client_quest_return.py` la rouvre sur la page de
+    la dernière île jouée quand celle-ci est plus loin (retenue dans le SharedObject des réglages du jeu) ;
+  - les chiffres du combat (dégâts « -183 », or gagné « 1500 ») restaient figés par-dessus la fenêtre de
+    résultat (un défaut du jeu d'origine) : `tools/patch_client_quest_end.py` vide le système de particules à
+    l'ouverture de cette fenêtre ;
   - `tools/make_rift_page.py <dossier de travail> --render --font <police>` peint cette page : la faille dans le
     ciel, et chaque île en modèle réduit de sa carte (son sol, et les sprites Social Wars qui y vivent).
     Le même modèle réduit sert de vignette à l'île dans l'encyclopédie.

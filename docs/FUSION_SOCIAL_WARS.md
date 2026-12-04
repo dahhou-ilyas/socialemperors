@@ -126,6 +126,10 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
   français, et le combat sur les cinq cartes (côte, bâtiments et unités ennemis, tirs) sans erreur dans la
   console. Chapitre 1 gagné en jeu (1 étoile) : fenêtre « Résultat de la mission », et les 3 Tank III de la
   récompense arrivent au dépôt du village ; le chapitre suivant reste ouvert.
+  Deux défauts vus pendant ce test sont corrigés dans le client : après une quête de la saga, la carte se
+  rouvre sur la page 8 et non sur la page 1 (`tools/patch_client_quest_return.py`) ; les chiffres du combat ne
+  restent plus figés par-dessus la fenêtre de résultat (`tools/patch_client_quest_end.py`). Vérifié sur une
+  deuxième victoire du chapitre 1 (2 étoiles).
 - Choix faits pour la saga 2 :
   - le chapitre 1 s'ouvre après l'Éclipse Totale ; chaque chapitre demande le précédent ;
   - murs, tourelles et bâtiments de Social Wars restent ceux du jeu d'origine (sprites importés) ; leur rôle au

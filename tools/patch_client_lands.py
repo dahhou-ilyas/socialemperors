@@ -173,13 +173,14 @@ class Abc:
 						r.u30()
 
 		classes = r.u30()
+		self.iinits = {}  # {class name: method index of its constructor}
 		for _ in range(classes):
-			r.u30(); r.u30()
+			name = r.u30(); r.u30()
 			if r.u8() & 0x08:
 				r.u30()
 			for _ in range(r.u30()):
 				r.u30()
-			r.u30()
+			self.iinits.setdefault(self.names[name], r.u30())
 			traits()
 		for _ in range(classes):
 			r.u30()

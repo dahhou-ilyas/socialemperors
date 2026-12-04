@@ -28,7 +28,8 @@ Chapitre 5, The Nebular Gate : les arbres et les bâtiments des guerriers Nébul
 
 ![The Nebular Gate](captures/05_nebular_gate.jpg)
 
-La victoire : toutes les unités ennemies tuées ; la récompense (3 Tank III) arrive au dépôt du village.
+La victoire : toutes les unités ennemies tuées ; la récompense (3 Tank III) arrive au dépôt du village. Les
+chiffres du combat ne restent plus par-dessus la fenêtre (`tools/patch_client_quest_end.py`).
 
 ![Victoire](captures/06_victoire.jpg)
 
