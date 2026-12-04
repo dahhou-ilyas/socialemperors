@@ -11,7 +11,7 @@ de sa carte (`tools/make_rift_page.py`).
 ![Carte des quêtes, page 8](captures/01_carte_faille_acier.jpg)
 
 L'ouverture d'un chapitre : le texte de la saga et la ligne de l'armée en français
-(`tools/patch_client_army_ready.py`).
+(`tools/patch_client_quest_texts.py`).
 
 ![Début de la quête](captures/02_debut_de_quete.jpg)
 

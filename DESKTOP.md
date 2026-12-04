@@ -196,9 +196,10 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   d'Acier » et leur origine. L'ère vient du champ `era` d'un pack de `config/content/` ;
   `/encyclopedia?era=steel` ouvre directement sur l'Ère d'Acier.
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
-  La ligne « Your Army is ready to start the battle! » de la fenêtre des quêtes était écrite dans le client et
-  restait en anglais : `tools/patch_client_army_ready.py` la remplace par la chaîne `POPUP_QUEST_ARMY_READY`
-  (« Votre armée est prête au combat ! »).
+  Des textes des fenêtres des quêtes étaient écrits dans le client et restaient en anglais :
+  `tools/patch_client_quest_texts.py` les remplace par des chaînes de la config : « Votre armée est prête au
+  combat ! » (`POPUP_QUEST_ARMY_READY`), « chargement... » (`POPUP_QUEST_LOADING`), et l'onglet « Vos pertes »
+  de la fenêtre de résultat (le client le remettait en anglais en changeant d'onglet).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
 
 ## Où sont les données

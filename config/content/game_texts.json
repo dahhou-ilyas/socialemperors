@@ -1,6 +1,6 @@
 {
 	"name": "Game texts",
-	"description": "English texts of the game that were missing (shown as [id]-NAME), and POPUP_QUEST_ARMY_READY: the line of the popup of the quests (tools/patch_client_army_ready.py); French in config/lang/fr.json",
+	"description": "English texts of the game that were missing (shown as [id]-NAME), and POPUP_QUEST_ARMY_READY, POPUP_QUEST_LOADING: texts of the popup of the quests (tools/patch_client_quest_texts.py); French in config/lang/fr.json",
 	"strings": [
 		{
 			"id": "915",
@@ -441,6 +441,11 @@
 			"id": "20036",
 			"name": "POPUP_QUEST_ARMY_READY",
 			"text": "Your Army is ready to start the battle!"
+		},
+		{
+			"id": "20037",
+			"name": "POPUP_QUEST_LOADING",
+			"text": "loading..."
 		}
 	]
 }
