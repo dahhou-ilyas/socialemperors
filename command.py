@@ -165,6 +165,10 @@ commands = {
 	"set_quest_var":					cmd_set_quest_var,
 	# quests, tournament --------------------------------------------------------------------------------------
 	"set_attack_team":					cmd_set_attack_team,
+	"tournament_substract_resources":	cmd_tournament_substract_resources,
+	"tournament_refund_resources":		cmd_tournament_refund_resources,
+	"end_tournament_match":				cmd_end_tournament_match,
+	"win_reward_tournament":			cmd_win_reward_tournament,
 	"start_quest":						cmd_start_quest,
 	"start_quest_new":					cmd_start_quest_new,
 	"end_quest":						cmd_end_quest,

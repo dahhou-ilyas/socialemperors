@@ -96,7 +96,9 @@ load_saved_villages()
 log.info(" [+] Loading server...")
 
 from command import command, CMD_STATUS_OK, CMD_STATUS_NOT_IMPLEMENTED, CMD_STATUS_FAIL, CMD_STATUS_ERROR
-from engine import timestamp_now, get_default_town_id
+from engine import timestamp_now, get_default_town_id, give_resource_type, add_store_item
+import tournament
+from rivals import rival_pic
 from version import version_name, quest_ids, survival_arenas
 from constants import Constant
 from server_hmac import construct_hash_and_payload, check_hmac
@@ -542,20 +544,34 @@ async def graph_fb(path):
 		return ("", 404)
 	if _path[1] != "picture":
 		return ("", 404)
-	if request.values["type"] != "square":
-		return ("", 404)
-	
+
 	uid = str(_path[0])
-	avatar = get_target_pic(uid)
+	avatar = get_target_pic(uid) or rival_pic(uid)
 
 	if not avatar:
 		return send_from_directory(TEMPLATES_DIR, "img/profile/default.jpg")
+
+	# an avatar of the game (config/avatars.json): its URL names the port of the server that saved it, which
+	# changes with each start of the desktop app, and offline nothing would be fetched
+	local = _local_avatar(avatar)
+	if local:
+		return send_from_directory(TEMPLATES_DIR, local)
 
 	pic = image_cache(avatar, uid)
 	if not pic:
 		return send_from_directory(TEMPLATES_DIR, "img/profile/default.jpg")
 	
 	return send_from_directory(CACHE_DIR, pic)
+
+def _local_avatar(url):
+	"""The path under templates/ of an avatar served by this server (img/profile/...), None for others."""
+	parsed = urllib.parse.urlparse(str(url))
+	if parsed.scheme and parsed.hostname not in ("127.0.0.1", "localhost"):
+		return None
+	path = parsed.path.lstrip("/")
+	if not path.startswith("img/profile/") or ".." in path:
+		return None
+	return path if os.path.isfile(os.path.join(TEMPLATES_DIR, path)) else None
 
 # caches images from web to send under the graph.facebook.com reroute
 __image_cache = []
@@ -818,6 +834,101 @@ async def get_continent_ranking_response():
 	}
 	return(construct_hash_and_payload(response))
 
+# TOURNAMENTS against the rival lords (tournament.py)
+
+def _tournament_call():
+	"""(player id, data) of a call of TournamentManager, or (None, None) when it is not the player's."""
+	data = _pvp_service_data()
+	if data is None or 'USERID' not in flasksession:
+		return None, None
+	userid = flasksession['USERID']
+	if str(data.get("user_id", userid)) != str(userid):
+		return None, None
+	return userid, data
+
+def _tournament_give_prize(player, prize):
+	"""Gold or cash, and units to the inventory of the home village."""
+	home = player["maps"][get_default_town_id()]
+	for resource, amount in prize.items():
+		if resource == "u":
+			for unit, quantity in (amount or {}).items():
+				add_store_item(home, unit, int(quantity))
+		elif resource in ("g", "c", "w", "s", "f"):
+			give_resource_type(player, home, resource, int(amount))
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/get_tournament_info.php", methods=['POST'])
+async def tournaments_get_tournament_info():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	return _pvp_service_reply(tournament.tournament_info(session(userid), timestamp_now()))
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/join_tournament.php", methods=['POST'])
+async def tournaments_join_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	type_id = str(data.get("tournament_type_id", ""))
+	# the team is a JSON list of 20 places, 0 for an empty one (set_attack_team)
+	team = data.get("team") or player["privateState"].get("teams", {}).get("tournament") or []
+	if isinstance(team, str):
+		try:
+			team = json.loads(team)
+		except ValueError:
+			team = []
+	team = [int(u) for u in team if str(u).isdigit() and int(u)]
+	formation = data.get("formation", player["privateState"].get("tournamentFormation", 0))
+	result, refund = tournament.join(player, userid, type_id, team, formation, timestamp_now())
+	if result != "OK":
+		return _pvp_service_reply({"result": result, "resources": {"refund": 1 if refund else 0, "tournament_type_id": type_id}})
+	save_session(userid)
+	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now()))
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/start_tournament_match.php", methods=['POST'])
+async def tournaments_start_tournament_match():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	ok = tournament.start_match(player, userid, data.get("victim_id"), timestamp_now())
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK" if ok else "NOK"})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/finish_tournament_match.php", methods=['POST'])
+async def tournaments_finish_tournament_match():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	won = str(data.get("attacker_won", "0")).lower() in ("1", "true")
+	prize = tournament.finish_match(player, userid, data.get("victim_id"), won, data.get("attacker_points", 0), timestamp_now())
+	if prize:
+		_tournament_give_prize(player, prize)
+		log.info(f"Tournament: won, prize {prize}")
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK"})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/leave_tournament.php", methods=['POST'])
+async def tournaments_leave_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	refund, type_id = tournament.leave(player)
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK", "resources": {"refund": 1 if refund else 0, "tournament_type_id": type_id}})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/clean_tournament.php", methods=['POST'])
+async def tournaments_clean_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	tournament.clean(player)
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK"})
+
 # UNIMPLEMENTED APIS
 
 async def _api_not_implemented(request, api_call):
@@ -857,26 +968,6 @@ async def tournaments_cancel_tournament():
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/create_tournament.php", methods=['POST'])
 async def tournaments_create_tournament():
 	return await _api_not_implemented(request, "tournaments/create_tournament.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/join_tournament.php", methods=['POST'])
-async def tournaments_join_tournament():
-	return await _api_not_implemented(request, "tournaments/join_tournament.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/start_tournament_match.php", methods=['POST'])
-async def tournaments_start_tournament_match():
-	return await _api_not_implemented(request, "tournaments/start_tournament_match.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/finish_tournament_match.php", methods=['POST'])
-async def tournaments_finish_tournament_match():
-	return await _api_not_implemented(request, "tournaments/finish_tournament_match.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/clean_tournament.php", methods=['POST'])
-async def tournaments_clean_tournament():
-	return await _api_not_implemented(request, "tournaments/clean_tournament.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/leave_tournament.php", methods=['POST'])
-async def tournaments_leave_tournament():
-	return await _api_not_implemented(request, "tournaments/leave_tournament.php")
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/kompu_try.php", methods=['POST'])
 async def kompu_try():

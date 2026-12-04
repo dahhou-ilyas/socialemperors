@@ -72,6 +72,18 @@ def rival_trophy(player, rival_pid, ts):
 	return given
 
 
+def rival_pic(pid):
+	"""The portrait of a rival lord (a path under templates/, as in config/avatars.json), None for others."""
+	try:
+		rivals = load_json(RIVALS_PATH)["rivals"]
+	except (OSError, ValueError, KeyError):
+		return None
+	for rival in rivals:
+		if str(rival["pid"]) == str(pid):
+			return rival.get("pic") or None
+	return None
+
+
 def rival_resources(level):
 	"""Gold and resources of a rival: what an attack can bring back grows with its level."""
 	return {
@@ -90,7 +102,7 @@ def build_rival(rival, template, levels):
 	info.update({
 		"pid": pid,
 		"name": rival["name"],
-		"pic": "",
+		"pic": rival.get("pic", ""),
 		"default_map": 0,
 		"map_names": [rival["name"]],
 		"map_sizes": [0],

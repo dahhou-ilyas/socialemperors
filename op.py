@@ -1204,9 +1204,41 @@ def cmd_set_attack_team(player, cmd, args, gameversion, last_town_id):
 
 	privateState = player["privateState"]
 	privateState["teams"][team_name] = json.loads(team_units)
-	if formation:
-		privateState["tournamentFormation"] = formation
+	if formation is not None:
+		# 0 (the classic formation) is a formation too
+		privateState["tournamentFormation"] = int(formation)
+		tournament = privateState.get("_tournament")
+		if team_name == "tournament" and tournament:
+			# the formation of the tournament the player is in (the join call carries the previous one)
+			for entry in tournament["players"]:
+				if entry["user_id"] == str(player["playerInfo"]["pid"]):
+					entry["formation"] = int(formation)
 
+	return True
+
+def cmd_tournament_substract_resources(player, cmd, args, gameversion, last_town_id):
+	# resource ("g" or "c"), amount, tournament_type_id, new tournament (1) or join (0): the entry fee
+	resource = str(args[0])
+	amount = int(args[1])
+	if amount < 0 or resource not in ("g", "c"):
+		return False
+	return pay_resource_type(player, player["maps"][last_town_id], resource, amount)
+
+def cmd_tournament_refund_resources(player, cmd, args, gameversion, last_town_id):
+	# resource, amount: the entry fee back, when the server says so (tournaments/leave_tournament.php)
+	resource = str(args[0])
+	amount = int(args[1])
+	if amount < 0 or resource not in ("g", "c"):
+		return False
+	give_resource_type(player, player["maps"][last_town_id], resource, amount)
+	return True
+
+def cmd_end_tournament_match(player, cmd, args, gameversion, last_town_id):
+	# won (1 or 0): the match itself is recorded by tournaments/finish_tournament_match.php
+	return True
+
+def cmd_win_reward_tournament(player, cmd, args, gameversion, last_town_id):
+	# the prize is given by the server when the tournament ends (tournament.finish_match)
 	return True
 
 def cmd_start_quest(player, cmd, args, gameversion, last_town_id):
