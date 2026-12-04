@@ -371,7 +371,7 @@ def pvp_pool_add(userid, village, session_type, town_id = 0):
 
 		__pvp_data[userid] = pvp_data(village, session_type, town_id)
 
-	if "userid" not in __pvp_pool:
+	if userid not in __pvp_pool:
 		__pvp_pool.append(userid)
 
 # modifies stored PVP data for player
@@ -388,6 +388,11 @@ def pvp_pool_allowed(userid, village, town_id = 0):
 		return False
 
 	return True
+
+def pvp_has_shield(userid):
+	"""Whether a player of the PVP pool is protected by a shield right now."""
+	data = __pvp_data.get(userid)
+	return bool(data) and timestamp_now() < data["shield"]
 
 # set pvp attack begin/end state
 def pvp_begin_attack(request, is_revenge = False):

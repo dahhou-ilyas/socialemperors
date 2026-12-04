@@ -293,9 +293,16 @@ async def similar_05122012_magicParticles():
 async def similar_05122012_dynamic():
 	return send_from_directory(ASSETS_DIR + "/swf", "120608_dynamic.swf")
 
+# Assets an older client asks for that are not in the game files: the closest one is sent instead
+_ASSET_ALIASES = {
+	"fx/p.miniFireball2.swf": "fx/p.fireball_01.swf",  # 0.9.26b, small fire projectile
+}
+
 @app.route("/default01.static.socialpointgames.com/static/socialempires/<path:path>")
 async def static_assets_loader(path):
 	# return send_from_directory(ASSETS_DIR, path)
+	if path in _ASSET_ALIASES and not os.path.exists(ASSETS_DIR + "/" + path):
+		return send_from_directory(ASSETS_DIR, _ASSET_ALIASES[path])
 	if not os.path.exists(ASSETS_DIR + "/"+ path):
 		# File does not exists in provided assets
 		if OFFLINE_MODE:
@@ -440,6 +447,34 @@ async def pvp_end():
 	pvp_modify_victim(data, 0)
 
 	return ("", 200)
+
+def _pvp_service_data():
+	"""Data of a call from SimpleServiceManager (the attack log, the shields), None if its HMAC is wrong."""
+	if 'data' not in request.values:
+		return {}
+	data, correct = check_hmac(request.values['data'])
+	return data if correct else None
+
+def _pvp_service_reply(data):
+	return (construct_hash_and_payload({"result": "success", "data": data}), 200)
+
+# Revenge from the attack log: 1 if the attacker is protected by a shield, 0 if they can be attacked
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/check", methods=['POST'])
+async def pvp_pool_check():
+	data = _pvp_service_data()
+	if data is None:
+		return ("", 403)
+	target = str(data.get("user_id", ""))
+	return _pvp_service_reply(1 if pvp_has_shield(target) else 0)
+
+# The client adds itself to the pool of players that can be attacked when its shield ends, and leaves it when
+# it buys one: the server keeps the pool from the saves and their shieldEndTime, so this is only acknowledged
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/add", methods=['POST'])
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/del", methods=['POST'])
+async def pvp_pool_update():
+	if _pvp_service_data() is None:
+		return ("", 403)
+	return _pvp_service_reply({})
 
 @app.route("/pvp/ranking", methods=['GET'])
 async def pvp_ranking():
