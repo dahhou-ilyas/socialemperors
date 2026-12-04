@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-default-lang="{{ default_lang | default('en') }}">
 <head>
 	<!-- Meta -->
 	<meta charset="utf-8" />
@@ -8,6 +8,7 @@
 	<link rel="shortcut icon" href="/img/icon.gif" />
 	<link rel="icon" type="image/png" href="/img/icon.gif" />
 	<!-- CSS -->
+	<script src="/js/page_i18n.js"></script>
 	<link rel="stylesheet" href="css/facebook.css" />
 </head>
 <body class="ego_wide canvas center_fixed_width_app fbx UIPage_LoggedOut liquid hideBanner Locale_en_US" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); overflow: auto;">
@@ -21,7 +22,7 @@
 					<h2 class="uiHeaderTitle" aria-hidden="true" style="margin-left: 2px; display: inline-block;">
 						<a href="/" style="text-decoration: none;">Social Empires </a>
 					</h2>
-					<p style="display: inline-block; margin: 0 0 4px 6px;">By the Social Emperors team ~ {{ version | default("?")}}</p>
+					<p style="display: inline-block; margin: 0 0 4px 6px;"><span data-i18n="by_team">By the Social Emperors team</span> ~ {{ version | default("?")}}</p>
 				</div>
 			</div>
 		</div>
@@ -31,12 +32,12 @@
 			<div style="margin-left:20px; font-size:13px; float: left;">
 				<form method="post" action="/reg/new">
 					<!-- NEW PLAYER REGISTRATION -->
-					<b>Create a New Save</b>
+					<b data-i18n="create_save">Create a New Save</b>
 					<br><br>
-					{% if error %}<div style="color:#a30000; background:#ffe3e3; border:1px solid #e39a9a; padding:6px 8px; margin-bottom:10px; max-width:330px;">{{ error }}</div>{% endif %}
+					{% if error %}<div style="color:#a30000; background:#ffe3e3; border:1px solid #e39a9a; padding:6px 8px; margin-bottom:10px; max-width:330px;" data-i18n="name_error">{{ error }}</div>{% endif %}
 					<div style="float: left">
-						<label>Player Name:</label>
-						<input type="text" id="playername" name="playername" placeholder="Emperor" minlength="3" maxlength="16" title="Player Name must be between 3-16 characters, spaces are allowed but no special characters" required/>
+						<label data-i18n="player_name">Player Name:</label>
+						<input type="text" id="playername" name="playername" placeholder="Emperor" data-i18n-placeholder="player_name_placeholder" data-i18n-title="player_name_title" minlength="3" maxlength="16" title="Player Name must be between 3-16 characters: letters, numbers and spaces" required/>
 						<br><br><!-- HEY TUTORIAL IS FIXED NOW IN 1.4.07 LETS GO
 						<input type="checkbox" id="skiptutorial" name="skiptutorial" value="skiptutorial" checked/>
 						<label>Skip Tutorial</label>
@@ -52,7 +53,7 @@
 							<div style="float: left">
 								<div style="float: left">
 									<img id="avatar_selection" src="/img/profile/default.jpg" style="width: 100px; height: 100px;"/><br>
-									<label>Select Avatar:</label>
+									<label data-i18n="select_avatar">Select Avatar:</label>
 									<select id="AVATAR" name="AVATAR" style="height: 24px;">
 										{% for a in avatars %}
 										<option value="{{a.url}}">{{a.name}}</option>
@@ -105,7 +106,7 @@
 						</div>
 						{% endif %}
 						<!-- RELEASE SELECTION -->
-						<b>Game version</b>
+						<b data-i18n="game_version">Game version</b>
 						<br><br>
 						<div style="overflow: auto; display: inblock;">
 							<div style="float: left">
@@ -114,14 +115,14 @@
 								</div>
 								<div style="float: left">
 									<select id="GAMEVERSION" name="GAMEVERSION" style="height: 24px;" required>
-										<option value="SocialEmpires1.4.07sec_fixed.swf">1.4.07 (Latest)</option>
+										<option value="SocialEmpires1.4.07sec_fixed.swf" data-i18n="latest">1.4.07 (Latest)</option>
 										<option value="SocialEmpires0926bsec.swf">0.9.26b</option>
 									</select>
 								</div>
 								<br><br>
 							</div>
 							<div style="float: right;">
-								<button type="submit" style="font-size:14px; height: 25px">Create Empire</button>
+								<button type="submit" style="font-size:14px; height: 25px" data-i18n="create_empire">Create Empire</button>
 							</div>
 						</div>
 					</div>

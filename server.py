@@ -147,12 +147,12 @@ async def login():
 	# Login page
 	if request.method == 'GET':
 		saves_info = all_saves_info()
-		return render_template("login.html", saves_info=saves_info, version=version_name, desktop=DESKTOP_MODE)
+		return render_template("login.html", saves_info=saves_info, version=version_name, desktop=DESKTOP_MODE, default_lang=get_server_config()["misc"].get("language", "en"))
 
 @app.route("/reg", methods=['GET', 'POST'])
 async def new_player():
 	do_logout()
-	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE, error=request.args.get("error"))
+	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE, error=request.args.get("error"), default_lang=get_server_config()["misc"].get("language", "en"))
 
 @app.route("/reg/new", methods=['POST'])
 async def new_player_register():

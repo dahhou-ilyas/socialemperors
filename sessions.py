@@ -328,17 +328,13 @@ def new_village(username, skip_tutorial = False, draggy = None, avatar = ""):
 	log.info("Done.")
 	return USERID
 
+PLAYER_NAME_ERROR = "Player Name must be between 3 - 16 characters and contain only letters, numbers and spaces"
+
 def check_player_name(playername):
-	if len(playername.strip()) < 3 or len(playername.strip()) > 16:
-		return { "ok": False, "msg": "Player Name must be between 3 - 16 characters and contain only letters and numbers" }
-
+	# letters of any language (accents included), digits and single spaces inside the name
 	name = playername.strip()
-	valid = re.match(r'^[A-Za-z0-9 ]+', name)
-	if not valid:
-		return { "ok": False, "msg": "Player Name be between 3 - 16 characters and contain only letters and numbers" }
-	if valid.group() != name or len(name) < 3:
-		return { "ok": False, "msg": "Player Name must be between 3 - 16 characters and contain only letters and numbers" }
-
+	if not 3 <= len(name) <= 16 or "  " in name or not all(c.isalnum() or c == " " for c in name):
+		return { "ok": False, "msg": PLAYER_NAME_ERROR }
 	return { "ok": True }
 
 # Access functions
