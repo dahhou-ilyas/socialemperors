@@ -902,10 +902,12 @@ async def tournaments_finish_tournament_match():
 		return ("", 403)
 	player = session(userid)
 	won = str(data.get("attacker_won", "0")).lower() in ("1", "true")
-	prize = tournament.finish_match(player, userid, data.get("victim_id"), won, data.get("attacker_points", 0), timestamp_now())
-	if prize:
-		_tournament_give_prize(player, prize)
-		log.info(f"Tournament: won, prize {prize}")
+	result = tournament.finish_match(player, userid, data.get("victim_id"), won, data.get("attacker_points", 0), timestamp_now())
+	if result:
+		player["playerInfo"]["honor_points"] += result["honor"]
+		if result["prize"]:
+			_tournament_give_prize(player, result["prize"])
+			log.info(f"Tournament: won, prize {result['prize']}")
 	save_session(userid)
 	return _pvp_service_reply({"result": "OK"})
 

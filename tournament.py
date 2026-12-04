@@ -15,6 +15,7 @@ inventory (the unit) and resources.
 State: privateState["_tournament"] (the tournament the player is in, None when none).
 """
 import copy
+import json
 import logging
 import random
 
@@ -26,9 +27,9 @@ log = logging.getLogger("__main__")
 STATE_KEY = "_tournament"
 NUM_PLAYERS = 4
 # strength of each lord's team, relative to the player's team
-LORD_STRENGTHS = (0.85, 1.0, 1.15)
-# groups the client refuses in a tournament team (TournamentManager.groupsNotAllowed)
-GROUPS_NOT_ALLOWED = ("dragon", "god", "colossus")
+LORD_STRENGTHS = (0.75, 0.9, 1.05)
+# units that do not fight in an arena
+GROUPS_NOT_FIGHTING = ("siege", "kamikaze", "worker", "pet", "cow", "sheep", "cart", "horse", "boar")
 # formations 0-3 (classic, tortoise, assault, aggressive) are the player's, facing right; 4-7 are the
 # same ones facing left, for the defending lords: the client places both sides with the same grid
 NUM_FORMATIONS = 4
@@ -58,30 +59,45 @@ def _items():
 
 
 def _strength(item):
+	"""Damage per tick times life: how long a unit lasts and how hard it hits."""
 	try:
-		return max(1.0, float(item.get("attack") or 0)) * max(1.0, float(item.get("life") or 0))
+		attack = max(1.0, float(item.get("attack") or 0))
+		interval = max(1.0, float(item.get("attack_interval") or 50))
+		return attack * 50.0 / interval * max(1.0, float(item.get("life") or 0))
 	except (TypeError, ValueError):
 		return 1.0
 
 
+def _kind(item):
+	"""Dragons, gods and colossi are counted apart by the client (TOURNAMENT_MAX_COMPLEX_UNITS)."""
+	groups = (item.get("groups") or "").split()
+	for kind in ("dragon", "god", "colossus"):
+		if kind in groups:
+			return kind
+	return "unit"
+
+
 def _team_candidates(items):
-	"""Units a lord can field: player units that the client allows in a tournament team."""
+	"""Units a lord can field: fighting units of the player's armies, without siege engines."""
 	not_allowed = {str(u) for u in get_game_config()["globals"].get("TOURNAMENT_UNITS_NOT_ALLOWED", [])}
 	found = []
 	for item_id, item in items.items():
 		if item.get("type") != "u" or item_id in not_allowed or not item.get("img_name"):
 			continue
 		groups = (item.get("groups") or "").split()
-		if any(g in GROUPS_NOT_ALLOWED for g in groups):
+		if any(g in GROUPS_NOT_FIGHTING for g in groups) or item.get("store_groups") == "Siege":
 			continue
-		if not float(item.get("attack") or 0) or not float(item.get("life") or 0):
+		try:
+			if not float(item.get("attack") or 0) or not float(item.get("life") or 0):
+				continue
+		except (TypeError, ValueError):
 			continue
-		found.append((item_id, _strength(item)))
+		found.append((item_id, _kind(item), _strength(item)))
 	return found
 
 
 def _lord_team(team, factor, rng):
-	"""A team of the size of `team`, each unit replaced by one of about `factor` times its strength."""
+	"""A team of the size of `team`, each unit replaced by one of its kind of about `factor` times its strength."""
 	items = _items()
 	candidates = _team_candidates(items)
 	result = []
@@ -90,7 +106,15 @@ def _lord_team(team, factor, rng):
 		if not item:
 			continue
 		target = _strength(item) * factor
-		close = [u for u, s in candidates if 0.8 * target <= s <= 1.2 * target]
+		kind = _kind(item)
+		same = [(u, st) for u, k, st in candidates if k == kind]
+		close = [u for u, st in same if 0.8 * target <= st <= 1.2 * target]
+		if not close:
+			close = [u for u, st in same if 0.6 * target <= st <= 1.5 * target]
+		# the units of the shop first: the armies the player knows
+		in_store = [u for u in close if str(items[u].get("in_store")) == "1"]
+		close = in_store or close
+		# no unit like it (the strongest ones): the lord fields the same
 		result.append(int(rng.choice(close)) if close else int(unit))
 	return result
 
@@ -210,9 +234,22 @@ def _time(player):
 	return sum(int(m["date_finished"]) - int(m["date_started"]) for m in player["matches"] if m["finished"])
 
 
+def ranking(tournament):
+	"""User ids from first to last, as the client ranks them: best score, then shortest time."""
+	return [p["user_id"] for p in sorted(tournament["players"], key=lambda p: (-_score(p), _time(p)))]
+
+
 def winner(tournament):
-	ranked = sorted(tournament["players"], key=lambda p: (-_score(p), _time(p)))
-	return ranked[0]["user_id"] if ranked else None
+	ranked = ranking(tournament)
+	return ranked[0] if ranked else None
+
+
+def honor_points(type_id):
+	"""Honor of each place (config/patch/4-tournament.json: honor_points, shown on the leaderboard)."""
+	try:
+		return [int(h) for h in json.loads((_definition(type_id) or {}).get("honor_points") or "[]")]
+	except (TypeError, ValueError):
+		return []
 
 
 def get_tournament(player):
@@ -287,7 +324,9 @@ def start_match(player, uid, victim_id, ts):
 
 
 def finish_match(player, uid, victim_id, won, points, ts, rng=random):
-	"""Records the player's match; the lords play theirs. Returns the prize given (or None)."""
+	"""Records the player's match; the lords play theirs.
+
+	Returns None, or when the tournament ends {"prize": prize of the winner or None, "honor": honor of the place}."""
 	tournament = get_tournament(player)
 	if not tournament:
 		return None
@@ -309,13 +348,15 @@ def finish_match(player, uid, victim_id, won, points, ts, rng=random):
 	me = next(p for p in tournament["players"] if p["user_id"] == str(uid))
 	done = all(m["finished"] for m in me["matches"])
 	_play_lords(tournament, str(uid), ts, rng, all_matches=done)
-	if not done:
+	if not done or tournament["rewarded"]:
 		return None
 	tournament["date_finished"] = int(ts)
-	if winner(tournament) != str(uid) or tournament["rewarded"]:
-		return None
 	tournament["rewarded"] = True
-	return prize(tournament)
+	place = ranking(tournament).index(str(uid))
+	honors = honor_points(tournament["tournament_type_id"])
+	result = {"prize": prize(tournament) if place == 0 else None, "honor": honors[place] if place < len(honors) else 0}
+	log.info(f"Tournament: {me['user_name']} finished {place + 1} of {len(tournament['players'])} in {tournament['name']}")
+	return result
 
 
 def prize(tournament):

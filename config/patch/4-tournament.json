@@ -129,5 +129,45 @@
     "formation": "[[3,8,13,18],[1,6,11,16],[0,5,10,15],[2,7,12,17],[4,9,14,19]]"
    }
   ]
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/1/honor_points",
+  "value": "[20, 10, 5, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/3/honor_points",
+  "value": "[30, 15, 7, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/5/honor_points",
+  "value": "[40, 20, 10, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/7/honor_points",
+  "value": "[50, 25, 12, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/2/honor_points",
+  "value": "[45, 22, 11, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/4/honor_points",
+  "value": "[60, 30, 15, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/6/honor_points",
+  "value": "[80, 40, 20, 0]"
+ },
+ {
+  "op": "add",
+  "path": "/tournament_type/8/honor_points",
+  "value": "[30, 15, 7, 0]"
  }
 ]

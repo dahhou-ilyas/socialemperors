@@ -90,6 +90,24 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     seigneur rival battu pendant un événement remplit maintenant une clé (une corne sur l'île), une fois par rival et
     par édition. De retour au village, la fenêtre de l'événement montre la nouvelle clé sans recharger le jeu
     (`tools/patch_client_home.py` : le client ne relisait ces données qu'au démarrage).
+- **Tournois des seigneurs** (*Monde > Tournoi*) : le mode tournoi du jeu était fermé (« En maintenance ») car il
+  dépendait des serveurs d'origine et d'autres joueurs. On choisit une équipe de 20 unités au plus et une formation,
+  puis on entre dans un tournoi (frais d'entrée en or ou en cash) contre trois seigneurs rivaux proches de son
+  niveau, avec leur portrait. Chaque seigneur aligne une armée de la même force que la sienne, unité par unité
+  (un peu plus faible, égale ou plus forte selon le seigneur ; un dragon remplace un dragon, un dieu un dieu ;
+  les unités de la boutique d'abord, jamais d'engins de siège). On joue un match contre chacun dans l'arène, sans
+  perdre d'unités ; pendant ce temps les seigneurs jouent leurs matchs entre eux (simulés par le serveur, avec le
+  barème du jeu : 50 points pour une victoire, jusqu'à 25 pour l'armée restante et 25 pour l'armée ennemie
+  détruite). Le meilleur score gagne le prix du tournoi (or ou cash et une unité, qui arrive dans l'inventaire) ;
+  le prix de chaque tournoi change chaque jour. Quitter avant le premier match rembourse l'entrée.
+  - Serveur : `tournament.py` (état dans `privateState._tournament`) et les services `tournaments/*.php` de
+    `server.py` ; activation, images et grilles des quatre formations (classique, tortue, assaut, agressive, et leur
+    miroir pour le défenseur) dans `config/patch/4-tournament.json`. Le tournoi hebdomadaire reste fermé.
+  - En arène, le minuteur de bombardement d'un dragon continuait après sa mort : corrigé par
+    `tools/patch_client_battle.py`.
+  - Les avatars du jeu (`config/avatars.json`) ne s'affichaient pas en mode desktop : leur adresse contient le port
+    du serveur qui les a enregistrés (il change à chaque lancement) et rien n'est téléchargé hors ligne. Ils sont
+    maintenant servis depuis `templates/`, et les seigneurs rivaux ont chacun un portrait (`pic` dans `rivals.json`).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

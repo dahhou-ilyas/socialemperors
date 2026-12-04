@@ -1184,7 +1184,7 @@
 	"TOURNAMENT_RESULT_WIN_TITLE": "VICTOIRE ÉCRASANTE !",
 	"TOURNAMENT_RESULT_WIN_TEXT": "Félicitations ! Votre score :",
 	"POPUP_TOURNAMENT_EDIT_ARMY": "VOUS AVEZ ÉTÉ VAINCU !",
-	"TOURNAMENT_RESULT_LOSE_TEXT": "Vous aurez plus de chance la prochaine fois !\nVotre score :",
+	"TOURNAMENT_RESULT_LOSE_TEXT": "Pas de chance cette fois ! Votre score :",
 	"TOURNAMENT_ROOM_READY_TEXT": "Tournoi prêt !",
 	"TOURNAMENT_ROOM_READY_HELP": "Cliquez sur Commencer le tournoi\" pour démarrer\"",
 	"TOURNAMENT_RESULTS_LBL_SCORETABLE": "Classement",
