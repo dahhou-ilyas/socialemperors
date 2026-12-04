@@ -10,13 +10,13 @@ scenery. This tool changes the client so the border plots behave like the others
    sale nor as owned: the `negate` becomes a `nop`.
 3. Base.arLargeTiles, used to check where a building can be placed (IsoEngine.zonaLibre),
    has negative numbers for the border plots: they become positive.
-4. MapInitializer spawns resources, animals, idle trolls and the Halloween pumpkin on the
-   border plots (arBorderTiles), which can now be owned: they spawn on the free plots
-   instead (arAvailableAndBorderTiles, built from availableGrid, the plots for sale).
+4. MapInitializer spawns resources and animals on the border plots too (arBorderTiles), which
+   can now be owned: they spawn on the free plots only (arAvailableAndBorderTiles, built from
+   availableGrid, the plots for sale).
    Troll assaults still come from the edges of the map (arBorderTiles is kept).
-5. MapInitializer.SpawnSubcatFuncCluster does nothing when no plot is free (the player
-   owns the whole island), and uses Base.Main.availableGrid when it is given no plots (the
-   idle trolls are spawned before arAvailableAndBorderTiles is listed).
+5. Idle trolls and the pumpkin spawn on the free plots of the outer ring, as on the original
+   island, then on any free plot once the ring is owned (SpawnSubcatFuncCluster, given no
+   plots); nothing spawns when every plot is owned.
 6. MapInitializer.spawnInit no longer calls cleanBorderTiles, which sold every building and
    sent every unit of the outer ring to the warehouse each time the map was loaded.
 
@@ -291,14 +291,51 @@ def find_name_chain(abc_bytes, abc, first, *names):
 	return found[0] if len(found) == 1 else None
 
 
-def patch_spawn_guard(code, appended, abc):
-	"""SpawnSubcatFuncCluster(ids, tiles, count, ...): return [] when count is 0 or no plot is free.
+def assemble(parts):
+	"""Bytes of a list of code parts: bytes, ("label", name) or (branch opcode, name).
 
-	tiles is null for the idle trolls spawned when the map is loaded (the free plots,
-	arAvailableAndBorderTiles, are listed later): Base.Main.availableGrid is used instead."""
-	grid = find_name_chain(abc.abc, abc, "Base", "Main", "availableGrid")
-	if grid is None:
-		return 0
+	A ("label", name) part marks a position without emitting anything; ("here", name)
+	marks it and emits the label instruction (needed where a backward branch lands)."""
+	pos, labels = 0, {}
+	for part in parts:
+		if isinstance(part, tuple) and part[0] in ("label", "here"):
+			labels[part[1]] = pos
+			pos += part[0] == "here"
+		else:
+			pos += 4 if isinstance(part, tuple) else len(part)
+	out = bytearray()
+	for part in parts:
+		if isinstance(part, tuple) and part[0] in ("label", "here"):
+			if part[0] == "here":
+				out += b"\x09"
+		elif isinstance(part, tuple):
+			out += bytes([part[0]]) + s24_bytes(labels[part[1]] - (len(out) + 4))
+		else:
+			out += part
+	return bytes(out), labels
+
+
+def callable_name(abc_bytes, abc, name, opcode, argc):
+	"""Encoded multiname used as `opcode name argc` (callproperty, callpropvoid) in the code."""
+	found = [m for m in abc.mn(name) if bytes([opcode]) + m + bytes([argc]) in abc_bytes]
+	return found[0] if found else None
+
+
+def patch_spawn_guard(code, appended, abc, local_count):
+	"""SpawnSubcatFuncCluster(ids, tiles, count, ...): wild plots, nothing when none is free.
+
+	Idle trolls and the Halloween pumpkin are given no plots (null): they go on the free plots
+	of the outer ring (arBorderTiles still in Base.Main.availableGrid), as on the original
+	island, then on any free plot once the whole ring is owned. With no free plot or a count
+	of 0, nothing is spawned. Returns (patched count, locals added)."""
+	abc_bytes = abc.abc
+	grid = find_name_chain(abc_bytes, abc, "Base", "Main", "availableGrid")
+	border = [b"\x60" + m for m in abc.mn("arBorderTiles") if b"\x60" + m in abc_bytes]
+	index_of = callable_name(abc_bytes, abc, "indexOf", 0x46, 1)
+	push = callable_name(abc_bytes, abc, "push", 0x4F, 1)
+	if grid is None or len(border) != 1 or index_of is None or push is None:
+		return 0, 0
+	obj, idx, plot = (u30_bytes(local_count + i) for i in range(3))
 	for array in abc.mn("Array"):
 		for length in abc.mn("length"):
 			# result = new Array(); if (count == 0) return result;
@@ -308,19 +345,38 @@ def patch_spawn_guard(code, appended, abc):
 			if start < 0 or code.find(original, start + 1) >= 0:
 				continue
 			resume = start + len(original)
-			fallback = grid + b"\x80" + array + b"\xd6"  # tiles = Base.Main.availableGrid as Array
-			check = bytearray(create)
-			check += b"\xd3\x24\x00\x13" + b"RET"  # if (count == 0) return result
-			check += b"\xd2\x20\x14" + s24_bytes(len(fallback)) + fallback  # if (tiles == null) tiles = grid
-			check += b"\xd2\x66" + length + b"\x24\x00\x13" + b"RET"  # if (tiles.length == 0) return result
-			ret_at = len(check) + 5  # after the jump back and returnvoid added by detour()
-			for _ in range(2):
-				i = check.find(b"RET")
-				check[i:i + 3] = s24_bytes(ret_at - (i + 3))
-			detour(code, appended, start, resume, bytes(check))
-			appended += b"\x62\x08\x48"  # RET: return result
-			return 1
-	return 0
+			new_code, labels = assemble([
+				create,
+				b"\xd3\x24\x00", (0x13, "ret"),  # if (count == 0) return result
+				b"\xd2\x20", (0x14, "check"),  # if (tiles == null) {
+				create[:-2] + b"\xd6",  # tiles = new Array()
+				border[0] + b"\x82\x63" + obj + b"\x24\x00\x63" + idx,  # for each (p in arBorderTiles)
+				(0x10, "next"),
+				("here", "body"),
+				b"\x62" + obj + b"\x62" + idx + b"\x23\x90\x73\x63" + plot,  # plot = -p
+				grid + b"\x62" + plot + b"\x46" + index_of + b"\x01\x24\x00", (0x15, "next"),  # if free
+				b"\xd2\x62" + plot + b"\x4f" + push + b"\x01",  # tiles.push(plot)
+				("label", "next"),
+				b"\x32" + obj + idx, (0x11, "body"),
+				b"\xd2\x66" + length + b"\x24\x00", (0x14, "check"),  # if (tiles.length == 0)
+				grid + b"\x80" + array + b"\xd6",  # tiles = Base.Main.availableGrid }
+				("label", "check"),
+				b"\xd2\x66" + length + b"\x24\x00", (0x13, "ret"),  # if (tiles.length == 0) return result
+				("label", "back"), b"\x10\x00\x00\x00", b"\x47",  # jump back (set below), then a returnvoid:
+				# a branch cannot end the method
+				("label", "ret"),
+				b"\x62\x08\x48",  # return result
+			])
+			target = len(code) + len(appended)
+			block = bytearray(new_code)
+			back = labels["back"]
+			block[back + 1:back + 4] = s24_bytes((resume - 1) - (target + back + 4))
+			region = bytearray([0x26, 0x11]) + s24_bytes(target - (start + 5))
+			region += b"\x02" * (resume - start - 1 - len(region)) + b"\x09"
+			code[start:resume] = region
+			appended += block
+			return 1, 3
+	return 0, 0
 
 
 def same_size(abc_bytes, abc):
@@ -343,10 +399,10 @@ def same_size(abc_bytes, abc):
 				continue
 			# resources and animals: for each (tile in arBorderTiles) -> for each (tile in null)
 			out.append((getlex_border + b"\x82\x63\x07", b"\x20" + b"\x02" * len(border) + b"\x82\x63\x07", 2))
-			# idle trolls: SpawnSubcatFuncCluster(ids, arBorderTiles, ...) -> free plots
-			out.append((getlex_border + b"\xd2\x62\x05", b"\x60" + free + b"\xd2\x62\x05", 1))
-			# Halloween pumpkin
-			out.append((b"\x56\x01" + getlex_border + b"\x24\x01", b"\x56\x01\x60" + free + b"\x24\x01", 1))
+			# idle trolls and the pumpkin: SpawnSubcatFuncCluster(ids, null, ...), see patch_spawn_guard
+			nothing = b"\x20" + b"\x02" * len(border)
+			out.append((getlex_border + b"\xd2\x62\x05", nothing + b"\xd2\x62\x05", 1))
+			out.append((b"\x56\x01" + getlex_border + b"\x24\x01", b"\x56\x01" + nothing + b"\x24\x01", 1))
 	return out
 
 
@@ -359,6 +415,7 @@ def patch_abc(abc_bytes):
 		code = bytearray(abc_bytes[code_start:code_start + code_len])
 		appended = bytearray()
 		changed = 0
+		extra_locals = 0
 		if ORIGINAL_PLOTS in code:
 			n = patch_plots(code, appended, abc)
 			done["plots"] += n
@@ -368,14 +425,14 @@ def patch_abc(abc_bytes):
 			done["large_tiles"] += n
 			changed += n
 		if SPAWN_GUARD_ORIGINAL in code:
-			n = patch_spawn_guard(code, appended, abc)
+			n, extra_locals = patch_spawn_guard(code, appended, abc, local_count)
 			done["spawn_guard"] += n
 			changed += n
 		if not changed:
 			continue
 		new_code = bytes(code + appended)
 		out += abc_bytes[last:start]
-		out += u30_bytes(method) + u30_bytes(max_stack + len(PLOTS)) + u30_bytes(local_count)
+		out += u30_bytes(method) + u30_bytes(max_stack + len(PLOTS)) + u30_bytes(local_count + extra_locals)
 		out += u30_bytes(init_scope) + u30_bytes(max_scope) + u30_bytes(len(new_code)) + new_code
 		out += abc_bytes[code_start + code_len:end]
 		last = end
