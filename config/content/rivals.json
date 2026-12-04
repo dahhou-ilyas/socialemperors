@@ -16,6 +16,7 @@
 	],
 	"_comment_strings": "Event texts: during an event, each rival lord beaten in PVP fills one key of the event (one horn on the Hell's Forge island), once per rival and per run (rivals.rival_trophy).",
 	"strings": [
+		{"id": "1230", "name": "TOURNAMENT_HELP_TEXT", "text": "\n\n- You WON'T lose any units for playing this game mode!\n\n- Fight 3 rival lords in the arena. You attack, they hold their ground: select your units and send them at the enemy army!\n\n- The tournament ends when you have played your 3 matches: the best score wins fantastic rewards!\n\n- At the moment, these units can't be used in tournament mode: #0#"},
 		{"id": "1187", "name": "POPUP_LOADING_TOURNAMENT_TEXT", "text": "Three rival lords are waiting for you in the arena. Defeat their armies to win the tournament!"},
 		{"id": "1190", "name": "TOURNAMENT_RESULT_LOSE_TITLE", "text": "YOU WERE DEFEATED!"},
 		{"id": "20001", "name": "SPECIAL_OFFER_INVITE_NEW_FRIENDS", "text": "Beat rival lords in PVP: each victory fills a slot of the exclusive Easter Dragon"},
