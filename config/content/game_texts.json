@@ -1,0 +1,441 @@
+{
+	"name": "Game texts",
+	"description": "English texts of the game that were missing (shown as [id]-NAME); French in config/lang/fr.json",
+	"strings": [
+		{
+			"id": "915",
+			"name": "QUEST_GOLEM_DORADO",
+			"text": "The Golden Golem"
+		},
+		{
+			"id": "1126",
+			"name": "QUESTS_ISLANDS_HELP_TITLE",
+			"text": "Island Adventures"
+		},
+		{
+			"id": "1127",
+			"name": "QUESTS_ISLANDS_HELP_TEXT",
+			"text": "Send your army to explore the islands, beat their guardians and win the reward of each island!"
+		},
+		{
+			"id": "1274",
+			"name": "POPUP_RIDER_TRAINING_NO_DRAGONS",
+			"text": "You need a dragon to train a rider!"
+		},
+		{
+			"id": "1543",
+			"name": "POPUP_IPHONE_STORAGE_TITLE",
+			"text": "Mobile gifts"
+		},
+		{
+			"id": "1544",
+			"name": "POPUP_IPHONE_STORAGE_DESC",
+			"text": "These units come from your mobile game. Place them in your empire!"
+		},
+		{
+			"id": "1545",
+			"name": "ALERT_NO_SPACE_PLACING_UNITS",
+			"text": "There is no room left to place the units."
+		},
+		{
+			"id": "1546",
+			"name": "ALERT_REMAINING_UNITS_STORAGE",
+			"text": "The other units are waiting in your storage."
+		},
+		{
+			"id": "1547",
+			"name": "POPUP_IPHONE_PLACE_UNITS",
+			"text": "Place units"
+		},
+		{
+			"id": "1567",
+			"name": "BUY_POTIONS_FOR_LABEL",
+			"text": "Buy potions for"
+		},
+		{
+			"id": "1568",
+			"name": "GRAVEYARD_BUY_CAPACITY_TITLE",
+			"text": "Bigger Graveyard"
+		},
+		{
+			"id": "1569",
+			"name": "GRAVEYARD_BUY_CAPACITY_SUBTITLE",
+			"text": "Do you want room for #0#\nmore fallen units?"
+		},
+		{
+			"id": "1570",
+			"name": "GRAVEYARD_BUY_FOR",
+			"text": "Buy for"
+		},
+		{
+			"id": "1573",
+			"name": "GRAVEYARD_LABEL_CAPACITY",
+			"text": "Capacity"
+		},
+		{
+			"id": "1574",
+			"name": "GRAVEYARD_LABEL_BUY_FOR",
+			"text": "Buy for"
+		},
+		{
+			"id": "1576",
+			"name": "POPUP_GRAVEYARD_HELP_5_NEW",
+			"text": "· Make your Graveyard bigger so that no fallen unit is lost."
+		},
+		{
+			"id": "1577",
+			"name": "POPUP_ASALTO_AYUDA_TEXTO_NEW",
+			"text": "· The objective is to destroy the Town Hall of your enemy. If you do so, you will receive a reward!\n · All of your Army goes to the battle.\n · The Battle Menu button shows the status of the battle.\n · Your fallen soldiers go to the Graveyard: bring them back with potions!"
+		},
+		{
+			"id": "1591",
+			"name": "POPUP_GRAVEYARD_BUY_FOR",
+			"text": "Buy for"
+		},
+		{
+			"id": "1607",
+			"name": "COSTTYPE_CASH",
+			"text": "Cash"
+		},
+		{
+			"id": "1608",
+			"name": "COSTTYPE_GOLD",
+			"text": "Gold"
+		},
+		{
+			"id": "1609",
+			"name": "COSTTYPE_FOOD",
+			"text": "Food"
+		},
+		{
+			"id": "1610",
+			"name": "COSTTYPE_WOOD",
+			"text": "Wood"
+		},
+		{
+			"id": "1611",
+			"name": "COSTTYPE_STONE",
+			"text": "Stone"
+		},
+		{
+			"id": "1647",
+			"name": "SHIELD_DISABLED_TITLE",
+			"text": "Shield down!"
+		},
+		{
+			"id": "1648",
+			"name": "SHIELD_DISABLED_DESCRIPTION",
+			"text": "Your empire is no longer protected. Buy a shield to keep the attackers away!"
+		},
+		{
+			"id": "1677",
+			"name": "CROSS_DCI_TITLE",
+			"text": "A new adventure!"
+		},
+		{
+			"id": "1678",
+			"name": "CROSS_DCI_SUBTITLE1",
+			"text": "Raise your own dragons"
+		},
+		{
+			"id": "1679",
+			"name": "CROSS_DCI_SUBTITLE2",
+			"text": "and win a gift for your empire!"
+		},
+		{
+			"id": "1683",
+			"name": "CROSS_DCI_GETIT",
+			"text": "Get it!"
+		},
+		{
+			"id": "1718",
+			"name": "POPUP_PVP_NOT_ENOUGH_RESOURCES",
+			"text": "You don't have enough resources to attack this player."
+		},
+		{
+			"id": "1721",
+			"name": "PVP_NEED_ARMY",
+			"text": "You need an army to attack! Train some units first."
+		},
+		{
+			"id": "1751",
+			"name": "POPUP_UNIT_REWARD_GOTO_STORE",
+			"text": "Go to the storage"
+		},
+		{
+			"id": "1756",
+			"name": "POPUP_NEW_DAILY_BONUS_LOGINS_REMAINING",
+			"text": "to get the next reward!"
+		},
+		{
+			"id": "1763",
+			"name": "POPUP_NEW_DAILY_BONUS_GET_TEXT",
+			"text": "Your reward is ready!"
+		},
+		{
+			"id": "1766",
+			"name": "POPUP_NEW_DAILY_BONUS_LOGINS_REMAINING_NUM",
+			"text": "Come back tomorrow"
+		},
+		{
+			"id": "1769",
+			"name": "AUX_BUY_N",
+			"text": "Buy #0#"
+		},
+		{
+			"id": "1770",
+			"name": "UNITS_PACKS_WHAT_IS_IN",
+			"text": "What's inside?"
+		},
+		{
+			"id": "1771",
+			"name": "UNITS_PACKS_UNIT_YOUR_SERVICE",
+			"text": "At your service!"
+		},
+		{
+			"id": "1778",
+			"name": "HELP_TEXT_PACK_2",
+			"text": "Each pack gives you units of its collection, at random."
+		},
+		{
+			"id": "1779",
+			"name": "HELP_TEXT_PACK_3",
+			"text": "Collect all the units of a collection to win its reward!"
+		},
+		{
+			"id": "1859",
+			"name": "HELP_TEXT_PACK_4",
+			"text": "The units you get wait for you in your storage."
+		},
+		{
+			"id": "1860",
+			"name": "UNITS_PACKS_PACKS_AVAILABLE",
+			"text": "Free packs: #0#"
+		},
+		{
+			"id": "1861",
+			"name": "UNITS_PACKS_GET_FREE",
+			"text": "Open for free"
+		},
+		{
+			"id": "1867",
+			"name": "INFO_RESOURCES_SINGULAR",
+			"text": "resource"
+		},
+		{
+			"id": "1868",
+			"name": "INFO_RESOURCES_PLURAL",
+			"text": "resources"
+		},
+		{
+			"id": "1869",
+			"name": "COSTTYPE_MULTIPLE",
+			"text": "Resources"
+		},
+		{
+			"id": "1876",
+			"name": "POPUP_SEND_GIFTS_ASK_FRIENDS",
+			"text": "Ask your friends"
+		},
+		{
+			"id": "1877",
+			"name": "POPUP_SEND_GIFTS_SEND",
+			"text": "Send"
+		},
+		{
+			"id": "1878",
+			"name": "POPUP_SEND_GIFTS_SELECT_NONE",
+			"text": "Select none"
+		},
+		{
+			"id": "1879",
+			"name": "POPUP_SEND_GIFTS_SELECT_ALL",
+			"text": "Select all"
+		},
+		{
+			"id": "1880",
+			"name": "POPUP_SEND_GIFTS_GET_FREE_FOOD",
+			"text": "Get free food"
+		},
+		{
+			"id": "1881",
+			"name": "POPUP_SEND_GIFTS_GET_FREE_GOLD",
+			"text": "Get free gold"
+		},
+		{
+			"id": "1882",
+			"name": "POPUP_SEND_GIFTS_GET_FREE_CASH",
+			"text": "Get free cash"
+		},
+		{
+			"id": "1883",
+			"name": "POPUP_SEND_GIFTS_SEND_FREE_GIFTS",
+			"text": "Send free gifts"
+		},
+		{
+			"id": "1884",
+			"name": "POPUP_SEND_GIFTS_SELECT_GIFTS",
+			"text": "Choose the gifts"
+		},
+		{
+			"id": "1885",
+			"name": "POPUP_SEND_GIFTS_HELP_SENDING_GIFTS",
+			"text": "Send gifts to your friends: they can send you some back!"
+		},
+		{
+			"id": "1886",
+			"name": "POPUP_SEND_GIFTS_INVITE_AND_GET_CASH",
+			"text": "Invite friends and get cash"
+		},
+		{
+			"id": "1887",
+			"name": "POPUP_SEND_GIFTS_RECEIVE_FREE_GIFT",
+			"text": "You received a free gift!"
+		},
+		{
+			"id": "1888",
+			"name": "POPUP_SEND_GIFTS_OUT_OF_FRIENDS",
+			"text": "You have sent a gift to all your friends today."
+		},
+		{
+			"id": "1892",
+			"name": "POPUP_SEND_GIFTS_GET_FREE_STONE",
+			"text": "Get free stone"
+		},
+		{
+			"id": "1893",
+			"name": "POPUP_SEND_GIFTS_GET_FREE_WOOD",
+			"text": "Get free wood"
+		},
+		{
+			"id": "1938",
+			"name": "POPUP_RECLUTAMIENTO_NEXT_UNIT",
+			"text": "Next unit"
+		},
+		{
+			"id": "1958",
+			"name": "RECRUITMENT_HIRE_TITLE",
+			"text": "Recruit soldiers"
+		},
+		{
+			"id": "1959",
+			"name": "RECRUITMENT_HIRE_BODY",
+			"text": "Ask your friends to join your army!"
+		},
+		{
+			"id": "1960",
+			"name": "RECRUITMENT_REQUEST_TITLE",
+			"text": "Join my army!"
+		},
+		{
+			"id": "1961",
+			"name": "ECRUITMENT_REQUEST_MESSAGE",
+			"text": "I need soldiers for my empire. Will you join my army?"
+		},
+		{
+			"id": "1962",
+			"name": "ASK_POTIONS_HIRE_TITLE",
+			"text": "Ask for potions"
+		},
+		{
+			"id": "1963",
+			"name": "ASK_POTIONS_HIRE_BODY",
+			"text": "Ask your friends for potions to bring your fallen units back!"
+		},
+		{
+			"id": "1964",
+			"name": "ASK_POTIONS_REQUEST_TITLE",
+			"text": "I need potions!"
+		},
+		{
+			"id": "1965",
+			"name": "ASK_POTIONS_REQUEST_MESSAGE",
+			"text": "Send me a potion to bring my soldiers back!"
+		},
+		{
+			"id": "1966",
+			"name": "GENERIC_HIRE_TITLE",
+			"text": "Ask for help"
+		},
+		{
+			"id": "1967",
+			"name": "GENERIC_HIRE_BODY",
+			"text": "Ask your friends to help you!"
+		},
+		{
+			"id": "1968",
+			"name": "GENERIC_HIRE_REQUEST_TITLE",
+			"text": "Help me!"
+		},
+		{
+			"id": "1969",
+			"name": "GENERIC_HIRE_REQUEST_MESSAGE",
+			"text": "My empire needs your help!"
+		},
+		{
+			"id": "1970",
+			"name": "NEST_HIRE_TITLE",
+			"text": "Help with the nest"
+		},
+		{
+			"id": "1971",
+			"name": "NEST_HIRE_BODY",
+			"text": "Ask your friends to help you hatch your dragon!"
+		},
+		{
+			"id": "1972",
+			"name": "NEST_HIRE_REQUEST_TITLE",
+			"text": "Help me hatch my dragon!"
+		},
+		{
+			"id": "1973",
+			"name": "NEST_HIRE_REQUEST_BODY",
+			"text": "My dragon egg needs warmth. Will you help?"
+		},
+		{
+			"id": "1974",
+			"name": "COLLECT_HIRE_TITLE",
+			"text": "Help with the harvest"
+		},
+		{
+			"id": "1975",
+			"name": "COLLECT_HIRE_BODY",
+			"text": "Ask your friends to help you collect resources!"
+		},
+		{
+			"id": "1976",
+			"name": "COLLECT_HIRE_REQUEST_TITLE",
+			"text": "Help me with the harvest!"
+		},
+		{
+			"id": "1977",
+			"name": "COLLECT_HIRE_REQUEST_BODY",
+			"text": "My empire needs hands to collect its resources!"
+		},
+		{
+			"id": "1978",
+			"name": "INVITE_HIRE_TITLE",
+			"text": "Invite friends"
+		},
+		{
+			"id": "1979",
+			"name": "INVITE_HIRE_BODY",
+			"text": "Invite your friends to build their own empire!"
+		},
+		{
+			"id": "1980",
+			"name": "INVITE_HIRE_REQUEST_TITLE",
+			"text": "Build your empire!"
+		},
+		{
+			"id": "1981",
+			"name": "INVITE_HIRE_REQUEST_BODY",
+			"text": "Come and build your empire next to mine!"
+		},
+		{
+			"id": "1982",
+			"name": "POPUP_TOURNAMENT_INSCRIPTION",
+			"text": "Registration"
+		}
+	]
+}
