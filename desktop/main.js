@@ -66,6 +66,7 @@ function createMainWindow(url) {
       nodeIntegration: false,
       sandbox: true,
       backgroundThrottling: false, // keep timers running while the window is in the background
+      autoplayPolicy: 'no-user-gesture-required', // music and sounds also after a reload (F5, speed change)
       spellcheck: false,
     },
   });

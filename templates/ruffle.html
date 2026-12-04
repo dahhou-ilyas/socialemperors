@@ -153,7 +153,9 @@
 					url: "http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/flash/SELoader.swf?swftoload=http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/flash/{{GAMEVERSION}}",
 					backgroundColor: "#669C2C",
 					allowScriptAccess: false,
-					autoplay: true,
+					// "on", not true: Ruffle only knows "auto" | "on" | "off", and true meant "auto",
+					// which waited for a click on a play button after a reload (no user gesture yet)
+					autoplay: "on",
 					
 					parameters: 'spdebug=notnull&brk=0\
 						&staticUrl=http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/&brk=0\
