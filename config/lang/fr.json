@@ -2116,5 +2116,11 @@
 	"GOAL_3203_TITLE": "La Reine sans Lune",
 	"GOAL_3203_DESC": "Nyxara attend sur son trône, au-dessus des nuages. Vainquez la Reine sans Lune et rendez le soleil aux îles !",
 	"GOAL_3204_TITLE": "Maître de l'Éclipse",
-	"GOAL_3204_DESC": "Seuls les plus braves remportent le trône de la lune noire en 3 étoiles. Réussissez, et Nyxara elle-même rejoindra votre armée !"
+	"GOAL_3204_DESC": "Seuls les plus braves remportent le trône de la lune noire en 3 étoiles. Réussissez, et Nyxara elle-même rejoindra votre armée !",
+	"GOAL_3205_TITLE": "L'Éclipse Totale",
+	"GOAL_3205_DESC": "Nyxara a avalé la lune noire et revient en géante : la Reine de l'Éclipse ! Partez pour l'Éclipse Totale, la dernière île de la saga, et vainquez-la pour de bon.",
+	"SAGA_ECLIPSE_4_DESCRIP": "L'Éclipse de la Lune Noire, l'éclipse totale. Nyxara a avalé la lune noire et revient en géante : la Reine de l'Éclipse ! Sa dernière armée, des Dragons et des Colosses de l'Éclipse, la protège. Vainquez-la pour de bon ! Récompense : 500 000 or et 2 Dragons de l'Éclipse (la Reine de l'Éclipse vous rejoint avec 3 étoiles).",
+	"ITEM_6307_NAME": "Nyxara, Reine de l'Éclipse",
+	"ITEM_6308_NAME": "Reine de l'Éclipse",
+	"ITEM_6314_NAME": "Éclipse Totale"
 }

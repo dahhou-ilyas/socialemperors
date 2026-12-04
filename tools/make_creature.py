@@ -22,7 +22,9 @@ With --colorize HUE SAT, every pixel gets the hue HUE (grey creatures: stone, st
 fur), with a saturation of at least SAT for the mid tones. With --range FROM TO, only the
 hues from FROM to TO degrees turn (the other colours keep their hue).
 
-Usage: python tools/make_creature.py <img_name> <new_img_name> <hue> <sat> <val> [--colorize HUE SAT] [--range FROM TO] [--assets DIR]
+With --scale S, the creature is S times bigger (the placements of its main symbol: a boss).
+
+Usage: python tools/make_creature.py <img_name> <new_img_name> <hue> <sat> <val> [--colorize HUE SAT] [--range FROM TO] [--scale S] [--assets DIR]
 """
 import argparse
 import io
@@ -412,9 +414,106 @@ def rename_symbols(payload, old, new):
 	return bytes(out)
 
 
-def recolor_swf(body, rc, old=None, new_name=None):
+# ---------------------------------------------------------------- size
+
+class BitWriter:
+	def __init__(self):
+		self.bits = []
+
+	def ub(self, v, n):
+		self.bits += [(v >> (n - 1 - i)) & 1 for i in range(n)]
+
+	def sb(self, v, n):
+		self.ub(v & ((1 << n) - 1), n)
+
+	def bytes(self):
+		b = self.bits + [0] * (-len(self.bits) % 8)
+		return bytes(int("".join(map(str, b[i:i + 8])), 2) for i in range(0, len(b), 8))
+
+
+def _sbits(r, n):
+	v = r.ub(n)
+	return v - (1 << n) if n and v >> (n - 1) else v
+
+
+def read_matrix(data, pos):
+	"""((scale x, scale y, rotate 0, rotate 1) as 16.16, (translate x, y) in twips, end)."""
+	r = Bits(data, pos)
+	sx = sy = 1 << 16
+	r0 = r1 = 0
+	if r.ub(1):
+		n = r.ub(5)
+		sx, sy = _sbits(r, n), _sbits(r, n)
+	if r.ub(1):
+		n = r.ub(5)
+		r0, r1 = _sbits(r, n), _sbits(r, n)
+	n = r.ub(5)
+	tx, ty = _sbits(r, n), _sbits(r, n)
+	r.align()
+	return (sx, sy, r0, r1), (tx, ty), r.pos
+
+
+def write_matrix(m, t):
+	sx, sy, r0, r1 = m
+	w = BitWriter()
+	n = max(abs(v).bit_length() + 1 for v in (sx, sy))
+	w.ub(1, 1); w.ub(n, 5); w.sb(sx, n); w.sb(sy, n)
+	if r0 or r1:
+		n = max(abs(v).bit_length() + 1 for v in (r0, r1))
+		w.ub(1, 1); w.ub(n, 5); w.sb(r0, n); w.sb(r1, n)
+	else:
+		w.ub(0, 1)
+	n = max(max(abs(v).bit_length() + 1 for v in t), 1)
+	w.ub(n, 5); w.sb(t[0], n); w.sb(t[1], n)
+	return w.bytes()
+
+
+def scale_sprite(payload, factor):
+	"""DefineSprite: every PlaceObject2 of its timeline gets a matrix `factor` times bigger
+	(the main symbol of a unit places the animation of each direction: the whole unit grows,
+	around its origin, its feet)."""
+	out = bytearray(payload[:4])
+	pos = 4
+	while pos < len(payload):
+		h = struct.unpack_from("<H", payload, pos)[0]
+		code, ln = h >> 6, h & 0x3F
+		hl = 2
+		if ln == 0x3F:
+			ln = struct.unpack_from("<I", payload, pos + 2)[0]
+			hl = 6
+		tag = payload[pos + hl:pos + hl + ln]
+		pos += hl + ln
+		if code == 26 and tag[0] & 0x04:
+			head = 3 + (2 if tag[0] & 0x02 else 0)
+			m, t, end = read_matrix(tag, head)
+			m = tuple(int(round(v * factor)) for v in m)
+			t = tuple(int(round(v * factor)) for v in t)
+			tag = tag[:head] + write_matrix(m, t) + tag[end:]
+		elif code == 70 and tag[0] & 0x04:
+			raise ValueError("PlaceObject3 with a matrix: not supported")
+		out += struct.pack("<HI", (code << 6) | 0x3F, len(tag)) + tag
+	return bytes(out)
+
+
+def main_symbol(body, name):
+	"""Character id of the symbol of class `name` (SymbolClass)."""
+	for code, _, start, end in tags(body):
+		if code == 76:
+			payload = body[start:end]
+			pos = 2
+			for _ in range(struct.unpack_from("<H", payload, 0)[0]):
+				cid = struct.unpack_from("<H", payload, pos)[0]
+				stop = payload.index(b"\0", pos + 2)
+				if payload[pos + 2:stop] == name.encode():
+					return cid
+				pos = stop + 1
+	return None
+
+
+def recolor_swf(body, rc, old=None, new_name=None, scale=1.0):
 	out = bytearray()
 	counts = {}
+	main_id = main_symbol(body, old) if scale != 1.0 else None
 	for code, tag_start, start, end in tags(body):
 		if code is None:
 			out += body[:end]
@@ -422,7 +521,9 @@ def recolor_swf(body, rc, old=None, new_name=None):
 		payload = body[start:end]
 		new = None
 		try:
-			if code == 82 and old:
+			if code == 39 and main_id is not None and struct.unpack_from("<H", payload, 0)[0] == main_id:
+				new = scale_sprite(payload, scale)
+			elif code == 82 and old:
 				end_name = payload.index(b"\0", 4) + 1
 				new = payload[:4] + payload[4:end_name].replace(old.encode(), new_name.encode()) + rename_abc(payload[end_name:], old, new_name)
 			elif code == 72 and old:
@@ -459,11 +560,11 @@ def recolor_thumb(src, dst, rc):
 	Image.fromarray(np.where(light, a, new).astype(np.uint8), "RGB").save(dst, "JPEG", quality=92)
 
 
-def make(img, new_img, hue, sat, val, assets=None, colorize=None, hue_range=None):
+def make(img, new_img, hue, sat, val, assets=None, colorize=None, hue_range=None, scale=1.0):
 	assets = assets or os.path.join(ROOT, "assets")
 	rc = Recolor(hue, sat, val, colorize, hue_range)
 	version, body = read_swf(os.path.join(assets, "buildingsprites", f"{img}.swf"))
-	new_body, counts = recolor_swf(body, rc, img, new_img)
+	new_body, counts = recolor_swf(body, rc, img, new_img, scale)
 	header = b"CWS" + bytes([version]) + struct.pack("<I", len(new_body) + 8)
 	with open(os.path.join(assets, "buildingsprites", f"{new_img}.swf"), "wb") as f:
 		f.write(header + zlib.compress(new_body, 9))
@@ -485,8 +586,10 @@ def main(argv):
 		help="give every pixel this hue (for grey creatures: stone, steel); hue is then ignored")
 	p.add_argument("--range", nargs=2, type=float, metavar=("FROM", "TO"),
 		help="turn only the hues from FROM to TO degrees (e.g. 170 260: the blues)")
+	p.add_argument("--scale", type=float, default=1.0,
+		help="size of the new creature (2: twice as big; for a boss)")
 	a = p.parse_args(argv)
-	counts = make(a.img, a.new_img, a.hue, a.sat, a.val, a.assets, a.colorize, a.range)
+	counts = make(a.img, a.new_img, a.hue, a.sat, a.val, a.assets, a.colorize, a.range, a.scale)
 	print(f"{a.new_img}: recoloured tags {counts}")
 	return 0
 

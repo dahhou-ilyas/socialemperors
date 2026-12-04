@@ -28,7 +28,7 @@ RUINS, SKULLS, SKULL_STATUE, HORROR_TREE, PURPLE_TREE, PURPLE_FLOWERS, STONE = 1
 FROZEN_MAMMOTH, YETI_CAVE, CHAINED_ICE_GOLEM = 180, 492, 3073
 CHAINED_SHADOW_GOD, CHAINED_BAHAMUT, SKULL_AMULET = 3087, 1392, 1438
 # creatures
-GOLEM, WOLF, NYXARA, COLOSSUS, DRAGON = 6301, 6302, 6303, 6304, 6305
+GOLEM, WOLF, NYXARA, COLOSSUS, DRAGON, QUEEN = 6301, 6302, 6303, 6304, 6305, 6307
 WITCH, GHOST, WEREWOLF = 731, 821, 735  # Black Witch, Necro Ghost, Werewolf
 
 SIZES = {
@@ -186,6 +186,31 @@ def chapter3():
 	return m
 
 
+def chapter4():
+	"""The total eclipse: the giant Eclipse Queen in the middle, her last army around her."""
+	m = Map("eclipse-4")
+	m.walls(DARK_ORC_WALL, DARK_ORC_TOWER)
+	m.put(QUEEN, 48, 50, 1)
+	for x, y in ((44, 46), (52, 46), (44, 54), (52, 54)):
+		m.put(INFERNAL_TOWER, x, y)
+	m.put(CHAINED_SHADOW_GOD, 35, 35)
+	m.put(CHAINED_BAHAMUT, 35, 62)
+	m.put(BLACK_CASTLE, 36, 47)
+	m.put(INFERNAL_SCULPTURE, 58, 36)
+	m.put(INFERNAL_SCULPTURE, 58, 62)
+	m.group(DRAGON, 3, 56, 42, cols=1, step=8)
+	m.group(COLOSSUS, 3, 62, 43, cols=1, step=6)
+	m.group(GOLEM, 6, 64, 46, cols=2, step=2)
+	m.group(WOLF, 6, 50, 40, cols=3)
+	m.group(WOLF, 6, 50, 58, cols=3)
+	m.group(NYXARA, 2, 46, 44, cols=2, step=4)
+	m.group(WITCH, 6, 40, 41, cols=3)
+	m.group(GHOST, 6, 40, 57, cols=3)
+	m.scatter([SKULLS, SKULL_STATUE, PURPLE_FLOWERS], 12, (LO + 1, LO + 1, HI, HI))
+	m.outside([STONE, SKULLS, HORROR_TREE, PURPLE_TREE], 160)
+	return m
+
+
 def write(quest_id, name, m):
 	template = json.load(open(os.path.join(QUESTS, f"{TEMPLATE}.save.json"), encoding="utf-8"))
 	save = copy.deepcopy(template)
@@ -197,7 +222,7 @@ def write(quest_id, name, m):
 	path = os.path.join(QUESTS, f"{quest_id}.save.json")
 	with open(path, "w", encoding="utf-8") as f:
 		json.dump(save, f, separators=(",", ":"))
-	units = sum(1 for i in m.items if i[0] in (GOLEM, WOLF, NYXARA, COLOSSUS, DRAGON, WITCH, GHOST, WEREWOLF))
+	units = sum(1 for i in m.items if i[0] in (GOLEM, WOLF, NYXARA, COLOSSUS, DRAGON, QUEEN, WITCH, GHOST, WEREWOLF))
 	print(f"{path}: {len(m.items)} items, {units} units")
 
 
@@ -205,6 +230,7 @@ def main():
 	write("100000101", "Ashmoon Isle", chapter1())
 	write("100000102", "Blackfrost Isle", chapter2())
 	write("100000103", "Black Moon Throne", chapter3())
+	write("100000104", "Total Eclipse", chapter4())
 
 
 if __name__ == "__main__":

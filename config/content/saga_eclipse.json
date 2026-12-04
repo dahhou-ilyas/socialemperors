@@ -1,6 +1,6 @@
 {
 	"name": "The Black Moon Eclipse",
-	"description": "A saga of three adventure islands (the three islands of the map of the quests the original game never opened), with six new creatures. Needs tools/patch_client_isles.py in the client.",
+	"description": "A saga of four adventure islands (the three islands of the map of the quests the original game never opened, and the total eclipse), with new creatures and a giant boss. Needs tools/patch_client_isles.py in the client.",
 	"new_items": [
 		{"id": 6301, "from": 2145, "unset": ["breeding_order", "sm_training_time", "pack_num", "pack_category", "pack_chance"], "set": {"name": "Eclipse Golem", "img_name": "se_eclipse_golem", "attack": 58, "life": 2300, "xp": 40, "achievement": 0, "new_item": 1}},
 		{"id": 6302, "from": 735, "set": {"name": "Moonless Wolf", "img_name": "se_moonless_wolf", "attack": 44, "life": 1250, "population": 4, "xp": 45, "achievement": 0, "new_item": 1}},
@@ -10,7 +10,10 @@
 		{"id": 6306, "from": 791, "set": {"name": "Silver Moon Werewolf", "img_name": "se_silvermoon_werewolf", "attack": 52, "life": 1800, "xp": 60, "achievement": 0, "new_item": 1}},
 		{"id": 6311, "from": 1506, "set": {"name": "Ashmoon Isle"}},
 		{"id": 6312, "from": 1506, "set": {"name": "Blackfrost"}},
-		{"id": 6313, "from": 1506, "set": {"name": "Moon Throne"}}
+		{"id": 6313, "from": 1506, "set": {"name": "Moon Throne"}},
+		{"id": 6307, "from": 731, "set": {"name": "Nyxara, Eclipse Queen", "img_name": "se_nyxara_queen", "attack": 260, "life": 42000, "attack_range": 9, "velocity": 3, "population": 20, "groups": "ranged medium normal", "xp": 2500, "achievement": 0, "new_item": 1}},
+		{"id": 6308, "from": 731, "set": {"name": "Eclipse Queen", "img_name": "se_nyxara_queen", "attack": 150, "life": 7500, "attack_range": 9, "velocity": 3, "population": 10, "groups": "ranged medium normal", "xp": 300, "achievement": 0, "new_item": 1}},
+		{"id": 6314, "from": 1506, "set": {"name": "Total Eclipse"}}
 	],
 	"isles": [
 		{"quest": "100000101", "island": 6311, "x": 4210, "y": 235, "class": 4, "text": 20101, "min_level": 25,
@@ -18,11 +21,14 @@
 		{"quest": "100000102", "island": 6312, "x": 4180, "y": 520, "class": 3, "terrain": "ID_LAND_HIELO", "text": 20102, "min_level": 30, "requires": "100000101",
 		 "rewards": {"win": {"u": {"6306": 1}}, "win3": {"u": {"6304": 1}}}},
 		{"quest": "100000103", "island": 6313, "x": 4898, "y": 490, "class": 1, "text": 20103, "min_level": 35, "requires": "100000102",
-		 "rewards": {"win": {"u": {"6305": 1}}, "win3": {"u": {"6303": 1}}}}
+		 "rewards": {"win": {"u": {"6305": 1}}, "win3": {"u": {"6303": 1}}}},
+		{"quest": "100000104", "island": 6314, "x": 4426, "y": 462, "class": 5, "text": 20104, "min_level": 40, "requires": "100000103",
+		 "rewards": {"win": {"g": 500000, "u": {"6305": 2}}, "win3": {"u": {"6308": 1}}}}
 	],
 	"strings": [
 		{"id": 20101, "name": "SAGA_ECLIPSE_1_DESCRIP", "text": "The Black Moon Eclipse, chapter 1. A black moon has swallowed the sun. On Ashmoon Isle the golems wake with violet eyes and the wolves howl at a moon that is not there. Destroy the outpost of Nyxara, the Moonless Queen! Reward: 2 Eclipse Golems (a Moonless Wolf on 3 stars)."},
 		{"id": 20102, "name": "SAGA_ECLIPSE_2_DESCRIP", "text": "The Black Moon Eclipse, chapter 2. Nyxara has turned the ice guardian into the Eclipse Colossus. In its frozen fortress a Silver Moon Werewolf waits in chains. Break the fortress and set him free! Reward: the Silver Moon Werewolf (the Eclipse Colossus on 3 stars)."},
-		{"id": 20103, "name": "SAGA_ECLIPSE_3_DESCRIP", "text": "The Black Moon Eclipse, last chapter. Above the clouds Nyxara sits on her throne, guarded by the Eclipse Dragon. Defeat the Moonless Queen and give the sun back to the islands! Reward: the Eclipse Dragon (Nyxara joins you on 3 stars)."}
+		{"id": 20103, "name": "SAGA_ECLIPSE_3_DESCRIP", "text": "The Black Moon Eclipse, last chapter. Above the clouds Nyxara sits on her throne, guarded by the Eclipse Dragon. Defeat the Moonless Queen and give the sun back to the islands! Reward: the Eclipse Dragon (Nyxara joins you on 3 stars)."},
+		{"id": 20104, "name": "SAGA_ECLIPSE_4_DESCRIP", "text": "The Black Moon Eclipse, the total eclipse. Nyxara has swallowed the black moon and comes back as a giant: the Eclipse Queen! Her last army, Eclipse Dragons and Colossi, guards her. Defeat her for good! Reward: 500 000 gold and 2 Eclipse Dragons (the Eclipse Queen joins you on 3 stars)."}
 	]
 }

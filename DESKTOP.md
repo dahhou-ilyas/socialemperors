@@ -115,10 +115,10 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - Les avatars du jeu (`config/avatars.json`) ne s'affichaient pas en mode desktop : leur adresse contient le port
     du serveur qui les a enregistrés (il change à chaque lancement) et rien n'est téléchargé hors ligne. Ils sont
     maintenant servis depuis `templates/`, et les seigneurs rivaux ont chacun un portrait (`pic` dans `rivals.json`).
-- **L'Éclipse de la Lune Noire** (`config/content/saga_eclipse.json`) : une saga de trois îles d'aventure, avec six
+- **L'Éclipse de la Lune Noire** (`config/content/saga_eclipse.json`) : une saga de quatre îles d'aventure, avec huit
   nouvelles créatures. Une lune noire a avalé le soleil ; Nyxara, la Reine sans Lune, change les créatures des îles.
-  Les trois îles occupent les emplacements « ? » de la carte des quêtes que le jeu d'origine n'a jamais ouverts
-  (*Monde > Quêtes*, pages 6 et 7) ; chaque chapitre s'ouvre une fois le précédent gagné, et son texte raconte
+  Les trois premières îles occupent les emplacements « ? » de la carte des quêtes que le jeu d'origine n'a jamais
+  ouverts (*Monde > Quêtes*, pages 6 et 7), la quatrième remplace le rocher gris de la page 7 ; chaque chapitre s'ouvre une fois le précédent gagné, et son texte raconte
   l'histoire au chargement :
   1. **Cendrelune** (niveau 25) : l'avant-poste de Nyxara, des golems aux yeux violets et des loups sans lune.
      Victoire : 2 Golems de l'Éclipse ; 3 étoiles : un Loup sans Lune.
@@ -127,8 +127,11 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
      3 étoiles : le Colosse de l'Éclipse.
   3. **Trône Noir** (niveau 35) : le trône de Nyxara au-dessus des nuages, gardé par le Dragon de l'Éclipse.
      Victoire : le Dragon de l'Éclipse ; 3 étoiles : Nyxara elle-même.
+  4. **Éclipse Totale** (niveau 40) : le combat final. Nyxara revient en géante, la Reine de l'Éclipse (42 000 points
+     de vie, portée 9), entourée de sa dernière armée. Victoire : 500 000 or et 2 Dragons de l'Éclipse ;
+     3 étoiles : la Reine de l'Éclipse.
 
-  Les créatures arrivent dans l'entrepôt (une seule fois par récompense). Quatre objectifs suivent la saga, après
+  Les créatures arrivent dans l'entrepôt (une seule fois par récompense). Cinq objectifs suivent la saga, après
   les Chroniques de l'Empire (`config/content/goals_eclipse.json`). Fonctionnement :
   - le client lit les îles dans la config (`globals.SE_ISLES` : boutons de la carte, verrou du chapitre précédent,
     classe de quête, texte de chargement, sol) : `tools/patch_client_isles.py` ; le serveur les construit à partir
@@ -136,7 +139,7 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - les cartes de combat sont écrites par `tools/make_saga_maps.py` (graine fixe) ;
   - les créatures ont leurs propres sprites, faits à partir d'unités existantes avec de nouvelles couleurs
     (`tools/make_creature.py` : recoloration des images et des formes, nouveaux noms de classes pour que le
-    jeu les charge à côté de l'original) ;
+    jeu les charge à côté de l'original, `--scale` pour une créature géante) ;
   - les îles de la carte des quêtes sont peintes par `tools/make_isle_art.py` : la silhouette « ? » est effacée,
     une île d'une autre page est détourée et recolorée, et les créatures y sont posées, rendues par Ruffle
     (`tools/render_creature.py`, rendu sur fond noir et sur fond blanc pour retrouver la transparence).

@@ -53,6 +53,19 @@
 			"image": "none",
 			"characters": "nino_03.png",
 			"params": "{\"id\":\"100000103\",\"difficulty\":3,\"ammount\":3}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 5000,
+			"title": "The Total Eclipse",
+			"description": "Nyxara has swallowed the black moon and comes back as a giant: the Eclipse Queen! Sail to the Total Eclipse, the last island of the saga, and defeat her for good.",
+			"orders": 1,
+			"instructions": "",
+			"id": 3205,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_07.png",
+			"params": "{\"id\":\"100000104\",\"difficulty\":1,\"ammount\":1}"
 		}
 	]
 }

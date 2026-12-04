@@ -45,6 +45,7 @@ RENDER = {  # the idle animation of each creature, three quarters front
 	"se_eclipse_colossus": (0.6, 300, 520, 260),
 	"se_eclipse_dragon": (0.5, 300, 330, 186),
 	"se_silvermoon_werewolf": (1.0, 300, 300, 28),
+	"se_nyxara_queen": (2.2, 300, 420, 64),  # the giant queen: her darker colours, the wand up
 }
 
 CHAPTERS = [
@@ -70,6 +71,13 @@ CHAPTERS = [
 		"island": (4, (490, 60, 723, 250), (120, 110), LAVA, 0.42, [(0, 60, 44, 84)]),  # the path on the left
 		"centre": (560, 428),
 		"creatures": [("se_eclipse_dragon", 132, 16, -4), ("se_nyxara", 88, -42, 40)],
+	},
+	{
+		"name": "Total Eclipse",  # where the map had a grey rock, on the left of page 7
+		"page": 7, "remove": (0, 312, 142, 420),
+		"island": (4, (230, 100, 450, 330), (110, 150), LAVA), "island_scale": 0.86,
+		"centre": (88, 402),
+		"creatures": [("se_nyxara_queen", 136, 0, 26)],
 	},
 ]
 
@@ -128,7 +136,7 @@ def cut_island(page, box, seed, recolor, sea_sat=0.42, clear=()):
 	return im.crop(im.getbbox())
 
 
-def erase(page_im, box, grow=16, banner=None):
+def erase(page_im, box, grow=16, banner=None, what="silhouette"):
 	"""Fills the grey silhouette of the box (and its glow) with the sea around it.
 
 	banner: (x0, y0, x1, y1, source x) where the silhouette covers the end of the title banner:
@@ -143,7 +151,10 @@ def erase(page_im, box, grow=16, banner=None):
 		keep[by0:by1, bx0:bx1] = True
 	region = rgb[y0:y1, x0:x1]
 	h, s, v = _rgb_to_hsv(region.astype(np.uint8))
-	dark = (s < 0.18) & (v < 0.62)
+	if what == "silhouette":
+		dark = (s < 0.18) & (v < 0.62)
+	else:  # a decoration of the map: everything that is not open sea
+		dark = ~sea_mask(region.astype(np.uint8))
 	hh, ww = dark.shape
 	border = [(x, 0) for x in range(ww)] + [(x, hh - 1) for x in range(ww)] + \
 		[(0, y) for y in range(hh)] + [(ww - 1, y) for y in range(hh)]
@@ -157,7 +168,9 @@ def erase(page_im, box, grow=16, banner=None):
 	out = rgb.copy()
 	known = ~mask
 	ys, xs = np.nonzero(mask)
-	by0, by1, bx0, bx1 = ys.min() - 2, ys.max() + 3, xs.min() - 2, xs.max() + 3
+	ph, pw = mask.shape
+	by0, by1 = max(ys.min() - 2, 0), min(ys.max() + 3, ph)
+	bx0, bx1 = max(xs.min() - 2, 0), min(xs.max() + 3, pw)
 	sub = out[by0:by1, bx0:bx1]
 	k = known[by0:by1, bx0:bx1]
 	sub[~k] = sub[k].mean(axis=0)
@@ -167,6 +180,22 @@ def erase(page_im, box, grow=16, banner=None):
 	out[by0:by1, bx0:bx1] = sub
 	out[keep] = painted
 	return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+
+
+def black_moon(pim, x, y, r):
+	"""A black moon in eclipse: a violet glow, the dark disc and a thin bright ring."""
+	size = r * 6
+	glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+	from PIL import ImageDraw
+	d = ImageDraw.Draw(glow)
+	c = size // 2
+	d.ellipse((c - r * 1.6, c - r * 1.6, c + r * 1.6, c + r * 1.6), fill=(170, 60, 255, 170))
+	glow = glow.filter(ImageFilter.GaussianBlur(r * 0.6))
+	d = ImageDraw.Draw(glow)
+	d.ellipse((c - r - 2, c - r - 2, c + r + 2, c + r + 2), fill=(235, 200, 255, 255))
+	d.ellipse((c - r, c - r, c + r, c + r), fill=(22, 10, 38, 255))
+	d.ellipse((c - r * 0.75, c - r * 0.8, c - r * 0.1, c - r * 0.25), fill=(40, 22, 62, 255))
+	pim.alpha_composite(glow, (x - c, y - c))
 
 
 def creature(cutouts, name, height):
@@ -179,10 +208,18 @@ def paint(cutouts):
 	pages = {}
 	for ch in CHAPTERS:
 		page = pages.get(ch["page"]) or original(ch["page"])
-		page = erase(page, ch["slot"], banner=ch.get("banner"))
+		if "slot" in ch:
+			page = erase(page, ch["slot"], banner=ch.get("banner"))
+		if "remove" in ch:
+			page = erase(page, ch["remove"], grow=4, what="decoration")
 		pim = page.convert("RGBA")
-		island = cut_island(*ch["island"])
 		cx, cy = ch["centre"]
+		if "moon" in ch:
+			black_moon(pim, *ch["moon"])
+		island = cut_island(*ch["island"])
+		if ch.get("island_scale"):
+			k = ch["island_scale"]
+			island = island.resize((round(island.width * k), round(island.height * k)), Image.LANCZOS)
 		pim.alpha_composite(island, (cx - island.width // 2, cy - island.height // 2))
 		for name, height, dx, dy in sorted(ch["creatures"], key=lambda c: c[3]):
 			im = creature(cutouts, name, height)
