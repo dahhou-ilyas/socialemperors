@@ -11,7 +11,10 @@ tools/patch_client_quest_pages.py) is drawn in the style of the pages of the gam
 - one island per chapter, a small model of its map: the ground of the map (rendered by
   tools/preview_island.py, cut to a rounded island with a beach, a cliff, a white rim and the
   shallow water around it) and the sprites of Social Wars that live there (turrets, buildings,
-  units), rendered by tools/render_creature.py.
+  units), rendered by tools/render_creature.py;
+- the sea at the bottom, between the islands: a sandbank (cut from page 3) with a rocket fallen
+  from the rift, a warship of the Steel Era (sprites of Social Wars that are not in the game:
+  --sw) and a rock with grass in the corner (cut from page 2).
 
 The anchors of the islands (x, y of the "isles" of the saga: the place of the button of the
 island, page 8 begins at x = 7 x 723) are printed: they are the ones of tools/make_rift_saga.py.
@@ -19,9 +22,10 @@ island, page 8 begins at x = 7 x 723) are printed: they are the ones of tools/ma
 The page 7 is read from git (ORIGINAL, the commit with the pages of the original game) and the
 random parts have fixed seeds: running the tool again gives the same picture.
 
-Usage: python tools/make_rift_page.py <work folder> [--render] [--font <file.ttf>]
+Usage: python tools/make_rift_page.py <work folder> [--render --sw <socialwarriors folder>] [--font <file.ttf>]
   --render: render the grounds and the sprites first (in the work folder; needs Node and
             Playwright, as tools/render_creature.py)
+  --sw:     the folder of Social Wars, for the sprites of the sea that are not in the game
 """
 import io
 import math
@@ -89,6 +93,19 @@ CHAPTERS = [
 		"sprites": [("248_avatar_deco", 74, -58, 0), ("245_avatar_turret", 60, 62, -10),
 			("1228_nebula_monster", 66, 4, 36), ("1199_nebular_dragon_rider", 80, 26, -36)]},
 ]
+# the sea at the bottom of the page, between the islands: sprites of Social Wars that are not in the
+# game (rendered from the sprites of Social Wars, --sw): img_name -> (scale of the render, symbol or
+# None). The ship turns: the symbol of one of its directions (sailing to the right, with its wake)
+SW_SPRITES = {"10053_lost_rocket": (0.8, None), "1019_ship_m2": (0.8, 121)}
+# decorations of the sea: a part of a page of the game ("cut": page, box, scale, cut from its sea)
+# and sprites, like the islands; a sandbank with a rocket fallen from the rift, a warship of the
+# Steel Era, a rock with grass in the corner (as on page 2)
+DECOR = [
+	{"centre": (392, 520), "cut": (3, (42, 412, 181, 472), 0.85),
+		"sprites": [("10053_lost_rocket", 40, -14, 8)]},
+	{"centre": (250, 528), "sprites": [("1019_ship_m2", 54, 0, 27)]},
+	{"centre": (676, 530), "cut": (2, (628, 497, 711, 548), 0.9), "sprites": []},
+]
 RIFT = ((236, 158), (498, 120))  # ends of the crack in the sky
 BUTTON = 62  # the button of an island is drawn this many pixels above its anchor
 
@@ -113,6 +130,25 @@ def sea():
 	smooth = np.stack([np.convolve(np.pad(rows[:, c], 15, mode="edge"), k, "valid") for c in range(3)], 1)
 	img = np.repeat(smooth[:, None, :], W, axis=1)
 	return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+
+
+def cutout(page, box):
+	"""A decoration of a page of the game (RGBA): the box, without the sea of the page (row by row,
+	the colour of the sea just left and right of the box, its pixels of sea only), the colours
+	unmixed from the sea where the edge is soft."""
+	im = np.asarray(original(page)).astype(np.float32)
+	x0, y0, x1, y1 = box
+	side = np.concatenate([im[y0:y1, max(0, x0 - 24):x0], im[y0:y1, x1:x1 + 24]], axis=1)
+	h, s, v = _rgb_to_hsv(side.astype(np.uint8))
+	sea_px = (h > 0.5) & (h < 0.6) & (s > 0.5)  # not a neighbour of the decoration
+	bg = np.stack([np.median(row[ok] if ok.sum() > 4 else row, axis=0) for row, ok in zip(side, sea_px)])[:, None, :]
+	part = im[y0:y1, x0:x1]
+	a = np.clip((np.sqrt(((part - bg) ** 2).sum(-1)) - 10) / 50, 0, 1)
+	# no hard line where the box cuts the shallow water: the alpha fades out at the edges of the box
+	ramp = lambda n: np.minimum(np.minimum(np.arange(n), np.arange(n)[::-1]) / 5, 1)
+	a = (a * ramp(y1 - y0)[:, None] * ramp(x1 - x0)[None, :])[..., None]
+	rgb = (part - (1 - a) * bg) / np.maximum(a, 0.02)
+	return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a[..., 0] * 255]).astype(np.uint8), "RGBA")
 
 
 def top_of_page7(base, font_path):
@@ -305,8 +341,17 @@ def sprite(work, name, height):
 
 
 def island_model(work, ch):
-	"""The island of a chapter with its sprites (RGBA), its centre in the middle of the picture."""
-	im, (ox, oy) = island(work, ch["ground"], ch["width"], ch["seed"])
+	"""The island of a chapter with its sprites (RGBA), its centre in the middle of the picture
+	(without "ground": the sprites alone, at sea)."""
+	if "ground" in ch:
+		im, (ox, oy) = island(work, ch["ground"], ch["width"], ch["seed"])
+	elif "cut" in ch:
+		page, box, scale = ch["cut"]
+		im = cutout(page, box)
+		im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
+		ox, oy = im.width // 2, im.height // 2
+	else:
+		im, (ox, oy) = Image.new("RGBA", (1, 1)), (0, 0)
 	half = max(ox, oy, im.width - ox, im.height - oy) + 160
 	model = Image.new("RGBA", (2 * half, 2 * half))
 	model.alpha_composite(im, (half - ox, half - oy))
@@ -332,13 +377,14 @@ def paint(work, font_path):
 	top_of_page7(base, font_path)
 	trails(base, [ch["centre"] for ch in CHAPTERS])
 	rift(base)
-	for ch in CHAPTERS:
+	for ch in DECOR + CHAPTERS:
 		model = island_model(work, ch)
 		cx, cy = ch["centre"]
 		x, y = cx - model.width // 2, cy - model.height // 2
 		box = (max(0, -x), max(0, -y), min(model.width, base.width - x), min(model.height, base.height - y))
 		base.alpha_composite(model, (max(0, x), max(0, y)), box)
-		thumbnail(model, ch["island"])
+		if "island" in ch:
+			thumbnail(model, ch["island"])
 	path = os.path.join(ROOT, PAGES.format(PAGE))
 	base.convert("RGB").save(path, "JPEG", quality=92, subsampling=0)
 	print(path)
@@ -347,7 +393,7 @@ def paint(work, font_path):
 		print(f"  {ch['name']}: x {(PAGE - 1) * W + cx}, y {cy + BUTTON}")
 
 
-def render_all(work):
+def render_all(work, sw):
 	from preview_island import main as preview
 	from render_creature import render
 	for ground in GROUNDS:
@@ -355,6 +401,11 @@ def render_all(work):
 			sys.exit(1)
 	for name, (scale, symbol) in SPRITES.items():
 		if not render(name, os.path.join(work, f"{name}.png"), scale, 300, 560, symbol):
+			sys.exit(1)
+	for name, (scale, symbol) in SW_SPRITES.items():
+		swf = os.path.join(sw or "", "assets", "sprites", f"{name}.swf")
+		if not sw or not render(name, os.path.join(work, f"{name}.png"), scale, 300, 330, symbol, swf=swf):
+			print(f"{name}: needs --sw <socialwarriors folder>")
 			sys.exit(1)
 
 
@@ -365,7 +416,8 @@ if __name__ == "__main__":
 	folder = sys.argv[1]
 	args = sys.argv[2:]
 	font = args[args.index("--font") + 1] if "--font" in args else None
+	sw = args[args.index("--sw") + 1] if "--sw" in args else None
 	os.makedirs(folder, exist_ok=True)
 	if "--render" in args:
-		render_all(folder)
+		render_all(folder, sw)
 	paint(folder, font)

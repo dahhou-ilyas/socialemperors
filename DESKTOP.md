@@ -180,8 +180,11 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - les chiffres du combat (dégâts « -183 », or gagné « 1500 ») restaient figés par-dessus la fenêtre de
     résultat (un défaut du jeu d'origine) : `tools/patch_client_quest_end.py` vide le système de particules à
     l'ouverture de cette fenêtre ;
-  - `tools/make_rift_page.py <dossier de travail> --render --font <police>` peint cette page : la faille dans le
-    ciel, et chaque île en modèle réduit de sa carte (son sol, et les sprites Social Wars qui y vivent).
+  - `tools/make_rift_page.py <dossier de travail> --render --sw <dossier socialwarriors> --font <police>` peint
+    cette page : la faille dans le ciel, et chaque île en modèle réduit de sa carte (son sol, et les sprites
+    Social Wars qui y vivent). En bas, entre les îles : un banc de sable (repris de la page 3) où s'est écrasée
+    une fusée tombée de la faille, un navire de guerre de l'Ère d'Acier (sprites Social Wars absents du jeu)
+    et un rocher herbu dans le coin, comme sur la page 2.
     Le même modèle réduit sert de vignette à l'île dans l'encyclopédie.
 - **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
   turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;

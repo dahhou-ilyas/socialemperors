@@ -111,7 +111,8 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
   de Social Wars en villages de quête (`villages/quests/100000111` à `100000115`) et écrit les packs
   `config/content/saga_rift.json` (îles, textes, récompenses) et `goals_rift.json` (6 objectifs), plus les textes
   français dans `config/lang/fr.json`. `tools/make_rift_page.py` peint la huitième page de la carte des quêtes
-  (`quests_manager_img_8.jpg` : « Steel Rift Map », la faille et une maquette de chaque île), et
+  (`quests_manager_img_8.jpg` : « Steel Rift Map », la faille, une maquette de chaque île, et en bas une
+  fusée écrasée sur un banc de sable, un navire de guerre et un rocher), et
   `tools/patch_client_quest_pages.py` (appliqué au client) passe la carte des quêtes de 7 à 8 pages.
 
   | Chapitre | Île | Ennemis | Niveau | Récompense (3 étoiles) |

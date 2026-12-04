@@ -6,7 +6,8 @@ vérification de la fusion de Social Wars (`docs/FUSION_SOCIAL_WARS.md`).
 ## La saga 2 « La Faille d'Acier »
 
 La huitième page de la carte des quêtes : la faille dans le ciel et les cinq îles, chacune un modèle réduit
-de sa carte (`tools/make_rift_page.py`).
+de sa carte ; en bas, une fusée tombée de la faille sur un banc de sable, un navire de guerre et un rocher
+(`tools/make_rift_page.py`).
 
 ![Carte des quêtes, page 8](captures/01_carte_faille_acier.jpg)
 

@@ -172,12 +172,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 		pass
 
 
-def render(img_name, out, scale=1.0, x=300, y=560, symbol=None, tries=4):
+def render(img_name, out, scale=1.0, x=300, y=560, symbol=None, tries=4, swf=None):
+	"""swf: the file of the sprite (default: assets/buildingsprites/<img_name>.swf)."""
 	work = tempfile.mkdtemp()
 	try:
 		shutil.copytree(os.path.join(ROOT, "templates", "ruffle"), os.path.join(work, "ruffle"))
 		with open(os.path.join(work, "stage.swf"), "wb") as f:
-			f.write(stage(os.path.join(ROOT, "assets", "buildingsprites", f"{img_name}.swf"), scale, x, y, symbol))
+			f.write(stage(swf or os.path.join(ROOT, "assets", "buildingsprites", f"{img_name}.swf"), scale, x, y, symbol))
 		with open(os.path.join(work, "index.html"), "w") as f:
 			f.write(PAGE)
 		handler = functools.partial(Quiet, directory=work)
