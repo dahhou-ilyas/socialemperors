@@ -157,10 +157,13 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - `tools/avm2.py` désassemble le code d'un client Flash (utilisé par l'import, utile pour les patchs).
 - **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
   turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;
-  l'intérieur a des nuances (dunes, herbe sèche, neige et glace, roche) sans joint entre les tuiles. Fonctionnement :
+  l'intérieur a des nuances (dunes, herbe sèche, neige et glace, roche) sans joint entre les tuiles. La terre de
+  l'empire est une prairie (zones d'herbe grasse et ensoleillée, brins, trèfle, touffes de fleurs) au lieu d'un
+  vert uni ; les terres pas encore achetées gardent la même image, plus sombre. Fonctionnement :
   - `tools/make_shores.py <desert|ice|jungle|mineral> <original.swf> <out.swf>` redessine les images d'un sol
     (`assets/buildingsprites/terreno*.swf`) : la bande de côte (une image miroir pour les 4 côtés), les pointes
-    des coins et l'intérieur, à partir d'un bruit périodique (graine fixe) ;
+    des coins et l'intérieur, à partir d'un bruit périodique (graine fixe) ; `home` redessine la prairie de
+    l'empire (`terreno.swf`) ;
   - `tools/preview_island.py <sol> coast <out.png>` montre une île sans lancer de combat ;
   - les îles des sagas et les îles « hardcore » étaient un seul sol plat sans rivage : le client lit maintenant les
     25 grandes tuiles d'une île dans la config (`globals.SE_ISLES.tiles`, `"tiles": "coast"` dans une île de

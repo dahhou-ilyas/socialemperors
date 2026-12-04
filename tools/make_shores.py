@@ -25,7 +25,8 @@ The coast stays in the 6 cells of the tile closest to the sea (a big tile is 20 
 maps of the islands keep their buildings at 9 cells or more from the border.
 
 Usage: python tools/make_shores.py <ground> <original.swf> <out.swf> [--seed N]
-  ground: desert, ice, jungle or mineral (colours of the beach and of the inside)
+  ground: desert, ice, jungle or mineral (colours of the beach and of the inside), or home: the
+  land of the empire (terreno.swf), a meadow (only the inside: it has no shore)
   original.swf: the sprite as the game had it (e.g. git show <rev>:assets/buildingsprites/terrenodesierto.swf)
 """
 import argparse
@@ -55,6 +56,9 @@ GROUNDS = {
 		"inside": "snow"},
 	"mineral": {"beach": (128, 82, 58), "wet": (86, 56, 44), "shallow": (96, 186, 214), "foam": (236, 244, 246),
 		"inside": "rock"},
+	# the land of the empire (terreno.swf: no shore, only the inside; the land not bought yet is the
+	# same picture, darker)
+	"home": {"inside": "meadow"},
 }
 
 
@@ -313,6 +317,40 @@ def to_reference(x, y, placement, reference):
 
 # ---------------------------------------------------------------- the inside
 
+def flowers(rgb, rng, clusters=34):
+	"""Small flowers in clusters (white, yellow, a few mauve), the same at the borders of the
+	tile as on the other side (each one is drawn at its place and at its places in the 8
+	neighbour tiles)."""
+	h, w = rgb.shape[:2]
+	colours = [((255, 252, 240), (250, 214, 70)), ((255, 220, 60), (230, 150, 30)), ((214, 168, 240), (255, 236, 120))]
+	for _ in range(clusters):
+		cu, cv = rng.random(2)
+		kind = rng.choice(3, p=[0.55, 0.33, 0.12])
+		petal, heart = (np.array(c, np.float32) for c in colours[kind])
+		for _ in range(int(rng.integers(5, 16))):
+			fu, fv = cu + rng.normal(0, 0.022), cv + rng.normal(0, 0.022)
+			r = rng.uniform(2.2, 3.4)
+			for du in (-1, 0, 1):
+				for dv in (-1, 0, 1):
+					uu, vv = fu + du, fv + dv
+					x0 = (uu - vv) * TILE_W / 2 + TILE_W / 2
+					y0 = (uu + vv) * TILE_H / 2
+					xa, xb = int(max(x0 - 6, 0)), int(min(x0 + 7, w))
+					ya, yb = int(max(y0 - 5, 0)), int(min(y0 + 6, h))
+					if xa >= xb or ya >= yb:
+						continue
+					yy, xx = np.mgrid[ya:yb, xa:xb] + 0.5
+					d = np.hypot(xx - x0, (yy - y0) * 1.6)
+					a = np.clip(r + 0.5 - d, 0, 1)[..., None]
+					core = np.clip(1.2 - d, 0, 1)[..., None]
+					shadow = np.clip(r + 1.5 - np.hypot(xx - x0 - 0.8, (yy - y0 - 1.2) * 1.6), 0, 1)[..., None]
+					patch = rgb[ya:yb, xa:xb]
+					patch *= 1 - 0.25 * shadow * (1 - a)
+					patch += (petal - patch) * 0.95 * a
+					patch += (heart - patch) * core
+	return rgb
+
+
 def inside_pixels(rgba, kind, rng):
 	"""The texture of the inside with light, shade and details, seamless on the tile."""
 	h, w = rgba.shape[:2]
@@ -354,6 +392,17 @@ def inside_pixels(rgba, kind, rng):
 		rgb = rgb + (np.array([196, 222, 242]) - rgb) * 0.45 * shade
 		ice = smooth(mid + 0.4 * fine, 1.4, 2.1)[..., None]
 		rgb = rgb + (np.array([170, 214, 240]) - rgb) * 0.4 * ice
+	elif kind == "meadow":
+		# lush and sunny patches, blades of grass (streaks, up on the screen), clover and flowers
+		lush = smooth(big + 0.3 * mid, -0.2, 1.4)[..., None]
+		rgb = rgb + (np.array([70, 160, 34]) - rgb) * 0.5 * lush
+		sunny = smooth(-big + 0.5 * mid, 0.5, 1.8)[..., None]
+		rgb = rgb + (np.array([178, 214, 82]) - rgb) * 0.45 * sunny
+		blades = sample(periodic_noise(512, 0.35, rng), (u - v) * 6, (u + v) * 2)
+		rgb = rgb * (1 + 0.035 * big + 0.03 * mid + 0.05 * blades)[..., None]
+		clover = smooth(fine + 0.5 * mid, 1.2, 2.0)[..., None]
+		rgb = rgb + (np.array([56, 132, 30]) - rgb) * 0.3 * clover
+		rgb = flowers(rgb, rng)
 	elif kind == "rock":
 		rgb = rgb * light[..., None]
 		cracks = np.exp(-(fine * 3.0) ** 2) * smooth(mid, -0.2, 0.8)
@@ -382,6 +431,8 @@ def make(ground, src, dst, seed=7):
 		elif code in (2, 22, 32):
 			shapes[struct.unpack_from("<H", body, s)[0]] = bitmap_fills(body[s:e], code)
 	timeline = frames(body)
+	if "beach" not in colours:
+		return _write(body, version, dst, payloads, _inside_only(payloads, shapes, colours, rng), ground)
 	if len(timeline) < 13:
 		raise SystemExit(f"{src}: {len(timeline)} frames, no shore")
 
@@ -420,6 +471,17 @@ def make(ground, src, dst, seed=7):
 	im = read_bitmap(payloads[inside_bitmap][1], payloads[inside_bitmap][0])
 	new[inside_bitmap] = inside_pixels(np.asarray(im).astype(np.float32), colours["inside"], rng)
 
+	_write(body, version, dst, payloads, new, ground, f" (strip {strip}, inside {inside_bitmap})")
+
+
+def _inside_only(payloads, shapes, colours, rng):
+	"""The bitmap of the inside of a ground without shore: the one of the first shape."""
+	bid = shapes[min(shapes)][0][0]
+	im = read_bitmap(payloads[bid][1], payloads[bid][0])
+	return {bid: inside_pixels(np.asarray(im).astype(np.float32), colours["inside"], rng)}
+
+
+def _write(body, version, dst, payloads, new, ground, note=""):
 	out = bytearray()
 	for code, tag_start, s, e in tags(body):
 		if code is None:
@@ -433,7 +495,7 @@ def make(ground, src, dst, seed=7):
 			out += body[tag_start:e]
 	with open(dst, "wb") as f:
 		f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(out) + 8) + zlib.compress(bytes(out), 9))
-	print(f"{dst}: {ground}, bitmaps {sorted(new)} (strip {strip}, inside {inside_bitmap})")
+	print(f"{dst}: {ground}, bitmaps {sorted(new)}{note}")
 
 
 def main(argv):
