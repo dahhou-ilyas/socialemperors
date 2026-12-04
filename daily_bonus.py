@@ -19,7 +19,9 @@ def daily_bonus_process(player, ts_now):
 	if days_passed > 0:
 		advance_daily_bonus(privateState, days_passed)
 	else:
-		#log.info("Daily login bonus already given")
+		# Already claimed today (saves from before the claim turned the popup off)
+		if privateState["lastDayRewarded"] == privateState["numDayLogged"] and privateState["_tsNewDailyBonus"]:
+			privateState["showDailyBonus"] = 0
 		return
 
 	#log.info("Daily login bonus should be shown soon")
@@ -73,9 +75,10 @@ def _advance_next_day(player, ts_now):
 	privateState["lastDayRewarded"] = privateState["numDayLogged"]
 	privateState["nextDayReward"] = privateState["lastDayRewarded"] + 1
 	privateState["_tsNewDailyBonus"] = ts_now
+	# Claimed: the popup comes back with the next day's login (advance_daily_bonus)
+	privateState["showDailyBonus"] = 0
 	if privateState["nextDayReward"] >= 6:
 		privateState["nextDayReward"] = 5
-		privateState["showDailyBonus"] = 0
 
 def _give_daily_reward(player, ts_now, reward):
 	# no other town_ids are allowed
