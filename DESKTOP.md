@@ -57,6 +57,9 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   (ou 65 à 140 cash), et 5 objectifs « Frontière » (12, 15, 19, 22 et 25 parcelles).
   - Le client du jeu est modifié par `tools/patch_client_lands.py` (déjà appliqué aux fichiers de `assets/flash/`,
     `--check` pour vérifier) ; les prix sont dans `config/content/lands_frontier.json`.
+    On construit sur la Frontière comme ailleurs : le jeu d'origine vendait à chaque chargement tout ce qui se
+    trouvait sur l'anneau extérieur, ce nettoyage est retiré. Arbres, mines, animaux et trolls apparaissent sur
+    les parcelles libres, jamais sur celles du joueur ; les attaques arrivent toujours par les bords de la carte.
   - En solo, l'exigence de voisins réels pour acheter une extension est retirée (elle bloquait la partie à la
     2e extension) : `lands.neighbors_required` dans `server_config.json`.
   - Le serveur vérifie chaque achat (parcelle de la grille, libre, voisine d'une parcelle possédée, prix existant).
