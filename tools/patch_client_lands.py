@@ -19,6 +19,8 @@ scenery. This tool changes the client so the border plots behave like the others
    plots); nothing spawns when every plot is owned.
 6. MapInitializer.spawnInit no longer calls cleanBorderTiles, which sold every building and
    sent every unit of the outer ring to the warehouse each time the map was loaded.
+7. Base.clickOverPurchaseTile: a plot is the neighbour of the plot on its left or right only
+   on the same row (on the 5 x 5 island, plot 5 passed for the neighbour of plot 6).
 
 The game server limits what can be bought (expansion_prices, cmd_expand).
 
@@ -379,6 +381,50 @@ def patch_spawn_guard(code, appended, abc, local_count):
 	return 0, 0
 
 
+def adjacency_codes(abc):
+	"""Base.clickOverPurchaseTile: `int(plot) - 1` and `int(plot) + 1` before their ifne, by name."""
+	out = []
+	for m in abc.mn("int"):
+		head = b"\x5d" + m + b"\xd1\x46" + m + b"\x01"
+		for tail, col in ((b"\x93", 1), (b"\x24\x01\xa0", 0)):
+			if (head + tail + b"\x14") in abc.abc:
+				out.append((head + tail, col))
+	return out
+
+
+def patch_adjacency(code, appended, abc):
+	"""A plot is next to the owned plot on its left or right only on the same row.
+
+	clickOverPurchaseTile compares each owned plot with plot - 1 and plot + 1: on the 5 x 5
+	island, plot 5 (end of the first row) passed for the neighbour of plot 6 (start of the
+	second). The value becomes -100 (no plot) when plot is on the first column (for plot - 1)
+	or the last one (for plot + 1). Returns the count of places changed."""
+	count = 0
+	for value, col in adjacency_codes(abc):
+		start = code.find(value + b"\x14")
+		if start < 0:
+			continue
+		resume = start + len(value)
+		block, labels = assemble([
+			value,
+			b"\xd1\x24\x05\xa4\x24" + bytes([col]), (0x14, "ok"),  # if (plot % 5 == col)
+			b"\x29\x24\x9c",  # value = -100
+			("label", "ok"),
+			("label", "back"), b"\x10\x00\x00\x00", b"\x47",
+		])
+		target = len(code) + len(appended)
+		block = bytearray(block)
+		back = labels["back"]
+		block[back + 1:back + 4] = s24_bytes((resume - 1) - (target + back + 4))
+		# never taken: getlocal1 (the plot, an int) stands for the value
+		region = bytearray([0x26, 0x11]) + s24_bytes(target - (start + 5)) + b"\xd1"
+		region += b"\x02" * (resume - start - 1 - len(region)) + b"\x09"
+		code[start:resume] = region
+		appended += block
+		count += 1
+	return count
+
+
 def same_size(abc_bytes, abc):
 	"""Same-size replacements found by multiname: list of (old, new, expected count)."""
 	out = [(BORDER, BORDER_OPEN, 1)]
@@ -410,7 +456,7 @@ def patch_abc(abc_bytes):
 	abc = Abc(abc_bytes)
 	out = bytearray()
 	last = 0
-	done = {"plots": 0, "large_tiles": 0, "spawn_guard": 0}
+	done = {"plots": 0, "large_tiles": 0, "spawn_guard": 0, "adjacency": 0}
 	for start, end, method, max_stack, local_count, init_scope, max_scope, code_start, code_len in abc.bodies:
 		code = bytearray(abc_bytes[code_start:code_start + code_len])
 		appended = bytearray()
@@ -423,6 +469,10 @@ def patch_abc(abc_bytes):
 		if b"\x56\x19\x61" in code:
 			n = patch_large_tiles(code, abc)
 			done["large_tiles"] += n
+			changed += n
+		if any(value + b"\x14" in code for value, col in adjacency_codes(abc)):
+			n = patch_adjacency(code, appended, abc)
+			done["adjacency"] += n
 			changed += n
 		if SPAWN_GUARD_ORIGINAL in code:
 			n, extra_locals = patch_spawn_guard(code, appended, abc, local_count)
@@ -499,7 +549,7 @@ def patch_swf(body, patch=None):
 	return bytes(out), report
 
 
-EXPECTED = {"plots": 2, "large_tiles": 1, "spawn_guard": 1}
+EXPECTED = {"plots": 2, "large_tiles": 1, "spawn_guard": 1, "adjacency": 2}
 
 
 def is_complete(report):
@@ -523,6 +573,7 @@ def state(abc_bytes):
 		"large_tiles": bool(tiles) and all(v < 0x80 for v in tiles),
 		"spawn": not any(old in abc_bytes for old in spawn),
 		"spawn_guard": SPAWN_GUARD_ORIGINAL not in abc_bytes,
+		"adjacency": not adjacency_codes(abc),
 	}
 
 

@@ -1089,13 +1089,20 @@ def cmd_exchange_cash(player, cmd, args, gameversion, last_town_id):
 	return True
 
 def can_buy_plot(owned, plot):
-	# plots are numbered 1..25 on a 5 x 5 grid; the client offers a plot when the plot
-	# before, after, above or below it (plot -1, +1, -5, +5) is owned: same rule here
+	# plots are numbered 1..25 on a 5 x 5 grid; a plot can be bought when the plot on its
+	# left or right (same row) or above or below it is owned, as in the client
+	# (Base.clickOverPurchaseTile, see tools/patch_client_lands.py)
 	if not isinstance(plot, int) or isinstance(plot, bool):
 		return False
 	if not 1 <= plot <= LAND_GRID_SIZE * LAND_GRID_SIZE or plot in owned:
 		return False
-	return any(plot + step in owned for step in (-1, 1, -LAND_GRID_SIZE, LAND_GRID_SIZE))
+	col = (plot - 1) % LAND_GRID_SIZE
+	neighbours = [plot - LAND_GRID_SIZE, plot + LAND_GRID_SIZE]
+	if col > 0:
+		neighbours.append(plot - 1)
+	if col < LAND_GRID_SIZE - 1:
+		neighbours.append(plot + 1)
+	return any(n in owned for n in neighbours)
 
 def cmd_expand(player, cmd, args, gameversion, last_town_id):
 	# land_idx, currency_type, town_id
