@@ -431,42 +431,29 @@ def get_pvp_enemy_for(userid):
 
 # get random pvp enemy
 def pvp_enemy(my_userid, town_id):
+	"""A random enemy without a shield, as close to the player's level as the pool allows, or None.
+
+	The level range (level -/+ level_range) widens by level_range at each step, as many steps as
+	max_attempts / attempts_before_expanding. The search used to draw at random from the whole
+	pool, up to max_attempts times (often hundreds of draws), and could fail with enemies
+	available; the player had paid for the search all the same."""
 	me = session(my_userid)
 	level = me["maps"][town_id]["level"]
 	ts_now = timestamp_now()
 
-	# search favors players around your level
-	# if pvp shield is on, the enemy is skipped
-
+	available = [user for user in __pvp_pool if user != my_userid and ts_now >= __pvp_data[user]["shield"]]
 	range_min = max(_PVP_MIN_LEVEL, level - _PVP_SEARCH_LEVEL_RANGE)
 	range_max = level + _PVP_SEARCH_LEVEL_RANGE
-	retries = 0
-	retries_level = 0
-	while retries < _PVP_SEARCH_MAX_RETRIES:
-		if retries_level >= _PVP_SEARCH_RETRIES_BEFORE_EXPAND:
-			retries_level = 0
+	steps = max(1, _PVP_SEARCH_MAX_RETRIES // max(1, _PVP_SEARCH_RETRIES_BEFORE_EXPAND))
+	for step in range(steps):
+		if step:
 			range_min = max(8, range_min - _PVP_SEARCH_LEVEL_RANGE)
 			range_max += _PVP_SEARCH_LEVEL_RANGE
-
-		retries += 1
-		retries_level += 1
-
-		user = random.choice(__pvp_pool)
-		if user == my_userid:
-			continue
-
-		data = __pvp_data[user]
-
-		# check if shield is on and level is in range
-		if ts_now < data["shield"]:
-			continue
-		if data["level"] < range_min or data["level"] > range_max:
-			continue
-
-		# log.info(json.dumps(data, indent="\t"))
-
-		log.info(f"PVP enemy found after {retries} retries: {user}")
-		return user
+		in_range = [user for user in available if range_min <= __pvp_data[user]["level"] <= range_max]
+		if in_range:
+			user = random.choice(in_range)
+			log.info(f"PVP enemy found among {len(in_range)} (levels {range_min}-{range_max}): {user}")
+			return user
 
 	log.info("No enemy found! :(")
 	return None
