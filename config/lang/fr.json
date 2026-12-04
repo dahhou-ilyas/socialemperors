@@ -1486,6 +1486,7 @@
 	"QUEST_GOD2_DESCRIP": "Battez tous les ennemis !",
 	"STORE_HEAL_UNITS": "Soigne les unités proches lorsqu'elles ne combattent pas",
 	"POPUP_STARTING_QUEST_TITLE": "DÉBUT DE LA QUÊTE",
+	"POPUP_QUEST_ARMY_READY": "Votre armée est prête au combat !",
 	"QUEST_GOD3_DESCRIP": "Battez tous les ennemis !",
 	"TEAM_SELECTION_REQUIREMENTS_MSG": "Pour entrer dans cette quête, il vous faut au moins #0# unité(s) de l'une des catégories suivantes :\n\n",
 	"CATEGORY_IMPERIAL_ELVES_I": "ELFES IMPÉRIAUX I",
