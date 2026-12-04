@@ -84,7 +84,8 @@ def patch_abc(abc_bytes):
 		if at < 0:
 			continue
 		appended = bytearray()
-		detour(code, appended, at, at + len(region), new_code)
+		# never taken: the region leaves two values (the clip, the frame base) on the stack
+		detour(code, appended, at, at + len(region), new_code, dead_path=b"\x20\x20")
 		body = bytes(code + appended)
 		out += abc_bytes[last:start]
 		out += u30_bytes(method) + u30_bytes(max_stack) + u30_bytes(local_count)
