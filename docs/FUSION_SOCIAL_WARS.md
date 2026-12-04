@@ -122,7 +122,8 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
 
   Vérifié en jeu : la page 8 et ses cinq îles (verrous de niveau, étoiles), le texte de chaque chapitre en
   français, et le combat sur les cinq cartes (côte, bâtiments et unités ennemis, tirs) sans erreur dans la
-  console. Les récompenses passent par le même code que la saga de l'Éclipse (vérifié : or et unités au dépôt).
+  console. Chapitre 1 gagné en jeu (1 étoile) : fenêtre « Résultat de la mission », et les 3 Tank III de la
+  récompense arrivent au dépôt du village ; le chapitre suivant reste ouvert.
 - Choix faits pour la saga 2 :
   - le chapitre 1 s'ouvre après l'Éclipse Totale ; chaque chapitre demande le précédent ;
   - murs, tourelles et bâtiments de Social Wars restent ceux du jeu d'origine (sprites importés) ; leur rôle au
