@@ -8,10 +8,62 @@
 		<link rel="shortcut icon" href="/img/icon.gif"/>
 		<link rel="icon" type="image/png" href="/img/icon.gif"/>
 		<script src="/js/external_interface.js"></script>
-		<script src="https://unpkg.com/@ruffle-rs/ruffle/ruffle.js"></script>
-		<!--<script src="https://cdn.jsdelivr.net/npm/@ruffle-rs/ruffle/ruffle.js"></script>-->
+		<!-- Ruffle is bundled locally so the game works offline -->
+		<script>
+			// Display settings, saved per computer (changed from the desktop app menu)
+			var seQuality = localStorage.getItem("se_quality") || "high";   // high | medium | low
+			var seLang = localStorage.getItem("se_lang") || "{{ default_lang }}";  // en | fr
+			var seFit = {% if desktop %}localStorage.getItem("se_fit") !== "original"{% else %}false{% endif %};
+			window.RufflePlayer = window.RufflePlayer || {};
+			window.RufflePlayer.config = {
+				publicPath: "/ruffle/",
+				polyfills: false,
+				autoplay: "on",
+				unmuteOverlay: "hidden",
+				splashScreen: false,
+				contextMenu: "rightClickOnly",
+				quality: seQuality,
+				// The game prints thousands of trace lines: only log errors
+				logLevel: "error",
+				// Long loading frames (big maps) must not trigger the "script is slow" error
+				maxExecutionDuration: 30,
+				letterbox: "on",
+				openUrlMode: "allow"
+			};
+		</script>
+		<script src="/ruffle/ruffle.js"></script>
 	</head>
-	<body style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
+	<body class="{% if desktop %}desktop{% endif %}" style="font-family: 'lucida grande',tahoma,verdana,arial,sans-serif">
+	{% if desktop %}
+	<!-- DESKTOP TOP BAR -->
+	<div id="desktopBar">
+		<img src="/img/icon.gif" alt="">
+		<span><b>{{save_info.name}}</b> &middot; niveau {{save_info.level}}</span>
+		<span class="version">{{ version }}</span>
+		<a class="push" href="/encyclopedia" target="_blank">📖 Encyclopédie</a>
+		<a href="/">Changer d'empire</a>
+	</div>
+	<style>
+		html, body.desktop { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #669C2C; }
+		body.desktop #header, body.desktop #gameBar, body.desktop > center > br { display: none; }
+		#desktopBar {
+			height: 30px; display: flex; align-items: center; gap: 12px; padding: 0 10px;
+			background: linear-gradient(#9ccc2a, #7aa61d); border-bottom: 3px solid #6e5335;
+			font-size: 13px; color: #2b2011; box-sizing: content-box;
+		}
+		#desktopBar img { height: 20px; }
+		#desktopBar .version { opacity: .65; font-size: 11px; }
+		#desktopBar a.push { margin-left: auto; }
+		#desktopBar a {
+			color: #2b2011; text-decoration: none; padding: 2px 8px;
+			background: rgb(255, 245, 131); border: 1.5px solid #9e7747; border-radius: 5px;
+		}
+		#desktopBar a:hover { background: rgb(250, 237, 90); }
+		body.desktop.fit #ruffle ruffle-player { width: 100vw !important; height: calc(100vh - 33px) !important; display: block; }
+		body.desktop:not(.fit) #ruffle { margin-top: 12px; }
+	</style>
+	<script>if (seFit) document.body.classList.add("fit");</script>
+	{% endif %}
 	<center>
 		<!-- SESSION HEADER -->
 		<div id="header" style="width: 760px; margin-top: 50px;">
@@ -101,7 +153,9 @@
 					url: "http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/flash/SELoader.swf?swftoload=http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/flash/{{GAMEVERSION}}",
 					backgroundColor: "#669C2C",
 					allowScriptAccess: false,
-					autoplay: true,
+					// "on", not true: Ruffle only knows "auto" | "on" | "off", and true meant "auto",
+					// which waited for a click on a play button after a reload (no user gesture yet)
+					autoplay: "on",
 					
 					parameters: 'spdebug=notnull&brk=0\
 						&staticUrl=http://{{SERVERIP}}:{{PORT}}/default01.static.socialpointgames.com/static/socialempires/&brk=0\
@@ -109,7 +163,7 @@
 						&skiphash12341=notnull&brk=0\
 						&fb_sig_user={{save_info.userid}}&brk=0\
 						&user_key=123456789&brk=0\
-						&language=en&brk=0\
+						&language=' + seLang + '&brk=0\
 						&accessToken=AAABbZAm0wdMUBALsOrR0Ho68CLjaOT8SV3vftKg9mbo1zZColaW5FljRVaLxPGxXXnm1M98mTZCAttcQ4GHwvSyXfsyxYmvKMH8Hmn5iliSPnjvIsZA6&brk=0\
 						&sex=m&brk=0\
 						&lastLoggedIn={{save_info.last_logged_in}}&brk=0\

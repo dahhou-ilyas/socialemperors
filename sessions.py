@@ -20,7 +20,9 @@ from version import migrate_loaded_save
 from constants import Constant
 from get_game_config import get_game_config
 from avatars import assign_random_avatar
-from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR
+from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR, OFFLINE_MODE
+from jsonio import load_json, write_json_atomic
+from rivals import ensure_rivals, is_rival, rival_trophy
 
 __villages = {}  # ALL static neighbors (excluding friend/ and enemy/)
 __saves = {}  # ALL saved villages
@@ -64,8 +66,8 @@ for uid in arthur_ids:
 # Unit Packs states
 __unit_pack_state = {}
 
-__initial_village = json.load(open(os.path.join(VILLAGES_DIR, "initial.json")))
-# __initial_village1407 = json.load(open(os.path.join(VILLAGES_DIR, "initial1407.json")))
+__initial_village = load_json(os.path.join(VILLAGES_DIR, "initial.json"))
+# __initial_village1407 = load_json(os.path.join(VILLAGES_DIR, "initial1407.json"))
 
 __assign_avatars = get_server_config()["misc"]["assign_random_avatars"]
 
@@ -92,6 +94,7 @@ def load_saved_villages():
 	load_static_villages(True)
 	copy_static_friends()
 	load_friends(True)
+	ensure_rivals()
 	load_enemies(True)
 
 	pvp_pool_size = len(__pvp_pool)
@@ -133,7 +136,7 @@ def load_static_villages(add_to_pvp = False):
 		if file == "initial.json" or file == "initial1407.json" or not file.endswith(".json"):
 			continue
 		#log.info(f" * Loading static {file}... ", end='')
-		village = json.load(open(os.path.join(VILLAGES_DIR, file)))
+		village = load_json(os.path.join(VILLAGES_DIR, file))
 		if not is_valid_village(village):
 			#log.info("Invalid neighbour")
 			continue
@@ -155,10 +158,14 @@ def load_saves(add_to_pvp = False):
 			continue
 		
 		try:
-			save = json.load(open(os.path.join(SAVES_DIR, file)))
-		except json.decoder.JSONDecodeError as e:
+			save = load_json(os.path.join(SAVES_DIR, file))
+		except (ValueError, OSError) as e:
 			log.info(f" * Player data corrupted -> {file}")
-			continue
+			save = latest_backup(file[:-len(".save.json")])
+			if save is None:
+				continue
+			log.info(f" * Restored {file} from the latest backup")
+			write_json_atomic(os.path.join(SAVES_DIR, file), save)
 		if not is_valid_village(save):
 			log.info(f" * Player data invalid -> {file}")
 			continue
@@ -197,7 +204,7 @@ def load_friends(add_to_pvp = False):
 			continue
 		# log.info(f" * Loading static enemy {file}... ", end='')
 		try:
-			village = json.load(open(os.path.join(FRIENDS_DIR, file)))
+			village = load_json(os.path.join(FRIENDS_DIR, file))
 		except json.decoder.JSONDecodeError as e:
 			log.info(f"Corrupt friends {file}")
 			continue
@@ -215,8 +222,7 @@ def load_friends(add_to_pvp = False):
 				migrate_loaded_save(village)
 				if __assign_avatars:
 					assign_random_avatar(village)
-				with open(os.path.join(FRIENDS_DIR, file), 'w') as f:
-					json.dump(village, f, indent='\t')
+				write_json_atomic(os.path.join(FRIENDS_DIR, file), village)
 
 			__friend_info[USERID] = fb_friend_info(village["playerInfo"])
 			__friend_info_neighbor[USERID] = neighbor_data(village, 0)
@@ -234,7 +240,7 @@ def load_enemies(add_to_pvp = False):
 			continue
 		# log.info(f" * Loading static enemy {file}... ", end='')
 		try:
-			village = json.load(open(os.path.join(ENEMIES_DIR, file)))
+			village = load_json(os.path.join(ENEMIES_DIR, file))
 		except json.decoder.JSONDecodeError as e:
 			log.info(f"Corrupt enemy {file}")
 			continue
@@ -250,8 +256,7 @@ def load_enemies(add_to_pvp = False):
 			if "version" in village:
 				log.info(f"migrating enemy file for {USERID}...")
 				migrate_loaded_save(village)
-				with open(os.path.join(ENEMIES_DIR, file), 'w') as f:
-					json.dump(village, f, indent='\t')
+				write_json_atomic(os.path.join(ENEMIES_DIR, file), village)
 
 			if add_to_pvp:
 				pvp_pool_add(USERID, village, SESSION_ENEMY, 0)
@@ -260,9 +265,9 @@ def get_friend_save(userid):
 	path = os.path.join(FRIENDS_DIR, userid)
 	data = None
 	if os.path.exists(path + ".save.json"):
-		data = json.load(open(path + ".save.json"))
+		data = load_json(path + ".save.json")
 	if os.path.exists(path + ".json"):
-		data = json.load(open(path + ".json"))
+		data = load_json(path + ".json")
 	if data:
 		migrate_loaded_save(data)
 	return data
@@ -271,9 +276,9 @@ def get_enemy_save(userid):
 	path = os.path.join(ENEMIES_DIR, userid)
 	data = None
 	if os.path.exists(path + ".save.json"):
-		data = json.load(open(path + ".save.json"))
+		data = load_json(path + ".save.json")
 	if os.path.exists(path + ".json"):
-		data = json.load(open(path + ".json"))
+		data = load_json(path + ".json")
 	if data:
 		migrate_loaded_save(data)
 	return data
@@ -323,17 +328,13 @@ def new_village(username, skip_tutorial = False, draggy = None, avatar = ""):
 	log.info("Done.")
 	return USERID
 
+PLAYER_NAME_ERROR = "Player Name must be between 3 - 16 characters and contain only letters, numbers and spaces"
+
 def check_player_name(playername):
-	if len(playername) < 3 or len(playername) > 16:
-		return redirect("/")
-
+	# letters of any language (accents included), digits and single spaces inside the name
 	name = playername.strip()
-	valid = re.match(r'^[A-Za-z0-9 ]+', name)
-	if not valid:
-		return { "ok": False, "msg": "Player Name be between 3 - 16 characters and contain only letters and numbers" }
-	if valid.group() != name or len(name) < 3:
-		return { "ok": False, "msg": "Player Name must be between 3 - 16 characters and contain only letters and numbers" }
-
+	if not 3 <= len(name) <= 16 or "  " in name or not all(c.isalnum() or c == " " for c in name):
+		return { "ok": False, "msg": PLAYER_NAME_ERROR }
 	return { "ok": True }
 
 # Access functions
@@ -368,7 +369,7 @@ def pvp_pool_add(userid, village, session_type, town_id = 0):
 
 		__pvp_data[userid] = pvp_data(village, session_type, town_id)
 
-	if "userid" not in __pvp_pool:
+	if userid not in __pvp_pool:
 		__pvp_pool.append(userid)
 
 # modifies stored PVP data for player
@@ -385,6 +386,11 @@ def pvp_pool_allowed(userid, village, town_id = 0):
 		return False
 
 	return True
+
+def pvp_has_shield(userid):
+	"""Whether a player of the PVP pool is protected by a shield right now."""
+	data = __pvp_data.get(userid)
+	return bool(data) and timestamp_now() < data["shield"]
 
 # set pvp attack begin/end state
 def pvp_begin_attack(request, is_revenge = False):
@@ -421,42 +427,29 @@ def get_pvp_enemy_for(userid):
 
 # get random pvp enemy
 def pvp_enemy(my_userid, town_id):
+	"""A random enemy without a shield, as close to the player's level as the pool allows, or None.
+
+	The level range (level -/+ level_range) widens by level_range at each step, as many steps as
+	max_attempts / attempts_before_expanding. The search used to draw at random from the whole
+	pool, up to max_attempts times (often hundreds of draws), and could fail with enemies
+	available; the player had paid for the search all the same."""
 	me = session(my_userid)
 	level = me["maps"][town_id]["level"]
 	ts_now = timestamp_now()
 
-	# search favors players around your level
-	# if pvp shield is on, the enemy is skipped
-
+	available = [user for user in __pvp_pool if user != my_userid and ts_now >= __pvp_data[user]["shield"]]
 	range_min = max(_PVP_MIN_LEVEL, level - _PVP_SEARCH_LEVEL_RANGE)
 	range_max = level + _PVP_SEARCH_LEVEL_RANGE
-	retries = 0
-	retries_level = 0
-	while retries < _PVP_SEARCH_MAX_RETRIES:
-		if retries_level >= _PVP_SEARCH_RETRIES_BEFORE_EXPAND:
-			retries_level = 0
+	steps = max(1, _PVP_SEARCH_MAX_RETRIES // max(1, _PVP_SEARCH_RETRIES_BEFORE_EXPAND))
+	for step in range(steps):
+		if step:
 			range_min = max(8, range_min - _PVP_SEARCH_LEVEL_RANGE)
 			range_max += _PVP_SEARCH_LEVEL_RANGE
-
-		retries += 1
-		retries_level += 1
-
-		user = random.choice(__pvp_pool)
-		if user == my_userid:
-			continue
-
-		data = __pvp_data[user]
-
-		# check if shield is on and level is in range
-		if ts_now < data["shield"]:
-			continue
-		if data["level"] < range_min or data["level"] > range_max:
-			continue
-
-		# log.info(json.dumps(data, indent="\t"))
-
-		log.info(f"PVP enemy found after {retries} retries: {user}")
-		return user
+		in_range = [user for user in available if range_min <= __pvp_data[user]["level"] <= range_max]
+		if in_range:
+			user = random.choice(in_range)
+			log.info(f"PVP enemy found among {len(in_range)} (levels {range_min}-{range_max}): {user}")
+			return user
 
 	log.info("No enemy found! :(")
 	return None
@@ -530,7 +523,9 @@ def pvp_modify_victim(request, town_id = 0):
 	cfg_globals = get_game_config()["globals"]
 	honor = cfg_globals["HONOR_POINT_PVP_WIN_ATTACK"]
 	if not is_winner:
-		honor = int(round(100 * (1.0 - request["percentage"]) / 10) * cfg_globals["HONOR_POINT_PVP_LOSE_ATTACK"])
+		# a lost attack earns honour for the damage done (the client shows the same: tools/patch_client_pvp.py)
+		damage = max(0.0, min(1.0, float(request.get("percentage", 0))))
+		honor = int(round(100 * damage / 10) * cfg_globals["HONOR_POINT_PVP_LOSE_ATTACK"])
 
 	attacker = session(request["user_id"])
 	attacker["playerInfo"]["honor_points"] += honor
@@ -540,6 +535,9 @@ def pvp_modify_victim(request, town_id = 0):
 	if is_winner:
 		attacker["playerInfo"]["attacks_won"] += 1
 		attacker["privateState"]["attacksWon"] += 1
+		if is_rival(userid):
+			for offer_id in rival_trophy(attacker, userid, ts_now):
+				log.info(f"Rivals: {save['playerInfo']['name']} beaten, one key for event offer {offer_id}")
 	else:
 		attacker["playerInfo"]["attacks_lost"] += 1
 		attacker["privateState"]["attacksLost"] += 1
@@ -717,7 +715,7 @@ def pvp_get_ranks():
 	for userid in all_saves_userid():
 		info = session(userid)["playerInfo"]
 		ranks.append({
-			"img": info["pic"] if info["pic"] != "" else "/img/profile/default.jpg",
+			"img": client_pic(info["pic"]),
 			"name": info["name"],
 			"honor": info["honor_points"],
 			"w": info["attacks_won"],
@@ -772,10 +770,18 @@ def fb_friends_str(USERID: str):
 
 	return friends
 
+DEFAULT_PIC = "/img/profile/default.jpg"
+
+def client_pic(pic):
+	# Picture URL for the game client: no internet pictures when playing offline
+	if not pic:
+		return DEFAULT_PIC
+	if OFFLINE_MODE and pic.startswith(("http://", "https://")):
+		return DEFAULT_PIC
+	return pic
+
 def fb_friend_info(playerInfo):
-	pic = "/img/profile/default.jpg"
-	if playerInfo["pic"]:
-		pic = playerInfo["pic"]
+	pic = client_pic(playerInfo["pic"])
 
 	return {
 		"uid": playerInfo["pid"],
@@ -841,12 +847,42 @@ def is_valid_village(save: dict):
 
 # Persistency
 
+_BACKUP_INTERVAL_SECONDS = 15 * 60
+_BACKUPS_KEPT = 10
+__last_backup = {}
+
 def backup_session(USERID: str):
-	# TODO 
-	return
+	# Keep a few older copies of each save in saves/backups/<USERID>/
+	import time
+	now = time.time()
+	if now - __last_backup.get(USERID, 0) < _BACKUP_INTERVAL_SECONDS:
+		return
+	src = os.path.join(SAVES_DIR, f"{USERID}.save.json")
+	if not os.path.exists(src):
+		return
+	__last_backup[USERID] = now
+	try:
+		backup_dir = os.path.join(SAVES_DIR, "backups", str(USERID))
+		os.makedirs(backup_dir, exist_ok=True)
+		shutil.copyfile(src, os.path.join(backup_dir, f"{int(now)}.save.json"))
+		backups = sorted(f for f in os.listdir(backup_dir) if f.endswith(".save.json"))
+		for old in backups[:-_BACKUPS_KEPT]:
+			os.remove(os.path.join(backup_dir, old))
+	except OSError as e:
+		log.info(f" * Could not back up save {USERID}: {e}")
+
+def latest_backup(USERID: str):
+	backup_dir = os.path.join(SAVES_DIR, "backups", str(USERID))
+	if not os.path.isdir(backup_dir):
+		return None
+	for name in sorted(os.listdir(backup_dir), reverse=True):
+		try:
+			return load_json(os.path.join(backup_dir, name))
+		except (ValueError, OSError):
+			continue
+	return None
 
 def save_session(USERID, write_ts = True):
-	# TODO 
 	file = f"{USERID}.save.json"
 	save = session(USERID)
 
@@ -854,11 +890,9 @@ def save_session(USERID, write_ts = True):
 	if write_ts:
 		save["playerInfo"]["last_logged_in"] = timestamp_now()
 
-	with open(os.path.join(SAVES_DIR, file), 'w') as f:
-		json.dump(save, f, indent='\t')
+	backup_session(USERID)
+	write_json_atomic(os.path.join(SAVES_DIR, file), save)
 
 def save_session_path(USERID: str, save: dict, path: str):
-	# TODO
 	file = f"{USERID}.save.json"
-	with open(os.path.join(path, file), 'w') as f:
-		json.dump(save, f, indent='\t')
+	write_json_atomic(os.path.join(path, file), save)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-default-lang="{{ default_lang | default('en') }}">
 	<head>
 		<!-- Meta -->
 		<meta charset="utf-8"/>
@@ -8,6 +8,7 @@
 		<link rel="shortcut icon" href="/img/icon.gif"/>
 		<link rel="icon" type="image/png" href="/img/icon.gif"/>
 		<!-- CSS -->
+		<script src="/js/page_i18n.js"></script>
 		<link rel="stylesheet" href="css/facebook.css"/>
 	</head>
 	<body class="ego_wide canvas center_fixed_width_app fbx UIPage_LoggedOut liquid hideBanner Locale_en_US" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); overflow: auto;">
@@ -21,7 +22,7 @@
 						<h2 class="uiHeaderTitle" aria-hidden="true" style="margin-left: 2px; display: inline-block;">
 							<a href="/" style="text-decoration: none;">Social Empires </a>
 						</h2>
-						<p style="display: inline-block; margin: 0 0 4px 6px;">By the Social Emperors team ~ {{ version | default("?")}}</p>
+						<p style="display: inline-block; margin: 0 0 4px 6px;"><span data-i18n="by_team">By the Social Emperors team</span> ~ {{ version | default("?")}}</p>
 					</div>
 				</div>
 			</div>
@@ -32,7 +33,7 @@
 					{% if saves_info %}
 					<form method="post">
 						<!-- VILLAGE SELECTION -->
-						<b>Select a village</b>
+						<b data-i18n="select_village">Select a village</b>
 						<br><br>
 						<div style="float: left; margin-right: 4px;">
 							<img src="/img/villager.png" style="height: 27px; margin-top: 0px;">
@@ -40,13 +41,14 @@
 						<div style="float: left">
 							<select id="USERID" name="USERID" style="height: 27px; min-width: 330px;" required>
 								{% for save in saves_info %}
-								<option value="{{save.userid}}" title="{{save.userid}}">{{save.name}} ~ level {{save.level}} ({{save.xp}} xp)</option>
+								<option value="{{save.userid}}" title="{{save.userid}}" data-name="{{save.name}}" data-level="{{save.level}}" data-xp="{{save.xp}}">{{save.name}} ~ level {{save.level}} ({{save.xp}} xp)</option>
 								{% endfor %}
 							</select>
 						</div>
 						<br><br>
 						<br>
 						<!-- RUNNER  SELECTION -->
+						{% if desktop %}<input type="hidden" id="RUNNER" name="RUNNER" value="RUFFLE">{% else %}
 						<b>Flash Client</b>
 						<br><br>
 						<div style="overflow: auto; display: inblock;">
@@ -64,8 +66,9 @@
 								<br><br>
 							</div>
 						</div>
+						{% endif %}
 						<!-- RELEASE SELECTION -->
-						<b>Game version</b>
+						<b data-i18n="game_version">Game version</b>
 						<br><br>
 						<div style="overflow: auto; display: inblock;">
 							<div style="float: left">
@@ -74,24 +77,24 @@
 								</div>
 								<div style="float: left">
 									<select id="GAMEVERSION" name="GAMEVERSION" style="height: 24px;" required>
-										<option value="SocialEmpires1.4.07sec_fixed.swf">1.4.07 (Latest)</option>
+										<option value="SocialEmpires1.4.07sec_fixed.swf" data-i18n="latest">1.4.07 (Latest)</option>
 										<option value="SocialEmpires0926bsec.swf">0.9.26b</option>
 									</select>
 								</div>
-								<br><br> <i>Tip: 0.9.26b Contains legacy Troll Missions!</i>
+								<br><br> <i data-i18n="legacy_tip">Tip: 0.9.26b Contains legacy Troll Missions!</i>
 								<br><br>
 							</div>
 							<div style="float: right;">
-								<button type="submit" style="font-size:14px; height: 25px">Log in</button>
+								<button type="submit" style="font-size:14px; height: 25px" data-i18n="log_in">Log in</button>
 							</div>
 						</div>
 					</form>
 					<br>
 					<!-- NEW VILLAGE -->
-					<p style="font-size:13px; display: inline;">Or </p>
+					<p style="font-size:13px; display: inline;" data-i18n="or">Or </p>
 					{% endif %}
 					<p style="font-size:13px; display: inline;">
-						<b><a href="/reg">Create a New Empire</a></b>
+						<b><a href="/reg" data-i18n="new_empire">Create a New Empire</a></b>
 					</p>
 				</div>
 			</div>

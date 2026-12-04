@@ -7,9 +7,9 @@ import datetime
 import logging
 
 from mods import *
-from bundle import MODS_DIR, CONFIG_DIR, CONFIG_PATCH_DIR
+from bundle import MODS_DIR, CONFIG_DIR, CONFIG_PATCH_DIR, ASSETS_DIR
 from constants import Constant
-from event_system import apply_events
+from event_system import apply_events, next_event_change
 
 log = logging.getLogger('__main__')
 
@@ -98,7 +98,32 @@ def apply_config_patch(filename):
 		jsonpatch.apply_patch(__game_config, patch, in_place=True)
 		log.info(f" * Patch applied: {fname}")
 
+def load_content_goals():
+	# Extra goal chains from config/content/goals_*.json, played after the original goals
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	if not os.path.isdir(content_dir):
+		return
+	known = {goal["id"] for goal in __goals}
+	for fname in sorted(os.listdir(content_dir)):
+		if not (fname.startswith("goals_") and fname.endswith(".json")):
+			continue
+		try:
+			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+		except ValueError:
+			log.info(f" * Invalid goal pack: {fname}")
+			continue
+		added = 0
+		for goal in pack.get("goals", []):
+			if goal["id"] in known:
+				log.info(f" * [{fname}] Goal id {goal['id']} already exists, skipped")
+				continue
+			__goals.append(goal)
+			known.add(goal["id"])
+			added += 1
+		log.info(f" * Goal pack: {pack.get('name', fname)} ({added} goals)")
+
 def apply_goals():
+	load_content_goals()
 	__game_config["goals"] = __goals
 
 	images = __game_config["images"]
@@ -125,11 +150,25 @@ def get_item(item_id):
 	return None
 
 # config refresh
+__next_event_change = None
+__config_generation = 0
+
+def config_generation():
+	# changes every time the config content changes (shop rotation, darts, events)
+	return __config_generation
+
 def config_refresh(ts):
+	global __next_event_change, __config_generation
 	if ts >= __shop_rotation_refresh:
 		apply_shop_rotation(ts, True)
 		refresh_darts(get_game_config(), ts)
 		apply_events(ts)
+		__next_event_change = next_event_change(ts)
+		__config_generation += 1
+	elif __next_event_change is not None and ts >= __next_event_change:
+		apply_events(ts)
+		__next_event_change = next_event_change(ts)
+		__config_generation += 1
 
 def _cost_str(t):
 	types = {
@@ -276,7 +315,69 @@ def apply_shop_rotation(ts, refresh = False):
 
 	random.setstate(_rng)
 
+def _scaled(value, factor):
+	# scale a config number, keeping its type (numbers are often stored as strings)
+	try:
+		num = float(value)
+	except (TypeError, ValueError):
+		return value
+	out = num * factor
+	out = int(round(out)) if float(out).is_integer() or abs(out) >= 10 else round(out, 2)
+	return str(out) if isinstance(value, str) else out
+
+def apply_gameplay(speed, harvest):
+	# speed: production and training go `speed` times faster
+	# harvest: production buildings give `harvest` times more resources
+	speed = max(1.0, min(10.0, float(speed)))
+	harvest = max(1.0, min(10.0, float(harvest)))
+	if speed == 1 and harvest == 1:
+		return
+	for item in __game_config["items"]:
+		producer = item.get("type") == "b" and float(item.get("collect") or 0) > 0
+		if speed != 1:
+			for key in ("training_time", "sm_training_time"):
+				if item.get(key):
+					item[key] = _scaled(item[key], 1 / speed)
+			if producer and float(item.get("activation") or 0) > 0:
+				item["activation"] = _scaled(item["activation"], 1 / speed)
+		if harvest != 1 and producer:
+			item["collect"] = _scaled(item["collect"], harvest)
+	log.info(f" * Gameplay: speed x{speed:g}, harvest x{harvest:g}")
+
+LAND_GRID_SIZE = 5			# the map is a 5 x 5 grid of plots, numbered 1..25
+LAND_CENTER_PLOT = 13
+
+def apply_lands(neighbors_required):
+	# land expansions: the 8 original plots, then the Frontier (config/content/lands_*.json)
+	prices = __game_config["expansion_prices"]
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	max_prices = LAND_GRID_SIZE * LAND_GRID_SIZE - 1
+	if os.path.isdir(content_dir):
+		for fname in sorted(os.listdir(content_dir)):
+			if not (fname.startswith("lands_") and fname.endswith(".json")):
+				continue
+			try:
+				pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+			except ValueError:
+				log.info(f" * Invalid land pack: {fname}")
+				continue
+			added = 0
+			for price in pack.get("expansion_prices", []):
+				if len(prices) >= max_prices:
+					break
+				prices.append({"coins": int(price["coins"]), "cash": int(price["cash"]), "neighbors": int(price.get("neighbors", 0))})
+				added += 1
+			log.info(f" * Land pack: {pack.get('name', fname)} ({added} plots)")
+	if not neighbors_required:
+		# a single player has no real neighbours: without this, only the first expansion can be bought
+		for price in prices:
+			price["neighbors"] = 0
+	log.info(f" * Lands: {len(prices) + 1} plots" + ("" if neighbors_required else ", no neighbours required"))
+
 def apply_server_config():
+	apply_lands(bool(get_server_config().get("lands", {}).get("neighbors_required", False)))
+	gameplay = get_server_config().get("gameplay", {})
+	apply_gameplay(os.environ.get("SE_GAME_SPEED", gameplay.get("speed", 1)), os.environ.get("SE_HARVEST", gameplay.get("harvest", 1)))
 	__game_config["globals"]["PVP_TIMER_SECONDS"] = int(get_server_config()["pvp"]["time_limit_minutes"] * 60)
 	cap_mult = max(1, min(10000, int(get_server_config()["pvp"]["resource_cap_multiplier"])))
 
@@ -319,6 +420,128 @@ def apply_mods():
 
 	remove_duplicate_items()
 
+# Unit packs of config/content/units_*.json: changes to existing items, by id.
+# Used to make units that exist in the game files (with their graphics) available to players.
+_CONTENT_UNIT_FIELDS = {
+	"name", "race", "in_store", "cost", "cost_type", "cost_unit_cash", "xp", "min_level", "store_groups",
+	"store_level", "attack", "defense", "life", "velocity", "attack_range", "attack_interval",
+	"population", "training_time", "potion", "giftable", "new_item", "units_limit", "groups",
+}
+
+def apply_content_units():
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	if not os.path.isdir(content_dir):
+		return
+	by_id = {str(item["id"]): item for item in __game_config["items"]}
+	for fname in sorted(os.listdir(content_dir)):
+		if not (fname.startswith("units_") and fname.endswith(".json")):
+			continue
+		try:
+			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+		except ValueError:
+			log.info(f" * Invalid unit pack: {fname}")
+			continue
+		_apply_content_strings(pack.get("strings", []), fname)
+		_apply_content_collections(pack.get("collections", []), by_id, fname)
+		_apply_content_unit_packs(pack.get("unit_packs", []), by_id, fname)
+		changed = 0
+		for entry in pack.get("units", []):
+			item = by_id.get(str(entry["id"]))
+			if not item:
+				log.info(f" * [{fname}] Unknown item id {entry['id']}, skipped")
+				continue
+			for key, value in entry.get("set", {}).items():
+				if key not in _CONTENT_UNIT_FIELDS:
+					log.info(f" * [{fname}] Field {key} cannot be changed, skipped")
+					continue
+				# keep the config's own type for each field (most numbers are strings)
+				item[key] = str(value) if isinstance(item.get(key), str) else value
+			changed += 1
+		log.info(f" * Unit pack: {pack.get('name', fname)} ({changed} units)")
+
+def apply_content_strings():
+	# "strings" of the other content files (units_*.json apply their own)
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	if not os.path.isdir(content_dir):
+		return
+	for fname in sorted(os.listdir(content_dir)):
+		if fname.startswith("units_") or not fname.endswith(".json"):
+			continue
+		try:
+			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+		except ValueError:
+			continue
+		if isinstance(pack, dict) and pack.get("strings"):
+			_apply_content_strings(pack["strings"], fname)
+
+def _apply_content_strings(strings, fname):
+	# new localization strings (English text, translated by config/lang)
+	existing = {s["name"]: s for s in __game_config["localization_strings"]}
+	ids = {str(s.get("id")) for s in __game_config["localization_strings"]}
+	for entry in strings:
+		if entry["name"] in existing:
+			existing[entry["name"]]["text"] = entry["text"]
+		elif str(entry["id"]) in ids:
+			log.info(f" * [{fname}] String id {entry['id']} already used, skipped")
+		else:
+			__game_config["localization_strings"].append({"id": str(entry["id"]), "name": entry["name"], "text": entry["text"]})
+			ids.add(str(entry["id"]))
+
+def _units_exist(units, by_id, fname, what):
+	missing = [u for u in units if str(u) not in by_id or by_id[str(u)]["type"] != "u"]
+	if missing:
+		log.info(f" * [{fname}] {what}: unknown units {missing}, skipped")
+	return not missing
+
+def _has_thumbnail(item):
+	# the collection window shows assets/buildingthumbs/<img_name>.jpg (some files of the game are empty)
+	folder = os.path.join(ASSETS_DIR, "buildingthumbs")
+	if not os.path.isdir(folder):
+		return True
+	path = os.path.join(folder, f"{item.get('img_name')}.jpg")
+	return os.path.isfile(path) and os.path.getsize(path) > 0
+
+def _apply_content_collections(collections, by_id, fname):
+	# new unit collections (Gifts > Units in the game)
+	categories = __game_config["units_collections_categories"]
+	used = {u for c in categories.values() for u in c["units"]}
+	for col in collections:
+		cid = str(col["category_id"])
+		if cid in categories:
+			log.info(f" * [{fname}] Collection {cid} already exists, skipped")
+			continue
+		if not _units_exist(col["units"], by_id, fname, f"collection {cid}"):
+			continue
+		blank = [u for u in col["units"] if not _has_thumbnail(by_id[str(u)])]
+		if blank:
+			log.info(f" * [{fname}] Collection {cid}: units {blank} have no picture, skipped")
+			continue
+		twice = used.intersection(col["units"])
+		if twice:
+			log.info(f" * [{fname}] Collection {cid}: units {sorted(twice)} are already in a collection, skipped")
+			continue
+		categories[cid] = col
+		used.update(col["units"])
+
+_UNIT_PACK_FIELDS = {
+	"name", "banner", "img", "tooltip", "description", "data", "price", "max_purchable",
+	"pack_category", "custom", "carrusel", "in_store", "min_level", "store_order",
+}
+
+def _apply_content_unit_packs(packs, by_id, fname):
+	# changes to the unit packs of the store (Build > Unit Packs), by pack id
+	unit_packs = {p["id"]: p for p in __game_config["unit_packs"]}
+	for entry in packs:
+		target = unit_packs.get(entry["id"])
+		if not target:
+			log.info(f" * [{fname}] Unknown unit pack {entry['id']}, skipped")
+			continue
+		if "custom" in entry and not _units_exist([c["id"] for c in entry["custom"]], by_id, fname, f"unit pack {entry['id']}"):
+			continue
+		for key, value in entry.items():
+			if key in _UNIT_PACK_FIELDS:
+				target[key] = value
+
 def check_unit_packs():
 	log.info(" [+] Checking Unit Packs...")
 	unit_packs = __game_config["unit_packs"]
@@ -353,11 +576,14 @@ def grab_animals():
 _ts = int(time.time())
 apply_patches()
 apply_mods()
+apply_content_units()
+apply_content_strings()
 check_unit_packs()
 apply_shop_rotation(_ts)
 from darts import refresh_darts
 refresh_darts(__game_config, _ts)
 apply_events(_ts)
+__next_event_change = next_event_change(_ts)
 apply_server_config()
 grab_animals()
 

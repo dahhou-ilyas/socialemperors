@@ -1,15 +1,46 @@
 import os
 import json
-import urllib
+import urllib.parse
+import urllib.request
+import urllib.error
 import logging
 import asyncio
 
 from flask import Flask, render_template, send_from_directory, request, redirect
 from flask import session as flasksession
 from flask.debughelpers import attach_enctype_error_multidict
-from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR, BASE_DIR, CACHE_DIR, LOGS_DIR
+from bundle import ASSETS_DIR, STUB_DIR, TEMPLATES_DIR, BASE_DIR, CACHE_DIR, LOGS_DIR, DESKTOP_MODE, OFFLINE_MODE
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
+
+# Browser cache for static files. Game assets never change, so the client
+# keeps them instead of asking the server again on every load.
+_CACHE_RULES = (
+	("/default01.static.socialpointgames.com/", 30 * 86400),
+	("/ruffle/", 86400),
+	("/img/", 3600),
+	("/css/", 3600),
+	("/js/", 3600),
+)
+
+@app.after_request
+def _static_cache_headers(response):
+	if response.status_code not in (200, 304) or request.method != "GET":
+		return response
+	path = request.path
+	if path.startswith("/ruffle/") and path.endswith(".wasm"):
+		# the wasm file name carries a content hash
+		response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+		return response
+	if path.startswith("/default01.static.socialpointgames.com/static/socialempires/flash/"):
+		# the game client: cheap to revalidate (304), must not stay stale after an update
+		response.headers["Cache-Control"] = "no-cache"
+		return response
+	for prefix, max_age in _CACHE_RULES:
+		if path.startswith(prefix):
+			response.headers["Cache-Control"] = f"public, max-age={max_age}"
+			break
+	return response
 
 # SILENCE FLASK BUT NOT SERVER LOGGER
 logging.getLogger('werkzeug').disabled = True        # False enables flask logging
@@ -35,7 +66,9 @@ _logging_setup(logging.StreamHandler())
 
 log.info(" [+] Loading basics...")
 
-if os.name == 'nt':
+if DESKTOP_MODE:
+	pass  # no console window in the desktop app
+elif os.name == 'nt':
 	os.system("color")
 	os.system("title Social Empires Server")
 else:
@@ -64,6 +97,8 @@ log.info(" [+] Loading server...")
 
 from command import command, CMD_STATUS_OK, CMD_STATUS_NOT_IMPLEMENTED, CMD_STATUS_FAIL, CMD_STATUS_ERROR
 from engine import timestamp_now, get_default_town_id
+import tournament
+from rivals import rival_pic
 from version import version_name, quest_ids, survival_arenas
 from constants import Constant
 from server_hmac import construct_hash_and_payload, check_hmac
@@ -96,11 +131,11 @@ async def login():
 	if request.method == 'POST':
 		flasksession['USERID'] = request.form['USERID']
 		flasksession['GAMEVERSION'] = request.form['GAMEVERSION']
-		flasksession['RUNNER'] = request.form['RUNNER']
+		flasksession['RUNNER'] = "RUFFLE" if DESKTOP_MODE else request.form['RUNNER']
 
 		uid = request.form['USERID']
 		version = request.form['GAMEVERSION']
-		runner = request.form['RUNNER']
+		runner = flasksession['RUNNER']
 		log.info(f"[LOGIN] USERID={uid}, GAMEVERSION={version}, RUNNER={runner}")
 
 		if flasksession['RUNNER'] == "RUFFLE":
@@ -112,12 +147,12 @@ async def login():
 	# Login page
 	if request.method == 'GET':
 		saves_info = all_saves_info()
-		return render_template("login.html", saves_info=saves_info, version=version_name)
+		return render_template("login.html", saves_info=saves_info, version=version_name, desktop=DESKTOP_MODE, default_lang=get_server_config()["misc"].get("language", "en"))
 
 @app.route("/reg", methods=['GET', 'POST'])
 async def new_player():
 	do_logout()
-	return render_template("new_empire.html", version=version_name, avatars=get_avatars())
+	return render_template("new_empire.html", version=version_name, avatars=get_avatars(), desktop=DESKTOP_MODE, error=request.args.get("error"), default_lang=get_server_config()["misc"].get("language", "en"))
 
 @app.route("/reg/new", methods=['POST'])
 async def new_player_register():
@@ -127,9 +162,7 @@ async def new_player_register():
 
 	result = check_player_name(request.values["playername"])
 	if not result["ok"]:
-		# TODO: show msg to user
-		#log.info(result["msg"])
-		return redirect("/reg")
+		return redirect("/reg?" + urllib.parse.urlencode({"error": result["msg"]}))
 
 	playername = request.values["playername"].strip()
 	# skiptutorial = 0
@@ -139,7 +172,7 @@ async def new_player_register():
 	avatar = request.values["AVATAR"]
 
 	flasksession['GAMEVERSION'] = request.form['GAMEVERSION']
-	flasksession['RUNNER'] = request.form['RUNNER']
+	flasksession['RUNNER'] = "RUFFLE" if DESKTOP_MODE else request.form['RUNNER']
 
 	if "0926" not in flasksession['GAMEVERSION']:
 		skiptutorial = 1
@@ -179,6 +212,9 @@ async def play():
 	if flasksession['USERID'] not in all_saves_userid():
 		return redirect("/")
     
+	if DESKTOP_MODE:
+		return redirect("/play/ruffle")
+
 	USERID = flasksession['USERID']
 	GAMEVERSION = flasksession['GAMEVERSION']
 	log.info(f"[PLAY] USERID={USERID}, GAMEVERSION={GAMEVERSION}")
@@ -202,7 +238,7 @@ async def ruffle():
 	
 	log.info(f"[RUFFLE] USERID={USERID}, GAMEVERSION={GAMEVERSION}")
 
-	return render_template("ruffle.html", save_info=save_info(USERID, True), serverTime=timestamp_now(), friendsInfo=fb_friends_str(USERID), version=version_name, GAMEVERSION=GAMEVERSION, SERVERIP=host, PORT=port, offers=get_version_settings(GAMEVERSION)["show_offers"])
+	return render_template("ruffle.html", save_info=save_info(USERID, True), serverTime=timestamp_now(), friendsInfo=fb_friends_str(USERID), version=version_name, GAMEVERSION=GAMEVERSION, SERVERIP=host, PORT=port, offers=get_version_settings(GAMEVERSION)["show_offers"], desktop=DESKTOP_MODE, default_lang=get_server_config()["misc"].get("language", "en"))
 
 
 @app.route("/new")
@@ -225,6 +261,21 @@ async def images(path):
 async def css(path):
 	return send_from_directory(TEMPLATES_DIR + "/css", path)
 
+@app.route("/encyclopedia")
+async def encyclopedia():
+	from encyclopedia import get_encyclopedia
+	return render_template("encyclopedia.html", data=get_encyclopedia())
+
+@app.route("/desktop/health")
+async def desktop_health():
+	return {"ok": True, "version": version_name}
+
+@app.route("/ruffle/<path:path>")
+async def ruffle_files(path):
+	# Locally bundled Ruffle (Flash emulator), no CDN needed
+	mimetype = "application/wasm" if path.endswith(".wasm") else None
+	return send_from_directory(TEMPLATES_DIR + "/ruffle", path, mimetype=mimetype)
+
 @app.route("/js/<path:path>")
 async def js(path):
 	return send_from_directory(TEMPLATES_DIR + "/js", path)
@@ -244,11 +295,20 @@ async def similar_05122012_magicParticles():
 async def similar_05122012_dynamic():
 	return send_from_directory(ASSETS_DIR + "/swf", "120608_dynamic.swf")
 
+# Assets an older client asks for that are not in the game files: the closest one is sent instead
+_ASSET_ALIASES = {
+	"fx/p.miniFireball2.swf": "fx/p.fireball_01.swf",  # 0.9.26b, small fire projectile
+}
+
 @app.route("/default01.static.socialpointgames.com/static/socialempires/<path:path>")
 async def static_assets_loader(path):
 	# return send_from_directory(ASSETS_DIR, path)
+	if path in _ASSET_ALIASES and not os.path.exists(ASSETS_DIR + "/" + path):
+		return send_from_directory(ASSETS_DIR, _ASSET_ALIASES[path])
 	if not os.path.exists(ASSETS_DIR + "/"+ path):
 		# File does not exists in provided assets
+		if OFFLINE_MODE:
+			return ("", 404)
 		if not os.path.exists(f"{ASSETS_DIR}/../download_assets/assets/{path}"):
 			# Download file from SP's CDN if it doesn't exist
 
@@ -261,15 +321,15 @@ async def static_assets_loader(path):
 			URL = f"https://static.socialpointgames.com/static/socialempires/assets/{path}"
 			try:
 				response = urllib.request.urlretrieve(URL, f"{ASSETS_DIR}/../download_assets/assets/{path}")
-			except urllib.error.HTTPError:
+			except Exception:
 				return ("", 404)
 
 			log.info(f"====== DOWNLOADED ASSET: {URL}")
-			return send_from_directory("{ASSETS_DIR}/../download_assets/assets", path)
+			return send_from_directory(f"{ASSETS_DIR}/../download_assets/assets", path)
 		else:
 			# Use downloaded CDN asset
 			log.info(f"====== USING EXTERNAL: download_assets/assets/{path}")
-			return send_from_directory("{ASSETS_DIR}/../download_assets/assets", path)
+			return send_from_directory(f"{ASSETS_DIR}/../download_assets/assets", path)
 	else:
 		# Use provided asset
 		return send_from_directory(ASSETS_DIR, path)
@@ -390,6 +450,34 @@ async def pvp_end():
 
 	return ("", 200)
 
+def _pvp_service_data():
+	"""Data of a call from SimpleServiceManager (the attack log, the shields), None if its HMAC is wrong."""
+	if 'data' not in request.values:
+		return {}
+	data, correct = check_hmac(request.values['data'])
+	return data if correct else None
+
+def _pvp_service_reply(data):
+	return (construct_hash_and_payload({"result": "success", "data": data}), 200)
+
+# Revenge from the attack log: 1 if the attacker is protected by a shield, 0 if they can be attacked
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/check", methods=['POST'])
+async def pvp_pool_check():
+	data = _pvp_service_data()
+	if data is None:
+		return ("", 403)
+	target = str(data.get("user_id", ""))
+	return _pvp_service_reply(1 if pvp_has_shield(target) else 0)
+
+# The client adds itself to the pool of players that can be attacked when its shield ends, and leaves it when
+# it buys one: the server keeps the pool from the saves and their shieldEndTime, so this is only acknowledged
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/add", methods=['POST'])
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/pvp/web/app.php/pvp/pool/del", methods=['POST'])
+async def pvp_pool_update():
+	if _pvp_service_data() is None:
+		return ("", 403)
+	return _pvp_service_reply({})
+
 @app.route("/pvp/ranking", methods=['GET'])
 async def pvp_ranking():
 	if 'USERID' not in flasksession:
@@ -456,20 +544,34 @@ async def graph_fb(path):
 		return ("", 404)
 	if _path[1] != "picture":
 		return ("", 404)
-	if request.values["type"] != "square":
-		return ("", 404)
-	
+
 	uid = str(_path[0])
-	avatar = get_target_pic(uid)
+	avatar = get_target_pic(uid) or rival_pic(uid)
 
 	if not avatar:
 		return send_from_directory(TEMPLATES_DIR, "img/profile/default.jpg")
+
+	# an avatar of the game (config/avatars.json): its URL names the port of the server that saved it, which
+	# changes with each start of the desktop app, and offline nothing would be fetched
+	local = _local_avatar(avatar)
+	if local:
+		return send_from_directory(TEMPLATES_DIR, local)
 
 	pic = image_cache(avatar, uid)
 	if not pic:
 		return send_from_directory(TEMPLATES_DIR, "img/profile/default.jpg")
 	
 	return send_from_directory(CACHE_DIR, pic)
+
+def _local_avatar(url):
+	"""The path under templates/ of an avatar served by this server (img/profile/...), None for others."""
+	parsed = urllib.parse.urlparse(str(url))
+	if parsed.scheme and parsed.hostname not in ("127.0.0.1", "localhost"):
+		return None
+	path = parsed.path.lstrip("/")
+	if not path.startswith("img/profile/") or ".." in path:
+		return None
+	return path if os.path.isfile(os.path.join(TEMPLATES_DIR, path)) else None
 
 # caches images from web to send under the graph.facebook.com reroute
 __image_cache = []
@@ -506,10 +608,12 @@ def image_cache(url, userid):
 			os.mkdir(CACHE_DIR)
 
 		dest = f"{userid}.png"
+		if OFFLINE_MODE or not str(url).startswith(("http://", "https://")):
+			return None
 		try:
 			response = urllib.request.urlretrieve(url, os.path.join(CACHE_DIR, dest))
-		except urllib.error.HTTPError:
-			return ("", 404)
+		except Exception:
+			return None
 		__image_cache.append(url)
 		__image_cache_filename.append(dest)
 		image_cache_save()
@@ -539,8 +643,22 @@ async def get_game_config_response():
 	#log.info(f"get_game_config: USERID: {USERID}. --", request.values)
 	
 	config_refresh(timestamp_now())
+	return _signed_game_config(language)
 
-	return construct_hash_and_payload(get_game_config())
+# The game config is ~2 MB of JSON: serialize and sign it once per language and config change
+__signed_config_cache = {}
+
+def _signed_game_config(language):
+	from localization import localize_config
+	from get_game_config import config_generation
+	key = (language, config_generation())
+	payload = __signed_config_cache.get(key)
+	if payload is None:
+		if len(__signed_config_cache) > 8:
+			__signed_config_cache.clear()
+		payload = construct_hash_and_payload(localize_config(get_game_config(), language))
+		__signed_config_cache[key] = payload
+	return payload
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/get_player_info.php", methods=['POST'])
 async def get_player_info_response():
@@ -716,11 +834,104 @@ async def get_continent_ranking_response():
 	}
 	return(construct_hash_and_payload(response))
 
+# TOURNAMENTS against the rival lords (tournament.py)
+
+def _tournament_call():
+	"""(player id, data) of a call of TournamentManager, or (None, None) when it is not the player's."""
+	data = _pvp_service_data()
+	if data is None or 'USERID' not in flasksession:
+		return None, None
+	userid = flasksession['USERID']
+	if str(data.get("user_id", userid)) != str(userid):
+		return None, None
+	return userid, data
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/get_tournament_info.php", methods=['POST'])
+async def tournaments_get_tournament_info():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	if tournament.settle_weekly(player, userid, timestamp_now()):
+		save_session(userid)
+	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now(), userid))
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/join_tournament.php", methods=['POST'])
+async def tournaments_join_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	type_id = str(data.get("tournament_type_id", ""))
+	# the team is a JSON list of 20 places, 0 for an empty one (set_attack_team)
+	team = data.get("team") or player["privateState"].get("teams", {}).get("tournament") or []
+	if isinstance(team, str):
+		try:
+			team = json.loads(team)
+		except ValueError:
+			team = []
+	team = [int(u) for u in team if str(u).isdigit() and int(u)]
+	formation = data.get("formation", player["privateState"].get("tournamentFormation", 0))
+	result, refund = tournament.join(player, userid, type_id, team, formation, timestamp_now())
+	if result != "OK":
+		return _pvp_service_reply({"result": result, "resources": {"refund": 1 if refund else 0, "tournament_type_id": type_id}})
+	save_session(userid)
+	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now(), userid))
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/start_tournament_match.php", methods=['POST'])
+async def tournaments_start_tournament_match():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	ok = tournament.start_match(player, userid, data.get("victim_id"), timestamp_now())
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK" if ok else "NOK"})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/finish_tournament_match.php", methods=['POST'])
+async def tournaments_finish_tournament_match():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	won = str(data.get("attacker_won", "0")).lower() in ("1", "true")
+	result = tournament.finish_match(player, userid, data.get("victim_id"), won, data.get("attacker_points", 0), timestamp_now())
+	if result:
+		player["playerInfo"]["honor_points"] += result["honor"]
+		if result["prize"]:
+			tournament.give_prize(player, result["prize"])
+			log.info(f"Tournament: won, prize {result['prize']}")
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK"})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/leave_tournament.php", methods=['POST'])
+async def tournaments_leave_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	refund, type_id = tournament.leave(player)
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK", "resources": {"refund": 1 if refund else 0, "tournament_type_id": type_id}})
+
+@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/clean_tournament.php", methods=['POST'])
+async def tournaments_clean_tournament():
+	userid, data = _tournament_call()
+	if userid is None:
+		return ("", 403)
+	player = session(userid)
+	tournament.clean(player)
+	save_session(userid)
+	return _pvp_service_reply({"result": "OK"})
+
 # UNIMPLEMENTED APIS
 
 async def _api_not_implemented(request, api_call):
 	log.info(f"API NOT IMPLEMENTED: {api_call}")
 	log.info("request: "+json.dumps(request.values, indent='\t'))
+	if 'data' not in request.values:
+		# some calls carry plain fields (register_found_item.php: sender_id, item_id), or nothing under Ruffle
+		return ("", 404)
 	data, correct = check_hmac(request.values['data'])
 	log.info("data: "+json.dumps(data, indent='\t'))
 
@@ -753,26 +964,6 @@ async def tournaments_cancel_tournament():
 async def tournaments_create_tournament():
 	return await _api_not_implemented(request, "tournaments/create_tournament.php")
 
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/join_tournament.php", methods=['POST'])
-async def tournaments_join_tournament():
-	return await _api_not_implemented(request, "tournaments/join_tournament.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/start_tournament_match.php", methods=['POST'])
-async def tournaments_start_tournament_match():
-	return await _api_not_implemented(request, "tournaments/start_tournament_match.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/finish_tournament_match.php", methods=['POST'])
-async def tournaments_finish_tournament_match():
-	return await _api_not_implemented(request, "tournaments/finish_tournament_match.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/clean_tournament.php", methods=['POST'])
-async def tournaments_clean_tournament():
-	return await _api_not_implemented(request, "tournaments/clean_tournament.php")
-
-@app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/leave_tournament.php", methods=['POST'])
-async def tournaments_leave_tournament():
-	return await _api_not_implemented(request, "tournaments/leave_tournament.php")
-
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/kompu_try.php", methods=['POST'])
 async def kompu_try():
 	return await _api_not_implemented(request, "tournaments/kompu_try.php")
@@ -793,7 +984,7 @@ async def clean_assaults():
 log.info(" [+] Running server...")
 
 if __name__ == '__main__':
-	app.secret_key = 'SECRET_KEY'
+	app.secret_key = os.environ.get("SE_SECRET_KEY", 'SECRET_KEY')
 	# TODO: post to console this after running the app
 	if logging.getLogger('werkzeug').disabled:
 		log.info(f" * Running on http://{host}:{port}")

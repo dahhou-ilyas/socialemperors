@@ -13,6 +13,9 @@ def get_player_info(USERID, player_userid = None, town_id = 0):
 
 	if player_userid == USERID:
 		save_reset_stuff(save, True)
+		# a new event of the calendar may have started since the server started
+		from event_system import refresh_player_events
+		refresh_player_events(save["privateState"], timestamp_now())
 
 	# player
 	response = {

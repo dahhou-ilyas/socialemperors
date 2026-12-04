@@ -1,0 +1,86 @@
+{
+	"name": "The Frontier",
+	"description": "The 16 plots around the 3 x 3 island (outer ring of the 5 x 5 grid). Prices of the 10th to the 25th plot, after the 8 original expansions. Needs the patched game client (tools/patch_client_lands.py).",
+	"expansion_prices": [
+		{
+			"coins": 600000,
+			"cash": 65,
+			"neighbors": 18
+		},
+		{
+			"coins": 700000,
+			"cash": 70,
+			"neighbors": 20
+		},
+		{
+			"coins": 800000,
+			"cash": 75,
+			"neighbors": 22
+		},
+		{
+			"coins": 900000,
+			"cash": 80,
+			"neighbors": 24
+		},
+		{
+			"coins": 1000000,
+			"cash": 85,
+			"neighbors": 26
+		},
+		{
+			"coins": 1150000,
+			"cash": 90,
+			"neighbors": 28
+		},
+		{
+			"coins": 1300000,
+			"cash": 95,
+			"neighbors": 30
+		},
+		{
+			"coins": 1500000,
+			"cash": 100,
+			"neighbors": 32
+		},
+		{
+			"coins": 1700000,
+			"cash": 105,
+			"neighbors": 34
+		},
+		{
+			"coins": 1900000,
+			"cash": 110,
+			"neighbors": 36
+		},
+		{
+			"coins": 2200000,
+			"cash": 115,
+			"neighbors": 38
+		},
+		{
+			"coins": 2500000,
+			"cash": 120,
+			"neighbors": 40
+		},
+		{
+			"coins": 2800000,
+			"cash": 125,
+			"neighbors": 42
+		},
+		{
+			"coins": 3200000,
+			"cash": 130,
+			"neighbors": 44
+		},
+		{
+			"coins": 3600000,
+			"cash": 135,
+			"neighbors": 46
+		},
+		{
+			"coins": 4000000,
+			"cash": 140,
+			"neighbors": 48
+		}
+	]
+}

@@ -1,0 +1,195 @@
+# Social Empires – version desktop
+
+Une application Windows / Linux qui lance le jeu sans navigateur et sans plugin Flash :
+
+- le serveur de jeu (Python / Flask) tourne en local, sur `127.0.0.1` seulement ;
+- le jeu Flash est lu par [Ruffle](https://ruffle.rs) (WebAssembly), inclus dans l'application ;
+- tout fonctionne hors ligne : l'application bloque toute requête qui ne va pas vers le serveur local.
+
+## Installer
+
+Les builds sont produits par GitHub Actions (workflow *Desktop build*) :
+
+| Système | Fichier |
+| --- | --- |
+| Windows | `Social-Empires-<version>-win-x64.exe` (installateur) ou `…-win-x64.zip` (portable, sur les releases) |
+| Linux | `Social-Empires-<version>-linux-x86_64.AppImage` (`chmod +x` puis lancer) |
+
+Une release est publiée automatiquement quand un tag `v*` est poussé (`git tag v0.5.0 && git push --tags`).
+Pour chaque push sur `desktop-electron`, les fichiers sont dans les *artifacts* du run (gardés 7 jours).
+
+## Menus
+
+| Menu | Contenu |
+| --- | --- |
+| **Jeu** | écran de connexion (Ctrl+H), encyclopédie (Ctrl+E), recharger (F5), plein écran (F11), zoom |
+| **Affichage** | adapter le jeu à la fenêtre, qualité graphique (Haute / Moyenne / Basse), langue (Français / English) |
+| **Partie** | vitesse de production et d'entraînement (x1, x2, x4), ressources récoltées (x1, x2, x3) |
+| **Fichiers** | restaurer une sauvegarde automatique, exporter / importer une sauvegarde, dossiers des sauvegardes, mods et journaux, configuration du serveur |
+| **Aide** | page du projet, outils de développement, à propos |
+
+Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vitesse ou les récoltes redémarre le serveur
+(quelques secondes) puis recharge la partie.
+
+## Contenu ajouté
+
+- **Calendrier d'événements** : l'Île de la Forge infernale, le Dragon de Pâques, le Défi d'ivoire et la Forge de nuit
+  tournent automatiquement, une semaine chacun. Chaque nouvelle édition d'un événement repart de zéro pour le joueur.
+  Réglage : `event_calendar` dans `server_config.json` (`enabled`, `days_per_event`, `rotation`).
+  Avec `"enabled": false`, la liste `events` (dates fixes) est utilisée comme avant.
+  - Dans la fenêtre de l'Île de la Forge infernale, chaque objet avait l'image, le compteur et le bouton d'un autre
+    (le crâne s'appelait « Cuivre », « Forger » était sous le minerai de fer) : Ruffle ne parcourt pas la liste des
+    objets dans le même ordre que Flash. Le bouton d'achat du croc recouvrait la carte du crâne et disparaissait à la
+    fin du temps de recharge. Corrigé dans le client par `tools/patch_client_forge.py`.
+  - La fenêtre du Dragon de Pâques dépassait en haut de la zone de jeu (titre et bouton de fermeture coupés) :
+    une fenêtre qui ne tient pas est maintenant déplacée et, si besoin, réduite (`tools/patch_client_popups.py`).
+- **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
+  (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
+  Les rangs des niveaux et d'honneur sont traduits (`RANK_<NOM>`, `HONOR_RANK_<id>`).
+  Les objectifs se trouvent dans `config/content/goals_*.json` ; un nouveau fichier ajoute une nouvelle série.
+- **Légendes de l'Empire** (`config/content/units_legends.json`) :
+  - 35 nouvelles collections d'unités (Cadeaux > Unités) pour les familles de dragons sans collection
+    (Saint-Georges, Runique, Ivoire, Cerbère, Forge du tonnerre, Abysses…), les dieux, les colosses et les tourbillons :
+    114 unités de plus à collectionner (504 → 618), chaque collection terminée donne sa récompense ;
+  - les packs d'unités inachevés du jeu d'origine (« NOT SET UP / DO NOT BUY ») sont terminés et en vente :
+    Pack des Légendes (boss de quêtes jouables, 30 000 or), Gladiateurs, Dragons furieux, Dieux et Colosses ;
+    les packs de dragons épiques et anciens ont un contenu cohérent avec leur nom ;
+  - quatre dragons cachés deviennent des unités du joueur (ils étaient marqués ennemis et attaquaient la carte).
+  Un fichier `units_*.json` peut ajouter des chaînes, des collections, des packs et modifier des unités ;
+  ce qui est incohérent (unité inconnue, déjà dans une collection, sans image) est ignoré et signalé dans le journal.
+- **La Frontière** : l'île passe de 9 à 25 parcelles. Les 16 parcelles autour du carré 3 × 3 (l'anneau
+  extérieur de la grille 5 × 5) s'achètent comme les autres, avec le panneau « À vendre », une fois une parcelle
+  voisine possédée (au-dessus, en dessous, ou à gauche ou à droite sur la même rangée) : chaque joueur dessine la forme de son île. Prix progressifs, de 600 000 à 4 000 000 d'or
+  (ou 65 à 140 cash), et 5 objectifs « Frontière » (12, 15, 19, 22 et 25 parcelles).
+  - Le client du jeu est modifié par `tools/patch_client_lands.py` (déjà appliqué aux fichiers de `assets/flash/`,
+    `--check` pour vérifier) ; les prix sont dans `config/content/lands_frontier.json`.
+    On construit sur la Frontière comme ailleurs : le jeu d'origine vendait à chaque chargement tout ce qui se
+    trouvait sur l'anneau extérieur, ce nettoyage est retiré. Arbres, mines et animaux apparaissent sur les
+    parcelles libres, jamais sur celles du joueur ; les trolls restent sur les parcelles libres de l'anneau
+    extérieur (loin du village de départ, comme dans le jeu d'origine), puis sur les autres une fois l'anneau
+    acheté. Les attaques arrivent toujours par les bords de la carte.
+  - En solo, l'exigence de voisins réels pour acheter une extension est retirée (elle bloquait la partie à la
+    2e extension) : `lands.neighbors_required` dans `server_config.json`.
+  - Le serveur vérifie chaque achat (parcelle de la grille, libre, voisine d'une parcelle possédée, prix existant).
+- **Seigneurs rivaux** (`config/content/rivals.json`) : 12 empires gérés par le jeu, du niveau 8 au niveau 75, à
+  attaquer dans *Monde > JcJ*. Sans eux, la recherche d'adversaire d'une partie solo échouait toujours après avoir
+  coûté 500 or. Chaque rival est créé une fois dans le dossier `enemy/` des données ; après une attaque il est
+  protégé par un bouclier pendant quelques heures (`pvp.shield_hours_after_attack_pve`) et ses ressources reviennent
+  avec le temps. Les victoires donnent de l'honneur, qui fait monter le rang d'honneur.
+  - Une attaque perdue rapporte de l'honneur selon les dégâts faits (0 à 10 points, une victoire en vaut 15) ;
+    dans le jeu d'origine, abandonner tout de suite en rapportait le plus (50 points). Le client est corrigé par
+    `tools/patch_client_pvp.py` et la valeur est dans `config/patch/3-pvp_honor.json`.
+  - La vengeance depuis le journal d'attaques fonctionne (`pvp/pool/check`).
+  - En combat, la mort d'une unité touchée par une tour de défense s'arrêtait à moitié (erreur du client à chaque
+    tour détruite ou attaquante), et le minuteur des dragons lanceurs d'œufs continuait après leur mort en levant
+    une erreur à chaque tick : corrigé par `tools/patch_client_battle.py` (1.4.07 et 0.9.26b).
+  - La recherche d'adversaire choisit parmi les rivaux sans bouclier, au plus près du niveau du joueur ; elle tirait
+    au hasard jusqu'à 2 200 fois et pouvait échouer (500 or perdus) alors que des rivaux étaient disponibles.
+  - **Trophées d'événement** : les clés du Dragon de Pâques, du Défi d'ivoire et de la Forge de nuit, et les cornes
+    de la Forge infernale, ne venaient que d'amis invités (ou de cash) : hors de portée d'une partie solo. Chaque
+    seigneur rival battu pendant un événement remplit maintenant une clé (une corne sur l'île), une fois par rival et
+    par édition. De retour au village, la fenêtre de l'événement montre la nouvelle clé sans recharger le jeu
+    (`tools/patch_client_home.py` : le client ne relisait ces données qu'au démarrage).
+- **Tournois des seigneurs** (*Monde > Tournoi*) : le mode tournoi du jeu était fermé (« En maintenance ») car il
+  dépendait des serveurs d'origine et d'autres joueurs. On choisit une équipe de 20 unités au plus et une formation,
+  puis on entre dans un tournoi (frais d'entrée en or ou en cash) contre trois seigneurs rivaux proches de son
+  niveau, avec leur portrait. Chaque seigneur aligne une armée de la même force que la sienne, unité par unité
+  (un peu plus faible, égale ou plus forte selon le seigneur ; un dragon remplace un dragon, un dieu un dieu ;
+  les unités de la boutique d'abord, jamais d'engins de siège). On joue un match contre chacun dans l'arène, sans
+  perdre d'unités ; pendant ce temps les seigneurs jouent leurs matchs entre eux (simulés par le serveur, avec le
+  barème du jeu : 50 points pour une victoire, jusqu'à 25 pour l'armée restante et 25 pour l'armée ennemie
+  détruite). Le meilleur score gagne le prix du tournoi (or ou cash et une unité, qui arrive dans l'inventaire) ;
+  le prix de chaque tournoi change chaque jour. Quitter avant le premier match rembourse l'entrée.
+  - Serveur : `tournament.py` (état dans `privateState._tournament`) et les services `tournaments/*.php` de
+    `server.py` ; activation, images et grilles des quatre formations (classique, tortue, assaut, agressive, et leur
+    miroir pour le défenseur) dans `config/patch/4-tournament.json`.
+  - **Tournoi de la semaine** (bouton *Weekly Tournament*, compte à rebours jusqu'au lundi 00:00 UTC) : même partie
+    contre trois des douze seigneurs, mais le prix dépend du classement de la semaine (onglet *Résultats*) : le
+    meilleur tournoi du joueur face aux meilleurs scores des seigneurs, qui jouent un tournoi presque chaque jour
+    (scores tirés de la semaine et du seigneur : le classement est le même d'une visite à l'autre). En fin de
+    semaine, les dix premiers gagnent l'or et le dragon de leur place, versés à la visite suivante dans les
+    ressources et l'entrepôt (`settle_weekly`, état dans `privateState._weekly`). Le client numérotait le top 10
+    à partir de 0 : corrigé par `tools/patch_client_tournament.py`.
+  - En arène, le minuteur de bombardement d'un dragon continuait après sa mort : corrigé par
+    `tools/patch_client_battle.py`.
+  - Les avatars du jeu (`config/avatars.json`) ne s'affichaient pas en mode desktop : leur adresse contient le port
+    du serveur qui les a enregistrés (il change à chaque lancement) et rien n'est téléchargé hors ligne. Ils sont
+    maintenant servis depuis `templates/`, et les seigneurs rivaux ont chacun un portrait (`pic` dans `rivals.json`).
+- **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
+- **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
+- **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
+
+## Où sont les données
+
+Un seul dossier, séparé de l'application (les mises à jour ne touchent pas aux parties) :
+
+| Système | Dossier |
+| --- | --- |
+| Windows | `%APPDATA%\Social Empires` |
+| Linux | `~/.config/Social Empires` |
+
+| Contenu | Chemin |
+| --- | --- |
+| Sauvegardes | `saves/<id>.save.json` |
+| Sauvegardes automatiques | `saves/backups/<id>/` (toutes les 15 minutes de jeu, les 10 dernières) |
+| Configuration du serveur | `server_config.json` (les nouveaux réglages sont ajoutés automatiquement) |
+| Mods | `mods/` et `mods/mods.txt` |
+| Journal du serveur | `logs/server.log` |
+
+Les sauvegardes sont écrites de façon atomique (fichier temporaire puis remplacement). Une sauvegarde abîmée est
+restaurée automatiquement depuis la dernière sauvegarde automatique au démarrage.
+
+## Développer
+
+Prérequis : Python 3.10+ et Node.js 20+.
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+cd desktop && npm install
+```
+
+```bash
+npm start
+```
+
+`npm start` lance Electron avec `../server.py` et le Python du système (`SE_PYTHON` pour en choisir un autre).
+
+Le serveur seul, dans un navigateur, avec les réglages du mode desktop :
+
+```bash
+SE_DESKTOP=1 SE_DATA_DIR=/tmp/se-data python3 server.py
+```
+
+### Variables d'environnement du serveur
+
+| Variable | Rôle |
+| --- | --- |
+| `SE_DATA_DIR` | dossier des données (sauvegardes, config, mods, journaux) |
+| `SE_DESKTOP` | mode desktop : Ruffle uniquement, interface adaptée |
+| `SE_OFFLINE` | aucune requête vers Internet (activé par défaut en mode desktop) |
+| `SE_HOST`, `SE_PORT` | adresse d'écoute (l'application choisit un port libre à partir de 5050) |
+| `SE_SECRET_KEY` | clé des sessions (gardée dans `secret.key` par l'application) |
+| `SE_GAME_SPEED`, `SE_HARVEST` | multiplicateurs de vitesse et de récoltes |
+
+## Construire
+
+```bash
+pip install pyinstaller
+```
+
+```bash
+cd desktop && npm run dist:win
+```
+
+ou `npm run dist:linux`. `build_server.py` construit d'abord le serveur avec PyInstaller (`desktop/build/server`),
+puis electron-builder produit les paquets dans `desktop/dist/`. Le jeu pèse environ 1,4 Go à cause des ressources graphiques.
+
+## Performances
+
+- Les fichiers statiques sont envoyés avec des en-têtes de cache : au deuxième lancement, le moteur Ruffle (14 Mo)
+  et les ressources du jeu sont lus depuis le cache disque. Le cache est vidé après une mise à jour de l'application.
+- La configuration du jeu (2,3 Mo de JSON) est sérialisée et signée une fois par langue, au lieu de chaque chargement.
+- Qualité graphique réglable, journal Ruffle réduit aux erreurs, accélération GPU activée dans Electron.

@@ -22,7 +22,7 @@ def event_basic(mapping, event, ts_now, num_active):
 
 	if not offer_data:
 		log.info(f" * [{event_name}] FAILED to activate event! -> Event data not found!")
-		return
+		return 0
 
 	should_be_active = num_active < _MAX_EVENTS
 	is_active = event["active"]
@@ -35,26 +35,26 @@ def event_basic(mapping, event, ts_now, num_active):
 	if is_active:
 		# activate event
 		duration = event["days"] * 86400
-	
-		start_ts = date_to_ts(event["date"])
+
+		start_ts = event["start_ts"] if "start_ts" in event else date_to_ts(event["date"])
 		start_date = ts_to_date(start_ts)
 		end_ts = start_ts + duration
 		end_date = ts_to_date(end_ts)
-	
+
 		offer_data["starts_at"] = start_ts
 		offer_data["duration"] = duration
 
 		if event_data:
 			event_data["starts_at"] = start_ts
 			event_data["duration"] = duration
-		
+
 		log.info(f" * [{event_name}] Event active! -> {start_date} - {end_date}")
 		return 1
 	else:
 		# deactivate event
 		if offer_data["duration"] > 0:
-			log.info(f" * [{event_name}] Event longer active!")
-		
+			log.info(f" * [{event_name}] Event no longer active!")
+
 		offer_data["starts_at"] = 0
 		offer_data["duration"] = 0
 
@@ -99,12 +99,55 @@ _events = {
 # the game client cannot show more than 3
 _MAX_EVENTS = 3
 
+# Event calendar ------------------------------------------------------------------------------------------
+# With "event_calendar": {"enabled": true} in server_config.json the events run on their own, one after
+# the other, so there is always an event to play. Each run of an event starts with fresh player progress.
+_CALENDAR_ANCHOR = 1704067200	# 2024-01-01 00:00 UTC, a Monday
+_DEFAULT_ROTATION = ["HELL_FORGE_ISLAND", "EASTER_DRAGON", "IVORY_CHALLENGE", "NIGHT_FORGE"]
+
+def _calendar_settings():
+	cal = get_server_config().get("event_calendar")
+	if not isinstance(cal, dict) or not cal.get("enabled", False):
+		return None
+	rotation = [e for e in cal.get("rotation", _DEFAULT_ROTATION) if e in _events]
+	days = max(1, int(cal.get("days_per_event", 7)))
+	if not rotation:
+		return None
+	return rotation, days
+
+def calendar_slot(ts):
+	# (event name, start ts, end ts) of the calendar event running at ts, or None
+	settings = _calendar_settings()
+	if not settings:
+		return None
+	rotation, days = settings
+	period = days * 86400
+	index = (ts - _CALENDAR_ANCHOR) // period
+	start = _CALENDAR_ANCHOR + index * period
+	return rotation[index % len(rotation)], start, start + period
+
+def next_event_change(ts):
+	slot = calendar_slot(ts)
+	return slot[2] if slot else None
+
+def _calendar_events(ts):
+	slot = calendar_slot(ts)
+	if not slot:
+		return None
+	name, start, end = slot
+	return [
+		{"event": e, "active": e == name, "start_ts": start, "days": (end - start) // 86400}
+		for e in _events
+	]
+
 def apply_events(ts):
-	if "events" not in get_server_config():
-		return
+	events = _calendar_events(ts)
+	if events is None:
+		if "events" not in get_server_config():
+			return
+		events = get_server_config()["events"]
 
 	log.info(" [+] Applying events...")
-	events = get_server_config()["events"]
 	num_active = 0
 
 	for event in events:
@@ -114,11 +157,31 @@ def apply_events(ts):
 				num_active += _events[event_type]["event"](_events[event_type], event, ts, num_active)
 			else:
 				log.info(f" * Unknown event {event_type}")
-				
-		except:
+
+		except Exception:
 			traceback.print_exc()
-			pass
-		
+
+def refresh_player_events(privateState, ts, quiet=False):
+	# A new run of a calendar event: the player plays it again from the start
+	slot = calendar_slot(ts)
+	if not slot:
+		return False
+	name, start, _ = slot
+	runs = privateState.setdefault("eventRuns", {})
+	if runs.get(name) == start:
+		return False
+
+	from version import _fix_events, _fix_hellforge
+	offer_id = str(_events[name]["offer_id"])
+	privateState.setdefault("viralOffers", _fix_events())[offer_id] = {"id": int(offer_id), "friends": [], "rewarded": 0}
+	if _events[name]["event_id"]:
+		privateState["collectGame"] = _fix_hellforge()
+		privateState["collectGameGivenPrizes"] = []
+	runs[name] = start
+	if not quiet:
+		log.info(f" * [{_events[name]['name']}] New event run, player progress reset")
+	return True
+
 def get_active_events(config, ts):
 	events = []
 	offers = config["viral_offers"]

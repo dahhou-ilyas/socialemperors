@@ -13,6 +13,7 @@ if "banned_items" in get_server_config()["misc"]:
 from engine import timestamp_now, hire_friends, autohire_ignore_buildings, ROUND_TABLE, resurrectable_heroes, GRAVEYARD_MAX_SLOTS, GRAVEYARD_MAX_EACH_UNIT, survival_arenas, quest_ids, _forge_quests, fix_troll_empire
 from get_game_config import *
 from daily_bonus import daily_bonus_process
+from tournament import settle_weekly
 
 version_name = "nerroth rewrite - beyond 0.04a"
 version_code = ""
@@ -150,7 +151,7 @@ def fix_bought_units(maps, privateState):
 		# race check
 		ignored_race = "t"
 		if race == "t":
-			ignored_race == "h"
+			ignored_race = "h"
 
 		# items:
 		for item in map["items"]:
@@ -503,6 +504,8 @@ def migrate_loaded_save(save):
 	if len(privateState["collectGame"]) != 6:
 		privateState["collectGame"] = _fix_hellforge()
 	fix_variable(privateState, "collectGameGivenPrizes", [])
+	from event_system import refresh_player_events
+	refresh_player_events(privateState, ts_now, quiet=True)
 
 	# auto complete goals that could softlock
 	_fix_goal_softlocks(maps[0], privateState)
@@ -545,10 +548,13 @@ def save_reset_stuff(save, player_visiting_own_save = False):
 			if temp // 604800 != last_darts_reset // 604800:
 				privateState["timeStampDartsReset"] = 0
 
-		check_quest_times(map["lastQuestTimes"], now)
+		for _map in save["maps"]:
+			check_quest_times(_map.get("lastQuestTimes", []), now)
 		check_animals(save)
 		check_si_buildings(save)
 		daily_bonus_process(save, now)
+		# the prize of last week's tournament ranking, to the storage
+		settle_weekly(save, save["playerInfo"]["pid"], now)
 
 def check_si_buildings(save):
 	userid = save["playerInfo"]["pid"]

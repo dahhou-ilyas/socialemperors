@@ -1,0 +1,79 @@
+{
+  "name": "social-empires-desktop",
+  "productName": "Social Empires",
+  "version": "0.6.0",
+  "description": "Social Empires desktop app: local game server + bundled Ruffle, no browser and no internet needed.",
+  "main": "main.js",
+  "license": "GPL-3.0-only",
+  "author": "The Social Emperors team",
+  "homepage": "https://github.com/dahhou-ilyas/socialemperors",
+  "scripts": {
+    "start": "electron .",
+    "build:server": "python build_server.py",
+    "dist": "npm run build:server && electron-builder",
+    "dist:win": "npm run build:server && electron-builder --win",
+    "dist:linux": "npm run build:server && electron-builder --linux",
+    "dist:mac": "npm run build:server && electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "org.socialemperors.desktop",
+    "productName": "Social Empires",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "main.js",
+      "server-process.js",
+      "saves.js",
+      "loading.html",
+      "resources/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "build/server",
+        "to": "server"
+      }
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Social Empires"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "resources/icon.png",
+      "executableName": "social-empires"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.strategy-games",
+      "icon": "resources/icon.png"
+    },
+    "publish": null,
+    "artifactName": "Social-Empires-${version}-${os}-${arch}.${ext}"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dahhou-ilyas/socialemperors.git"
+  }
+}

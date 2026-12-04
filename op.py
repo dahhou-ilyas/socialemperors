@@ -1064,7 +1064,7 @@ def cmd_set_strategy(player, cmd, args, gameversion, last_town_id):
 	# strategy
 	strategy = args[0]
 
-	save["privateState"]["strategy"] = strategy
+	player["privateState"]["strategy"] = strategy
 
 	return True
 
@@ -1088,9 +1088,27 @@ def cmd_exchange_cash(player, cmd, args, gameversion, last_town_id):
 
 	return True
 
+def can_buy_plot(owned, plot):
+	# plots are numbered 1..25 on a 5 x 5 grid; a plot can be bought when the plot on its
+	# left or right (same row) or above or below it is owned, as in the client
+	# (Base.clickOverPurchaseTile, see tools/patch_client_lands.py)
+	if not isinstance(plot, int) or isinstance(plot, bool):
+		return False
+	if not 1 <= plot <= LAND_GRID_SIZE * LAND_GRID_SIZE or plot in owned:
+		return False
+	col = (plot - 1) % LAND_GRID_SIZE
+	neighbours = [plot - LAND_GRID_SIZE, plot + LAND_GRID_SIZE]
+	if col > 0:
+		neighbours.append(plot - 1)
+	if col < LAND_GRID_SIZE - 1:
+		neighbours.append(plot + 1)
+	return any(n in owned for n in neighbours)
+
 def cmd_expand(player, cmd, args, gameversion, last_town_id):
 	# land_idx, currency_type, town_id
 	land_idx = args[0]
+	if isinstance(land_idx, str) and land_idx.isdigit():
+		land_idx = int(land_idx)
 	currency_type = args[1]
 	town_id = args[2]
 
@@ -1100,10 +1118,13 @@ def cmd_expand(player, cmd, args, gameversion, last_town_id):
 
 	_map = player["maps"][town_id]
 	expansions = _map["expansions"]
-	if land_idx in expansions:
+	if not can_buy_plot(expansions, land_idx):
+		log.info(f"cmd_expand: plot {land_idx} cannot be bought (owned: {expansions})")
 		return False
 
 	prices = get_game_config()["expansion_prices"]
+	if len(expansions) - 1 >= len(prices):
+		return False
 	price = prices[len(expansions) - 1]
 
 	if currency_type == "cash":
@@ -1183,9 +1204,41 @@ def cmd_set_attack_team(player, cmd, args, gameversion, last_town_id):
 
 	privateState = player["privateState"]
 	privateState["teams"][team_name] = json.loads(team_units)
-	if formation:
-		privateState["tournamentFormation"] = formation
+	if formation is not None:
+		# 0 (the classic formation) is a formation too
+		privateState["tournamentFormation"] = int(formation)
+		tournament = privateState.get("_tournament")
+		if team_name == "tournament" and tournament:
+			# the formation of the tournament the player is in (the join call carries the previous one)
+			for entry in tournament["players"]:
+				if entry["user_id"] == str(player["playerInfo"]["pid"]):
+					entry["formation"] = int(formation)
 
+	return True
+
+def cmd_tournament_substract_resources(player, cmd, args, gameversion, last_town_id):
+	# resource ("g" or "c"), amount, tournament_type_id, new tournament (1) or join (0): the entry fee
+	resource = str(args[0])
+	amount = int(args[1])
+	if amount < 0 or resource not in ("g", "c"):
+		return False
+	return pay_resource_type(player, player["maps"][last_town_id], resource, amount)
+
+def cmd_tournament_refund_resources(player, cmd, args, gameversion, last_town_id):
+	# resource, amount: the entry fee back, when the server says so (tournaments/leave_tournament.php)
+	resource = str(args[0])
+	amount = int(args[1])
+	if amount < 0 or resource not in ("g", "c"):
+		return False
+	give_resource_type(player, player["maps"][last_town_id], resource, amount)
+	return True
+
+def cmd_end_tournament_match(player, cmd, args, gameversion, last_town_id):
+	# won (1 or 0): the match itself is recorded by tournaments/finish_tournament_match.php
+	return True
+
+def cmd_win_reward_tournament(player, cmd, args, gameversion, last_town_id):
+	# the prize is given by the server when the tournament ends (tournament.finish_match)
 	return True
 
 def cmd_start_quest(player, cmd, args, gameversion, last_town_id):
