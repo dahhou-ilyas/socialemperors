@@ -823,6 +823,9 @@ async def get_continent_ranking_response():
 async def _api_not_implemented(request, api_call):
 	log.info(f"API NOT IMPLEMENTED: {api_call}")
 	log.info("request: "+json.dumps(request.values, indent='\t'))
+	if 'data' not in request.values:
+		# some calls carry plain fields (register_found_item.php: sender_id, item_id), or nothing under Ruffle
+		return ("", 404)
 	data, correct = check_hmac(request.values['data'])
 	log.info("data: "+json.dumps(data, indent='\t'))
 
