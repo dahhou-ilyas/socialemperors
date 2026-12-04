@@ -80,6 +80,11 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     dans le jeu d'origine, abandonner tout de suite en rapportait le plus (50 points). Le client est corrigé par
     `tools/patch_client_pvp.py` et la valeur est dans `config/patch/3-pvp_honor.json`.
   - La vengeance depuis le journal d'attaques fonctionne (`pvp/pool/check`).
+  - **Trophées d'événement** : les clés du Dragon de Pâques, du Défi d'ivoire et de la Forge de nuit, et les cornes
+    de la Forge infernale, ne venaient que d'amis invités (ou de cash) : hors de portée d'une partie solo. Chaque
+    seigneur rival battu pendant un événement remplit maintenant une clé (une corne sur l'île), une fois par rival et
+    par édition. De retour au village, la fenêtre de l'événement montre la nouvelle clé sans recharger le jeu
+    (`tools/patch_client_home.py` : le client ne relisait ces données qu'au démarrage).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

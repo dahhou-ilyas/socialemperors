@@ -459,6 +459,21 @@ def apply_content_units():
 			changed += 1
 		log.info(f" * Unit pack: {pack.get('name', fname)} ({changed} units)")
 
+def apply_content_strings():
+	# "strings" of the other content files (units_*.json apply their own)
+	content_dir = os.path.join(CONFIG_DIR, "content")
+	if not os.path.isdir(content_dir):
+		return
+	for fname in sorted(os.listdir(content_dir)):
+		if fname.startswith("units_") or not fname.endswith(".json"):
+			continue
+		try:
+			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
+		except ValueError:
+			continue
+		if isinstance(pack, dict) and pack.get("strings"):
+			_apply_content_strings(pack["strings"], fname)
+
 def _apply_content_strings(strings, fname):
 	# new localization strings (English text, translated by config/lang)
 	existing = {s["name"]: s for s in __game_config["localization_strings"]}
@@ -562,6 +577,7 @@ _ts = int(time.time())
 apply_patches()
 apply_mods()
 apply_content_units()
+apply_content_strings()
 check_unit_packs()
 apply_shop_rotation(_ts)
 from darts import refresh_darts

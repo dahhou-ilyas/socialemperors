@@ -13,5 +13,12 @@
 		{"pid": "200000010", "name": "Haruto", "level": 58, "template": "Arthur31.json"},
 		{"pid": "200000011", "name": "Lothar", "level": 66, "template": "Arthur30.json"},
 		{"pid": "200000012", "name": "Malkor", "level": 75, "template": "Arthur31.json"}
+	],
+	"_comment_strings": "Event texts: during an event, each rival lord beaten in PVP fills one key of the event (one horn on the Hell's Forge island), once per rival and per run (rivals.rival_trophy).",
+	"strings": [
+		{"id": "20001", "name": "SPECIAL_OFFER_INVITE_NEW_FRIENDS", "text": "Beat rival lords in PVP: each victory fills a slot of the exclusive Easter Dragon"},
+		{"id": "20002", "name": "POPUP_IVORY_INFO", "text": "Open the gate to free the Ivory Dynasty Dragon\nEach rival lord you beat in PVP gives you a Dynasty key!"},
+		{"id": "20003", "name": "POPUP_NIGHT_INFO", "text": "Open the gate to free the Night Forge Dragon. Each rival lord you beat in PVP gives you a key!"},
+		{"id": "20004", "name": "ISLAND_FORGE_ITEM_HORN_TOOLTIP", "text": "Get infernal horns by\nbeating rival lords\nin PVP!"}
 	]
 }

@@ -22,7 +22,7 @@ from get_game_config import get_game_config
 from avatars import assign_random_avatar
 from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR, OFFLINE_MODE
 from jsonio import load_json, write_json_atomic
-from rivals import ensure_rivals
+from rivals import ensure_rivals, is_rival, rival_trophy
 
 __villages = {}  # ALL static neighbors (excluding friend/ and enemy/)
 __saves = {}  # ALL saved villages
@@ -552,6 +552,9 @@ def pvp_modify_victim(request, town_id = 0):
 	if is_winner:
 		attacker["playerInfo"]["attacks_won"] += 1
 		attacker["privateState"]["attacksWon"] += 1
+		if is_rival(userid):
+			for offer_id in rival_trophy(attacker, userid, ts_now):
+				log.info(f"Rivals: {save['playerInfo']['name']} beaten, one key for event offer {offer_id}")
 	else:
 		attacker["playerInfo"]["attacks_lost"] += 1
 		attacker["privateState"]["attacksLost"] += 1
