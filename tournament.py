@@ -12,22 +12,38 @@ other are played by the server, as the player plays theirs. When the player has 
 three matches the tournament ends: the best score wins, and the prize goes to the player's
 inventory (the unit) and resources.
 
-State: privateState["_tournament"] (the tournament the player is in, None when none).
+The weekly tournament (World > Tournament, the gold one) is played the same way against three lords,
+and ranks the player's best tournament of the week against the twelve lords, whose best scores grow
+day after day. When the week ends (Monday 00:00 UTC), the first ten places win the prize of their
+place (gold and a dragon), given at the next visit to the storage and resources ("your reward will
+appear soon in your storage").
+
+State: privateState["_tournament"] (the tournament the player is in, None when none),
+privateState["_weekly"] (the player's week: best score, its time, matches played).
 """
 import copy
 import json
 import logging
 import random
 
+from engine import add_store_item, give_resource_type
 from get_game_config import get_game_config
 from jsonio import load_json
 
 log = logging.getLogger("__main__")
 
 STATE_KEY = "_tournament"
+WEEKLY_KEY = "_weekly"
+DAY = 86400
+WEEK = 7 * DAY
+# places of the weekly ranking that win a prize (TournamentManager.MAX_PLAYERS_WEEKLY_WINNERS)
+WEEKLY_WINNERS = 10
+# best tournament score of the lords at the end of a week, as a share of the most a tournament gives
+WEEKLY_LORD_SCORES = (0.40, 0.93)
 NUM_PLAYERS = 4
 # strength of each lord's team, relative to the player's team
 LORD_STRENGTHS = (0.75, 0.9, 1.05)
+WEEKLY_STRENGTHS = (0.9, 1.0, 1.1)
 # units that do not fight in an arena
 GROUPS_NOT_FIGHTING = ("siege", "kamikaze", "worker", "pet", "cow", "sheep", "cart", "horse", "boar")
 # formations 0-3 (classic, tortoise, assault, aggressive) are the player's, facing right; 4-7 are the
@@ -36,6 +52,8 @@ NUM_FORMATIONS = 4
 # score of a match (as the client counts it): points for a victory, and for each share (army alive, enemy destroyed)
 POINTS_WIN = 50.0
 POINTS_SHARE = 25.0
+# the most a tournament gives: three matches of 100 points
+WEEKLY_MAX_SCORE = (NUM_PLAYERS - 1) * (POINTS_WIN + 2 * POINTS_SHARE)
 
 
 def _definitions():
@@ -130,13 +148,14 @@ def _team_strength(team):
 	return sum(_strength(items[str(u)]) for u in team if str(u) in items) or 1.0
 
 
-def _lords(level, rng):
-	"""Three rival lords around `level`: (pid, name, level)."""
+def _lords(level, rng, any_level=False):
+	"""Three rival lords around `level` (any of them with any_level): (pid, name, level)."""
 	try:
 		rivals = load_json_rivals()
 	except (OSError, ValueError, KeyError):
 		rivals = []
-	rivals = sorted(rivals, key=lambda r: abs(int(r["level"]) - level))[:NUM_PLAYERS]
+	if not any_level:
+		rivals = sorted(rivals, key=lambda r: abs(int(r["level"]) - level))[:NUM_PLAYERS]
 	rng.shuffle(rivals)
 	lords = [(str(r["pid"]), r["name"], int(r["level"])) for r in rivals[:NUM_PLAYERS - 1]]
 	while len(lords) < NUM_PLAYERS - 1:
@@ -256,14 +275,21 @@ def get_tournament(player):
 	return player["privateState"].get(STATE_KEY)
 
 
-def tournament_info(player, ts):
+def tournament_info(player, ts, uid=None):
 	"""The data of get_tournament_info.php for this player."""
 	tournament = get_tournament(player)
+	data = copy.deepcopy(tournament) if tournament else None
+	if data and _is_weekly(data["tournament_type_id"]):
+		uid = uid or player["playerInfo"].get("pid")
+		data["ranking"] = weekly_ranking(player, uid, data.get("week", week_of(ts)), ts)
+	left = week_start(week_of(ts) + 1) - int(ts)
 	return {
-		"tournament": copy.deepcopy(tournament) if tournament else None,
-		"tournament_reward_id": {t: str(reward_index(t, ts)) for t in _general_types()},
-		# the weekly tournaments are played against the players of the week: shown as full
-		"tournament_weekly": {t: {"open": "0", "full": "1", "timeLeft": 0} for t in _weekly_types()},
+		"tournament": data,
+		# (the weekly one shows the prize of the first place)
+		"tournament_reward_id": {**{t: str(reward_index(t, ts)) for t in _general_types()},
+			**{t: "0" for t in _weekly_types()}},
+		# open all week, until Monday 00:00 UTC
+		"tournament_weekly": {t: {"open": "1", "full": "0", "timeLeft": left} for t in _weekly_types()},
 		"tournament_friends": [],
 	}
 
@@ -271,9 +297,9 @@ def tournament_info(player, ts):
 def join(player, uid, type_id, team, formation, ts, rng=random):
 	"""Joins a tournament of `type_id` with `team` (unit ids): the lords take the other places.
 
-	Returns (result, refund): result "OK", "NOTEAM" or "NOK" (unknown or weekly tournament)."""
+	Returns (result, refund): result "OK", "NOTEAM" or "NOK" (unknown tournament)."""
 	definition = _definition(type_id)
-	if not definition or int(definition.get("weekly_tournaments") or 0):
+	if not definition:
 		return "NOK", True
 	if not team:
 		return "NOTEAM", True
@@ -284,7 +310,10 @@ def join(player, uid, type_id, team, formation, ts, rng=random):
 	formation = int(formation or 0) % NUM_FORMATIONS
 	me = _player_entry(uid, info.get("name", "Player"), level, _by_strength(team), formation)
 	players = [me]
-	for (pid, name, lord_level), factor in zip(_lords(level, rng), LORD_STRENGTHS):
+	weekly = _is_weekly(type_id)
+	# the weekly tournament: any three lords of the twelve, with teams as strong as the player's
+	lords = _lords(level, rng, any_level=weekly)
+	for (pid, name, lord_level), factor in zip(lords, WEEKLY_STRENGTHS if weekly else LORD_STRENGTHS):
 		# a defender's formation is the mirror of the same formation (config/patch/4-tournament.json)
 		lord_team = _by_strength(_lord_team(team, factor, rng))
 		players.append(_player_entry(pid, name, lord_level, lord_team, NUM_FORMATIONS + rng.randrange(NUM_FORMATIONS)))
@@ -305,6 +334,7 @@ def join(player, uid, type_id, team, formation, ts, rng=random):
 		"match_playing": False,
 		"rewarded": False,
 		"players": players,
+		"week": week_of(ts),
 	}
 	log.info(f"Tournament: {info.get('name')} joined {definition.get('name')} against "
 		+ ", ".join(p["user_name"] for p in players[1:]))
@@ -354,7 +384,12 @@ def finish_match(player, uid, victim_id, won, points, ts, rng=random):
 	tournament["rewarded"] = True
 	place = ranking(tournament).index(str(uid))
 	honors = honor_points(tournament["tournament_type_id"])
-	result = {"prize": prize(tournament) if place == 0 else None, "honor": honors[place] if place < len(honors) else 0}
+	weekly = _is_weekly(tournament["tournament_type_id"])
+	if weekly:
+		# the prize of the weekly tournament is the one of the place at the end of the week
+		_record_weekly(player, tournament, me, ts)
+	result = {"prize": prize(tournament) if place == 0 and not weekly else None,
+		"honor": honors[place] if place < len(honors) else 0}
 	log.info(f"Tournament: {me['user_name']} finished {place + 1} of {len(tournament['players'])} in {tournament['name']}")
 	return result
 
@@ -377,3 +412,136 @@ def leave(player):
 
 def clean(player):
 	player["privateState"][STATE_KEY] = None
+
+
+# --- The weekly tournament ---------------------------------------------------------------------
+
+def week_of(ts):
+	"""Weeks since the epoch, from Monday 00:00 UTC (the epoch was a Thursday)."""
+	return (int(ts) // DAY + 3) // 7
+
+
+def week_start(week):
+	return (int(week) * 7 - 3) * DAY
+
+
+def _is_weekly(type_id):
+	return bool(int((_definition(type_id) or {}).get("weekly_tournaments") or 0))
+
+
+def _lord_week(pid, week, ts):
+	"""(best score, time of that tournament, matches played) of a lord in `week`, as of `ts`.
+
+	Each lord plays at most one tournament a day; their scores are drawn from the week and the lord,
+	so that the ranking stays the same from one visit to the next."""
+	rng = random.Random(f"weekly:{week}:{pid}")
+	final = WEEKLY_MAX_SCORE * rng.uniform(*WEEKLY_LORD_SCORES)
+	best_day = rng.randrange(7)
+	days = []
+	for day in range(7):
+		if day == best_day:
+			days.append((final, rng.randint(420, 1500)))
+		elif rng.random() < 0.7:
+			days.append((final * rng.uniform(0.5, 0.97), rng.randint(420, 1500)))
+		else:
+			days.append(None)
+	today = 7 if ts >= week_start(week + 1) else max(0, (int(ts) - week_start(week)) // DAY) + 1
+	played = [d for d in days[:today] if d]
+	if not played:
+		return 0.0, 0, 0
+	best = max(played, key=lambda d: (d[0], -d[1]))
+	return float(round(best[0])), best[1], 3 * len(played)
+
+
+def _weekly_state(player, week):
+	state = player["privateState"].get(WEEKLY_KEY)
+	if not state or state.get("week") != week:
+		return {"week": week, "best": 0.0, "time": 0, "matches": 0, "rewarded": False}
+	return state
+
+
+def weekly_ranking(player, uid, week, ts):
+	"""{"top": the first ten rows, "user": the player's row, "total_user": n}, as TournamentResultTabResults reads it."""
+	try:
+		rivals = load_json_rivals()
+	except (OSError, ValueError, KeyError):
+		rivals = []
+	state = _weekly_state(player, week)
+	best, time, matches = float(state["best"]), int(state["time"]), int(state["matches"])
+	# the tournament being played counts as it goes
+	current = get_tournament(player)
+	if current and _is_weekly(current["tournament_type_id"]) and current.get("week") == week:
+		me = next((p for p in current["players"] if p["user_id"] == str(uid)), None)
+		# (once it has ended, it is in the player's week already)
+		if me and not current.get("date_finished"):
+			matches += sum(1 for m in me["matches"] if m["finished"])
+			if _score(me) > best:
+				best, time = _score(me), _time(me)
+	rows = [{"user_id": str(uid), "user_name": player["playerInfo"].get("name", "Player"),
+		"score": best, "time": time, "played": matches, "honor": int(player["playerInfo"].get("honor_points", 0))}]
+	for r in rivals:
+		points, lord_time, lord_matches = _lord_week(r["pid"], week, ts)
+		rows.append({"user_id": str(r["pid"]), "user_name": r["name"],
+			"score": points, "time": lord_time, "played": lord_matches, "honor": _lord_honor(r)})
+	rows.sort(key=lambda r: (-r["score"], r["time"], r["user_id"] != str(uid)))
+	# the client shows "matches" under Score and "points" under Honor points
+	shown = [{"user_id": r["user_id"], "user_name": r["user_name"], "rank": n + 1, "time": r["time"],
+		"matches": int(r["score"]), "points": r["honor"], "played": r["played"]} for n, r in enumerate(rows)]
+	user = next(r for r in shown if r["user_id"] == str(uid))
+	# a list: the client gives the prizes in its order (and numbers it, tools/patch_client_tournament.py)
+	return {"top": shown[:WEEKLY_WINNERS], "user": user, "total_user": len(shown)}
+
+
+def _lord_honor(rival):
+	"""The honor of a lord: their level and their past tournaments."""
+	return int(rival["level"]) * 60 + random.Random(f"honor:{rival['pid']}").randint(0, 400)
+
+
+def weekly_prize(type_id, rank):
+	"""The prize of a place of the weekly ranking (1 for the first), None past the winners."""
+	prizes = (_definition(type_id) or {}).get("prize") or []
+	if 1 <= rank <= min(WEEKLY_WINNERS, len(prizes)):
+		return prizes[rank - 1]
+	return None
+
+
+def give_prize(player, prize):
+	"""Gold or cash, and units to the storage of the home village."""
+	home = player["maps"][0]
+	for resource, amount in (prize or {}).items():
+		if resource == "u":
+			for unit, quantity in (amount or {}).items():
+				add_store_item(home, unit, int(quantity))
+		elif resource in ("g", "c", "w", "s", "f"):
+			give_resource_type(player, home, resource, int(amount))
+
+
+def settle_weekly(player, uid, ts):
+	"""Gives the prize of the last week the player played, once it is over. Returns (rank, prize) or None."""
+	state = player["privateState"].get(WEEKLY_KEY)
+	if not state or state.get("rewarded") or week_of(ts) <= int(state.get("week", 0)):
+		return None
+	week = int(state["week"])
+	state["rewarded"] = True
+	if not state.get("matches"):
+		return None
+	types = _weekly_types()
+	rank = weekly_ranking(player, uid, week, week_start(week + 1))["user"]["rank"]
+	prize = weekly_prize(types[0], rank) if types else None
+	if prize:
+		give_prize(player, prize)
+	log.info(f"Weekly tournament: {player['playerInfo'].get('name')} ended week {week} at place {rank}, prize {prize}")
+	return rank, prize
+
+
+def _record_weekly(player, tournament, me, ts):
+	"""A weekly tournament ended: its score is the player's best of the week when it beats it."""
+	week = tournament.get("week", week_of(ts))
+	if week != week_of(ts):
+		return
+	state = _weekly_state(player, week)
+	state["matches"] = int(state["matches"]) + len(me["matches"])
+	score, time = _score(me), _time(me)
+	if score > float(state["best"]) or (score == float(state["best"]) and time < int(state["time"])):
+		state["best"], state["time"] = score, time
+	player["privateState"][WEEKLY_KEY] = state

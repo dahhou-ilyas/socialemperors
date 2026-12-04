@@ -109,6 +109,7 @@ class Abc:
 			n = r.u30()
 			strings.append(abc[r.pos:r.pos + n].decode("utf-8", "replace"))
 			r.skip(n)
+		self.strings = strings
 		for _ in range(max(0, r.u30() - 1)):
 			r.u8(); r.u30()
 		for _ in range(max(0, r.u30() - 1)):
@@ -203,6 +204,10 @@ class Abc:
 	def mn(self, name):
 		"""Encoded indices of the multinames called `name`."""
 		return [u30_bytes(i) for i, n in enumerate(self.names) if n == name]
+
+	def string(self, text):
+		"""Encoded indices of the strings `text` (pushstring operands)."""
+		return [u30_bytes(i) for i, n in enumerate(self.strings) if n == text]
 
 
 def detour(code, appended, start, resume, new_code, dead_path=b""):

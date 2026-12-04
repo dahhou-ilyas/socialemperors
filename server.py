@@ -96,7 +96,7 @@ load_saved_villages()
 log.info(" [+] Loading server...")
 
 from command import command, CMD_STATUS_OK, CMD_STATUS_NOT_IMPLEMENTED, CMD_STATUS_FAIL, CMD_STATUS_ERROR
-from engine import timestamp_now, get_default_town_id, give_resource_type, add_store_item
+from engine import timestamp_now, get_default_town_id
 import tournament
 from rivals import rival_pic
 from version import version_name, quest_ids, survival_arenas
@@ -846,22 +846,15 @@ def _tournament_call():
 		return None, None
 	return userid, data
 
-def _tournament_give_prize(player, prize):
-	"""Gold or cash, and units to the inventory of the home village."""
-	home = player["maps"][0]
-	for resource, amount in prize.items():
-		if resource == "u":
-			for unit, quantity in (amount or {}).items():
-				add_store_item(home, unit, int(quantity))
-		elif resource in ("g", "c", "w", "s", "f"):
-			give_resource_type(player, home, resource, int(amount))
-
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/get_tournament_info.php", methods=['POST'])
 async def tournaments_get_tournament_info():
 	userid, data = _tournament_call()
 	if userid is None:
 		return ("", 403)
-	return _pvp_service_reply(tournament.tournament_info(session(userid), timestamp_now()))
+	player = session(userid)
+	if tournament.settle_weekly(player, userid, timestamp_now()):
+		save_session(userid)
+	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now(), userid))
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/join_tournament.php", methods=['POST'])
 async def tournaments_join_tournament():
@@ -883,7 +876,7 @@ async def tournaments_join_tournament():
 	if result != "OK":
 		return _pvp_service_reply({"result": result, "resources": {"refund": 1 if refund else 0, "tournament_type_id": type_id}})
 	save_session(userid)
-	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now()))
+	return _pvp_service_reply(tournament.tournament_info(player, timestamp_now(), userid))
 
 @app.route("/dynamic.flash1.dev.socialpoint.es/appsfb/socialempiresdev/srvempires/tournaments/start_tournament_match.php", methods=['POST'])
 async def tournaments_start_tournament_match():
@@ -906,7 +899,7 @@ async def tournaments_finish_tournament_match():
 	if result:
 		player["playerInfo"]["honor_points"] += result["honor"]
 		if result["prize"]:
-			_tournament_give_prize(player, result["prize"])
+			tournament.give_prize(player, result["prize"])
 			log.info(f"Tournament: won, prize {result['prize']}")
 	save_session(userid)
 	return _pvp_service_reply({"result": "OK"})
