@@ -140,6 +140,11 @@ quest_ids = [
 	"100000102",
 	"100000103",
 	"100000104",
+	"100000111",	# The Steel Rift (config/content/saga_rift.json)
+	"100000112",
+	"100000113",
+	"100000114",
+	"100000115",
 ]
 
 # survival maps

@@ -1,0 +1,1870 @@
+{
+	"name": "The Steel Rift",
+	"description": "The second saga: five mission maps of Social Wars (tools/make_rift_saga.py), after the Black Moon Eclipse. Needs tools/patch_client_isles.py, tools/patch_client_quest_pages.py and the patches of the Steel Era in the client.",
+	"new_items": [
+		{
+			"id": 30929,
+			"from": 1208,
+			"set": {
+				"name": "Bridge",
+				"img_name": "10029_bridge",
+				"in_store": 0,
+				"width": 5,
+				"height": 5,
+				"life": 210,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30905,
+			"from": 1208,
+			"set": {
+				"name": "Tree",
+				"img_name": "10005_arbol1x1",
+				"in_store": 0,
+				"width": 1,
+				"height": 1,
+				"life": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30930,
+			"from": 1208,
+			"set": {
+				"name": "Trees",
+				"img_name": "10030_arbol2x2",
+				"in_store": 0,
+				"width": 2,
+				"height": 2,
+				"life": 50,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31122,
+			"from": 509,
+			"set": {
+				"name": "Orc Zoldier",
+				"img_name": "1122_orc_basic_gun_2",
+				"in_store": 0,
+				"cost": 225,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 22,
+				"min_level": 41,
+				"attack": 8,
+				"defense": 1,
+				"life": 40,
+				"velocity": 5,
+				"attack_range": 5,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 30183,
+			"from": 1445,
+			"set": {
+				"name": "Ork House",
+				"img_name": "0183_orc_house_m",
+				"in_store": 0,
+				"width": 2,
+				"height": 2,
+				"life": 200,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30180,
+			"from": 1445,
+			"set": {
+				"name": "Bear Ridda Academy",
+				"img_name": "0180_orc_rider_academy_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30121,
+			"from": 1208,
+			"set": {
+				"name": "Radio",
+				"img_name": "0121_radio_m",
+				"in_store": 0,
+				"width": 3,
+				"height": 3,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31133,
+			"from": 509,
+			"set": {
+				"name": "Ork Bear Knight",
+				"img_name": "1109_orco_jinete_m_2",
+				"in_store": 0,
+				"cost": 750,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 75,
+				"min_level": 45,
+				"attack": 12,
+				"defense": 1,
+				"life": 150,
+				"velocity": 7,
+				"attack_range": 1,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "melee medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30190,
+			"from": 1445,
+			"set": {
+				"name": "Molotov Kopta Hangar",
+				"img_name": "0190_helicopter_hangar2_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31107,
+			"from": 509,
+			"set": {
+				"name": "Gun Zoldier",
+				"img_name": "1107_metralleta_m_2",
+				"in_store": 0,
+				"cost": 495,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 49,
+				"min_level": 45,
+				"attack": 19,
+				"defense": 1,
+				"life": 100,
+				"velocity": 6,
+				"attack_range": 7,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bulletBig"
+		},
+		{
+			"id": 30116,
+			"from": 1208,
+			"set": {
+				"name": "Supertank ammo",
+				"img_name": "0116_supertank_ammo_2_m",
+				"in_store": 0,
+				"width": 2,
+				"height": 2,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30177,
+			"from": 1445,
+			"set": {
+				"name": "Axe Zoldier Academy",
+				"img_name": "0177_orc_soldier_academy_1_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30178,
+			"from": 1445,
+			"set": {
+				"name": "Gun Zoldier Academy",
+				"img_name": "0178_orc_soldier_academy_2_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30182,
+			"from": 1445,
+			"set": {
+				"name": "Flamethrowa Academy",
+				"img_name": "0182_orc_flamethrower_academy_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30128,
+			"from": 1208,
+			"set": {
+				"name": "Rocket launcher",
+				"img_name": "0128_rocket_launcher_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 6321,
+			"from": 1506,
+			"set": {
+				"name": "Iron Fang Isle"
+			}
+		},
+		{
+			"id": 31166,
+			"from": 509,
+			"set": {
+				"name": "Viking MotoSquad",
+				"img_name": "1166_viking_motosquad",
+				"in_store": 0,
+				"cost": 1350,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 135,
+				"min_level": 45,
+				"attack": 38,
+				"defense": 1,
+				"life": 600,
+				"velocity": 7,
+				"attack_range": 12,
+				"attack_interval": 40,
+				"population": 3,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Cavalry",
+				"new_item": 0
+			},
+			"projectile": "p.swCannon"
+		},
+		{
+			"id": 31156,
+			"from": 509,
+			"set": {
+				"name": "Viking Bear Knight",
+				"img_name": "1156_bear_knight",
+				"in_store": 0,
+				"cost": 1450,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 145,
+				"min_level": 45,
+				"attack": 27,
+				"defense": 1,
+				"life": 550,
+				"velocity": 7,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31165,
+			"from": 509,
+			"set": {
+				"name": "Viking Bazooka",
+				"img_name": "1165_bazooka_viking",
+				"in_store": 0,
+				"cost": 1600,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 160,
+				"min_level": 45,
+				"attack": 22,
+				"defense": 1,
+				"life": 150,
+				"velocity": 5,
+				"attack_range": 10,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.swCannon"
+		},
+		{
+			"id": 30211,
+			"from": 1445,
+			"set": {
+				"name": "Viking Axe Academy",
+				"img_name": "211_axeman_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30234,
+			"from": 1445,
+			"set": {
+				"name": "Viking MotoSquad Academy",
+				"img_name": "234_viking_motosquad_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30216,
+			"from": 1445,
+			"set": {
+				"name": "Viking Hammerer Factory",
+				"img_name": "216_megahammer_dwarf_factory",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30233,
+			"from": 1445,
+			"set": {
+				"name": "Viking Bazooka Academy",
+				"img_name": "233_viking_bazooka_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31155,
+			"from": 509,
+			"set": {
+				"name": "Viking Soldier",
+				"img_name": "1155_dwarf_soldier",
+				"in_store": 0,
+				"cost": 525,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 52,
+				"min_level": 45,
+				"attack": 19,
+				"defense": 1,
+				"life": 100,
+				"velocity": 5,
+				"attack_range": 7,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31159,
+			"from": 509,
+			"set": {
+				"name": "Viking Hammerer",
+				"img_name": "1159_megahammer_dwarf",
+				"in_store": 0,
+				"cost": 2000,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 200,
+				"min_level": 45,
+				"attack": 33,
+				"defense": 1,
+				"life": 650,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 30,
+				"population": 3,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 30212,
+			"from": 1445,
+			"set": {
+				"name": "Viking Soldier Academy",
+				"img_name": "212_dwarf_soldier_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31154,
+			"from": 509,
+			"set": {
+				"name": "Viking Axeman",
+				"img_name": "1154_axeman",
+				"in_store": 0,
+				"cost": 525,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 52,
+				"min_level": 45,
+				"attack": 21,
+				"defense": 1,
+				"life": 200,
+				"velocity": 6,
+				"attack_range": 1,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "melee small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31158,
+			"from": 509,
+			"set": {
+				"name": "Viking Airship",
+				"img_name": "1158_viking_copter_II",
+				"in_store": 0,
+				"cost": 2200,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 220,
+				"min_level": 45,
+				"attack": 29,
+				"defense": 1,
+				"life": 700,
+				"velocity": 10,
+				"attack_range": 10,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "ranged medium fast",
+				"flying": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.laserBlue"
+		},
+		{
+			"id": 31174,
+			"from": 509,
+			"set": {
+				"name": "Viking Sniper",
+				"img_name": "1174_viking_sniper",
+				"in_store": 0,
+				"cost": 1650,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 165,
+				"min_level": 41,
+				"attack": 75,
+				"defense": 1,
+				"life": 500,
+				"velocity": 5,
+				"attack_range": 15,
+				"attack_interval": 180,
+				"population": 2,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.bulletBig"
+		},
+		{
+			"id": 31157,
+			"from": 509,
+			"set": {
+				"name": "Viking Tank",
+				"img_name": "1157_dwarf_tank",
+				"in_store": 0,
+				"cost": 1400,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 140,
+				"min_level": 45,
+				"attack": 37,
+				"defense": 1,
+				"life": 650,
+				"velocity": 5,
+				"attack_range": 12,
+				"attack_interval": 45,
+				"population": 3,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Cavalry",
+				"new_item": 0
+			},
+			"projectile": "p.swCannon"
+		},
+		{
+			"id": 30215,
+			"from": 1445,
+			"set": {
+				"name": "Viking Airship Hangar",
+				"img_name": "215_viking_copter_II_hangar",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30214,
+			"from": 1445,
+			"set": {
+				"name": "Viking Tank Academy",
+				"img_name": "214_dwarf_tank_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30236,
+			"from": 1445,
+			"set": {
+				"name": "Viking Sniper Academy",
+				"img_name": "236_viking_sniper_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 2500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31175,
+			"from": 509,
+			"set": {
+				"name": "Chainsaw Butcher",
+				"img_name": "1175_viking_butcher",
+				"in_store": 0,
+				"cost": 2700,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 270,
+				"min_level": 45,
+				"attack": 35,
+				"defense": 1,
+				"life": 700,
+				"velocity": 5,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 30237,
+			"from": 1445,
+			"set": {
+				"name": "Viking Butcher Academy",
+				"img_name": "237_viking_butcher_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 2500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30235,
+			"from": 1445,
+			"set": {
+				"name": "Rune Golem Academy",
+				"img_name": "235_viking_rune_golem_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 2500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31161,
+			"from": 509,
+			"set": {
+				"name": "Rune Golem",
+				"img_name": "1161_viking_rune_golem",
+				"in_store": 0,
+				"cost": 5800,
+				"cost_type": "g",
+				"cost_unit_cash": 3,
+				"xp": 580,
+				"min_level": 45,
+				"attack": 47,
+				"defense": 1,
+				"life": 1300,
+				"velocity": 5,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.laserBlue"
+		},
+		{
+			"id": 31183,
+			"from": 509,
+			"set": {
+				"name": "Big Laser Viking",
+				"img_name": "1183_laser_viking",
+				"in_store": 0,
+				"cost": 1650,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 165,
+				"min_level": 41,
+				"attack": 35,
+				"defense": 1,
+				"life": 800,
+				"velocity": 5,
+				"attack_range": 9,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.laserBlue"
+		},
+		{
+			"id": 30217,
+			"from": 1445,
+			"set": {
+				"name": "Viking Core Factory",
+				"img_name": "217_dwarf_armored_core_factory",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 6322,
+			"from": 1506,
+			"set": {
+				"name": "Frostforge"
+			}
+		},
+		{
+			"id": 31148,
+			"from": 509,
+			"set": {
+				"name": "Claw Alien",
+				"img_name": "1148_alien_claws_s",
+				"in_store": 0,
+				"cost": 225,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 22,
+				"min_level": 41,
+				"attack": 14,
+				"defense": 1,
+				"life": 200,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31235,
+			"from": 509,
+			"set": {
+				"name": "Horned Alien",
+				"img_name": "1147_alien_bull_s",
+				"in_store": 0,
+				"cost": 1750,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 175,
+				"min_level": 41,
+				"attack": 37,
+				"defense": 1,
+				"life": 800,
+				"velocity": 5,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31146,
+			"from": 509,
+			"set": {
+				"name": "Small Alien",
+				"img_name": "1146_basic_alien_s",
+				"in_store": 0,
+				"cost": 495,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 49,
+				"min_level": 45,
+				"attack": 8,
+				"defense": 1,
+				"life": 110,
+				"velocity": 8,
+				"attack_range": 5,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.alienFlegma"
+		},
+		{
+			"id": 31170,
+			"from": 509,
+			"set": {
+				"name": "Alien Instigator",
+				"img_name": "1170_alien_instigator",
+				"in_store": 0,
+				"cost": 225,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 80,
+				"min_level": 41,
+				"attack": 45,
+				"defense": 1,
+				"life": 1700,
+				"velocity": 5,
+				"attack_range": 1,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "melee small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30191,
+			"from": 1445,
+			"set": {
+				"name": "Ork Tank Academy",
+				"img_name": "0191_camion_orco_academy_m",
+				"in_store": 0,
+				"width": 3,
+				"height": 3,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31130,
+			"from": 509,
+			"set": {
+				"name": "Xplosive Beast Boss",
+				"img_name": "1130_xplosive_boss_2",
+				"in_store": 0,
+				"cost": 2000,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 200,
+				"min_level": 45,
+				"attack": 20,
+				"defense": 1,
+				"life": 400,
+				"velocity": 3,
+				"attack_range": 9,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "ranged medium slow",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 30179,
+			"from": 1445,
+			"set": {
+				"name": "Xplosive Ork Academy",
+				"img_name": "0179_orc_boss_academy_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30181,
+			"from": 1445,
+			"set": {
+				"name": "Horned Badass Factory",
+				"img_name": "0181_orc_robot_factory_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31131,
+			"from": 509,
+			"set": {
+				"name": "Xplosive Beast ATP",
+				"img_name": "1116_orc_tank_m_2",
+				"in_store": 0,
+				"cost": 1500,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 150,
+				"min_level": 47,
+				"attack": 24,
+				"defense": 1,
+				"life": 275,
+				"velocity": 7,
+				"attack_range": 9,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Cavalry",
+				"new_item": 0
+			},
+			"projectile": "p.missileM"
+		},
+		{
+			"id": 30194,
+			"from": 1445,
+			"set": {
+				"name": "Big Handsaw Ork Factory",
+				"img_name": "0194_orc_robot_2_factory_m",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 6323,
+			"from": 1506,
+			"set": {
+				"name": "Xeno Dunes"
+			}
+		},
+		{
+			"id": 31229,
+			"from": 509,
+			"set": {
+				"name": "Poison Spider",
+				"img_name": "1144_ranged_spider_s",
+				"in_store": 0,
+				"cost": 800,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 80,
+				"min_level": 45,
+				"attack": 21,
+				"defense": 1,
+				"life": 150,
+				"velocity": 8,
+				"attack_range": 6,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.alienFlegma"
+		},
+		{
+			"id": 31233,
+			"from": 509,
+			"set": {
+				"name": "Huge Spider",
+				"img_name": "1145_spider_semi_boss_s_2",
+				"in_store": 0,
+				"cost": 1700,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 170,
+				"min_level": 45,
+				"attack": 36,
+				"defense": 1,
+				"life": 800,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31232,
+			"from": 509,
+			"set": {
+				"name": "Claw Spider",
+				"img_name": "1143_melee_spider_s",
+				"in_store": 0,
+				"cost": 1000,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 100,
+				"min_level": 45,
+				"attack": 22,
+				"defense": 1,
+				"life": 200,
+				"velocity": 8,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31217,
+			"from": 509,
+			"set": {
+				"name": "Brutus Mech",
+				"img_name": "1217_brutus_mech",
+				"in_store": 0,
+				"cost": 10,
+				"cost_type": "c",
+				"cost_unit_cash": 3,
+				"xp": 80,
+				"min_level": 44,
+				"attack": 47,
+				"defense": 1,
+				"life": 1900,
+				"velocity": 5,
+				"attack_range": 3,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.laserBlue"
+		},
+		{
+			"id": 31145,
+			"from": 509,
+			"set": {
+				"name": "Big Spider",
+				"img_name": "1145_spider_semi_boss_s_2",
+				"in_store": 0,
+				"cost": 2000,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 200,
+				"min_level": 45,
+				"attack": 20,
+				"defense": 1,
+				"life": 350,
+				"velocity": 5,
+				"attack_range": 1,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "melee medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 6324,
+			"from": 1506,
+			"set": {
+				"name": "Steelweb Mire"
+			}
+		},
+		{
+			"id": 31187,
+			"from": 509,
+			"set": {
+				"name": "Nebular Archer",
+				"img_name": "1187_avatar_arquero",
+				"in_store": 0,
+				"cost": 2100,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 210,
+				"min_level": 41,
+				"attack": 20,
+				"defense": 1,
+				"life": 120,
+				"velocity": 5,
+				"attack_range": 7,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.fireBall"
+		},
+		{
+			"id": 31188,
+			"from": 509,
+			"set": {
+				"name": "Greatsword Warrior",
+				"img_name": "1188_avatar_great_warrior",
+				"in_store": 0,
+				"cost": 4200,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 420,
+				"min_level": 45,
+				"attack": 34,
+				"defense": 1,
+				"life": 700,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 30,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.espadazo"
+		},
+		{
+			"id": 31198,
+			"from": 509,
+			"set": {
+				"name": "Nebular Knight",
+				"img_name": "1198_nebular_horse_rider",
+				"in_store": 0,
+				"cost": 2600,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 260,
+				"min_level": 45,
+				"attack": 23,
+				"defense": 1,
+				"life": 280,
+				"velocity": 7,
+				"attack_range": 7,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.nebularSpear"
+		},
+		{
+			"id": 30250,
+			"from": 1445,
+			"set": {
+				"name": "Nebular Dragon Rider Academy",
+				"img_name": "250_nebula_dragon_nest",
+				"in_store": 0,
+				"width": 3,
+				"height": 3,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30243,
+			"from": 1445,
+			"set": {
+				"name": "Nebular Rider Academy",
+				"img_name": "243_avatar_jinete_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1000,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31189,
+			"from": 509,
+			"set": {
+				"name": "Nebular Rider",
+				"img_name": "1189_avatar_jinete",
+				"in_store": 0,
+				"cost": 10450,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 1045,
+				"min_level": 45,
+				"attack": 36,
+				"defense": 1,
+				"life": 650,
+				"velocity": 9,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31208,
+			"from": 509,
+			"set": {
+				"name": "Nebular Priest",
+				"img_name": "1208_nebula_priest",
+				"in_store": 0,
+				"cost": 4400,
+				"cost_type": "g",
+				"cost_unit_cash": 1,
+				"xp": 440,
+				"min_level": 44,
+				"attack": 32,
+				"defense": 1,
+				"life": 800,
+				"velocity": 5,
+				"attack_range": 8,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Archery",
+				"new_item": 0
+			},
+			"projectile": "p.swCannon"
+		},
+		{
+			"id": 31199,
+			"from": 509,
+			"set": {
+				"name": "Nebular Dragon Rider",
+				"img_name": "1199_nebular_dragon_rider",
+				"in_store": 0,
+				"cost": 13000,
+				"cost_type": "g",
+				"cost_unit_cash": 3,
+				"xp": 1300,
+				"min_level": 44,
+				"attack": 30,
+				"defense": 1,
+				"life": 725,
+				"velocity": 10,
+				"attack_range": 10,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.rocketM"
+		},
+		{
+			"id": 31200,
+			"from": 509,
+			"set": {
+				"name": "Nebular Assault Quad",
+				"img_name": "1200_nebular_motorized",
+				"in_store": 0,
+				"cost": 1500,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 150,
+				"min_level": 45,
+				"attack": 38,
+				"defense": 1,
+				"life": 700,
+				"velocity": 7,
+				"attack_range": 12,
+				"attack_interval": 40,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Cavalry",
+				"new_item": 0
+			},
+			"projectile": "p.missileM"
+		},
+		{
+			"id": 31214,
+			"from": 509,
+			"set": {
+				"name": "Nebular Maze Warrior",
+				"img_name": "1214_nebular_maze_warrior",
+				"in_store": 0,
+				"cost": 4700,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 470,
+				"min_level": 45,
+				"attack": 35,
+				"defense": 1,
+				"life": 750,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 30260,
+			"from": 1445,
+			"set": {
+				"name": "Nebular Dragon Knight Academy",
+				"img_name": "260_dragon_rider_2_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30257,
+			"from": 1445,
+			"set": {
+				"name": "Blazing Beast Rider Academy",
+				"img_name": "257_nebula_monster_rider_academy",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 30255,
+			"from": 1445,
+			"set": {
+				"name": "Nebular Bicopter Hangar",
+				"img_name": "255_nebula_blue_bicopter_hangar",
+				"in_store": 0,
+				"width": 4,
+				"height": 4,
+				"life": 1500,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31209,
+			"from": 509,
+			"set": {
+				"name": "Nebular Bicopter",
+				"img_name": "1209_nebular_blue_bicopter",
+				"in_store": 0,
+				"cost": 2400,
+				"cost_type": "g",
+				"cost_unit_cash": 3,
+				"xp": 240,
+				"min_level": 44,
+				"attack": 31,
+				"defense": 1,
+				"life": 750,
+				"velocity": 8,
+				"attack_range": 10,
+				"attack_interval": 40,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.bulletBig"
+		},
+		{
+			"id": 31231,
+			"from": 509,
+			"set": {
+				"name": "Swamp Minion",
+				"img_name": "1231_nebula_monster_mini",
+				"in_store": 0,
+				"cost": 4,
+				"cost_type": "c",
+				"cost_unit_cash": 3,
+				"xp": 20,
+				"min_level": 44,
+				"attack": 18,
+				"defense": 1,
+				"life": 250,
+				"velocity": 6,
+				"attack_range": 1,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "melee small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			}
+		},
+		{
+			"id": 31228,
+			"from": 509,
+			"set": {
+				"name": "Swamp Monster",
+				"img_name": "1228_nebula_monster",
+				"in_store": 0,
+				"cost": 15200,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 1520,
+				"min_level": 45,
+				"attack": 50,
+				"defense": 1,
+				"life": 2000,
+				"velocity": 5,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 3,
+				"groups": "ranged medium normal",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.egg"
+		},
+		{
+			"id": 31219,
+			"from": 509,
+			"set": {
+				"name": "Nebular Dragon Knight",
+				"img_name": "1219_nebular_rider",
+				"in_store": 0,
+				"cost": 14200,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 1420,
+				"min_level": 45,
+				"attack": 32,
+				"defense": 1,
+				"life": 800,
+				"velocity": 10,
+				"attack_range": 10,
+				"attack_interval": 35,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.bullet"
+		},
+		{
+			"id": 31221,
+			"from": 509,
+			"set": {
+				"name": "Nebular Dragon Knight Draggy",
+				"img_name": "1221_nebular_rider_draggy",
+				"in_store": 0,
+				"cost": 4,
+				"cost_type": "c",
+				"cost_unit_cash": 3,
+				"xp": 30,
+				"min_level": 44,
+				"attack": 18,
+				"defense": 1,
+				"life": 250,
+				"velocity": 8,
+				"attack_range": 10,
+				"attack_interval": 30,
+				"population": 2,
+				"groups": "ranged medium fast",
+				"flying": 1,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Specials",
+				"new_item": 0
+			},
+			"projectile": "p.fireBall"
+		},
+		{
+			"id": 31186,
+			"from": 509,
+			"set": {
+				"name": "Nebular Spearman",
+				"img_name": "1186_avatar_soldado",
+				"in_store": 0,
+				"cost": 2000,
+				"cost_type": "g",
+				"cost_unit_cash": 2,
+				"xp": 200,
+				"min_level": 45,
+				"attack": 22,
+				"defense": 1,
+				"life": 210,
+				"velocity": 6,
+				"attack_range": 2,
+				"attack_interval": 35,
+				"population": 1,
+				"groups": "ranged small fast",
+				"flying": 0,
+				"giftable": 0,
+				"achievement": 0,
+				"achievement_desc": "",
+				"store_groups": "Infantry",
+				"new_item": 0
+			},
+			"projectile": "p.fireBall"
+		},
+		{
+			"id": 6325,
+			"from": 1506,
+			"set": {
+				"name": "The Nebular Gate"
+			}
+		},
+		{
+			"id": 6326,
+			"from": 1208,
+			"set": {
+				"name": "Snowy Pines",
+				"img_name": "pinosnevados2x2",
+				"width": 2,
+				"height": 2,
+				"in_store": 0,
+				"new_item": 0
+			}
+		}
+	],
+	"isles": [
+		{
+			"quest": "100000111",
+			"tiles": "coast",
+			"island": 6321,
+			"x": 5199,
+			"y": 258,
+			"class": 4,
+			"terrain": "ID_LAND_SELVA",
+			"text": 20111,
+			"min_level": 41,
+			"requires": "100000104",
+			"rewards": {
+				"win": {
+					"u": {
+						"31004": 3
+					}
+				},
+				"win3": {
+					"u": {
+						"31133": 3
+					}
+				}
+			}
+		},
+		{
+			"quest": "100000112",
+			"tiles": "coast",
+			"island": 6322,
+			"x": 5211,
+			"y": 494,
+			"class": 4,
+			"terrain": "ID_LAND_HIELO",
+			"text": 20112,
+			"min_level": 44,
+			"requires": "100000111",
+			"rewards": {
+				"win": {
+					"u": {
+						"31028": 3
+					}
+				},
+				"win3": {
+					"u": {
+						"31161": 1
+					}
+				}
+			}
+		},
+		{
+			"quest": "100000113",
+			"tiles": "coast",
+			"island": 6323,
+			"x": 5423,
+			"y": 398,
+			"class": 4,
+			"terrain": "ID_LAND_DESIERTO",
+			"text": 20113,
+			"min_level": 47,
+			"requires": "100000112",
+			"rewards": {
+				"win": {
+					"u": {
+						"31048": 2
+					}
+				},
+				"win3": {
+					"u": {
+						"31170": 1
+					}
+				}
+			}
+		},
+		{
+			"quest": "100000114",
+			"tiles": "coast",
+			"island": 6324,
+			"x": 5649,
+			"y": 258,
+			"class": 4,
+			"terrain": "ID_LAND_MINERAL",
+			"text": 20114,
+			"min_level": 50,
+			"requires": "100000113",
+			"rewards": {
+				"win": {
+					"u": {
+						"31242": 1
+					}
+				},
+				"win3": {
+					"u": {
+						"31217": 1
+					}
+				}
+			}
+		},
+		{
+			"quest": "100000115",
+			"tiles": "coast",
+			"island": 6325,
+			"x": 5641,
+			"y": 500,
+			"class": 5,
+			"terrain": "ID_LAND_SELVA",
+			"text": 20115,
+			"min_level": 54,
+			"requires": "100000114",
+			"rewards": {
+				"win": {
+					"g": 750000,
+					"u": {
+						"31282": 2
+					}
+				},
+				"win3": {
+					"u": {
+						"31228": 1
+					}
+				}
+			}
+		}
+	],
+	"strings": [
+		{
+			"id": 20111,
+			"name": "SAGA_RIFT_1_DESCRIP",
+			"text": "The Steel Rift, chapter 1. The black moon broke and left a rift in the sky: through it falls another era, the Steel Era. The Iron Orks have built a fortress of steel on Iron Fang Isle, with turrets, zoldiers and bear riders. Tear it down! Reward: 3 Tank III (3 Ork Bear Knights on 3 stars)."
+		},
+		{
+			"id": 20112,
+			"name": "SAGA_RIFT_2_DESCRIP",
+			"text": "The Steel Rift, chapter 2. The Space Vikings have landed on the ice of Frostforge: a war camp of airships, motosquads and rune golems. Break their camp before the next ship comes through the rift! Reward: 3 Helicopter II (a Rune Golem on 3 stars)."
+		},
+		{
+			"id": 20113,
+			"name": "SAGA_RIFT_3_DESCRIP",
+			"text": "The Steel Rift, chapter 3. In the dunes the rift has dropped a hive of Aliens: claws, horns and Xplosive beasts behind a wall of living stone. Burn the hive! Reward: 2 Stealth Fighters (an Alien Instigator on 3 stars)."
+		},
+		{
+			"id": 20114,
+			"name": "SAGA_RIFT_4_DESCRIP",
+			"text": "The Steel Rift, chapter 4. The mechanical spiders weave webs of steel over the rocks of Steelweb Mire: poison, claws and huge spiders in the maze of their walls. Find the way through the web! Reward: a Hercules Mech (a Brutus Mech on 3 stars)."
+		},
+		{
+			"id": 20115,
+			"name": "SAGA_RIFT_5_DESCRIP",
+			"text": "The Steel Rift, last chapter. The rift opens on the Nebular Gate, held by the Nebular warriors: knights, priests, dragon riders and the Swamp Monster. Defeat their army and close the rift for good! Reward: 750 000 gold and 2 Dino Rider Elves (the Swamp Monster joins you on 3 stars)."
+		}
+	]
+}

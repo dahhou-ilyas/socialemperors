@@ -161,6 +161,21 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     tire l'arme de Social Wars : le client lit le projectile des tours dans la même table
     (`tools/patch_client_tower_projectiles.py`, qui charge aussi l'effet avant le premier tir) ;
   - `tools/avm2.py` désassemble le code d'un client Flash (utilisé par l'import, utile pour les patchs).
+- **La Faille d'Acier** (saga 2, après l'Éclipse Totale) : la lune brisée ouvre une faille sur l'Ère d'Acier et
+  les factions de Social Wars envahissent cinq îles, sur une nouvelle page de la carte des quêtes (« Steel Rift
+  Map ») : Iron Fang Isle (Orks de fer, jungle, niveau 41), Frostforge (Vikings de l'espace, glace, 44), Xeno
+  Dunes (Aliens, désert, 47), Steelweb Mire (araignées mécaniques, minerai, 50) et The Nebular Gate (guerriers
+  Nébulaires, 54). Chaque île est une carte de mission de Social Wars, avec ses murailles, ses tourelles et ses
+  troupes ; il faut tuer toutes les unités ennemies. Récompenses : des unités de la Légion d'Acier, et une
+  unité ennemie (Rune Golem, Brutus Mech, Swamp Monster…) avec 3 étoiles ; 6 objectifs. Fonctionnement :
+  - `tools/make_rift_saga.py <dossier socialwarriors>` convertit les cartes (même grille de 100 × 100 : la carte
+    est gardée telle quelle, retournée si sa base est à l'est, le lieu de débarquement dégagé), importe les
+    unités et bâtiments des factions (hors boutique) et écrit `config/content/saga_rift.json`,
+    `config/content/goals_rift.json`, les cartes `villages/quests/100000111` à `115` et les textes français ;
+  - la carte des quêtes a une 8ᵉ page : `tools/patch_client_quest_pages.py` (le client en chargeait 7) ; le
+    serveur déclare l'image de la page de chaque île ajoutée ;
+  - `tools/make_rift_page.py <dossier de travail> --render --font <police>` peint cette page : la faille dans le
+    ciel, et chaque île en modèle réduit de sa carte (son sol, et les sprites Social Wars qui y vivent).
 - **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
   turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;
   l'intérieur a des nuances (dunes, herbe sèche, neige et glace, roche) sans joint entre les tuiles. La terre de

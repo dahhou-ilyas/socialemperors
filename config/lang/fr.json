@@ -2122,5 +2122,22 @@
 	"SAGA_ECLIPSE_4_DESCRIP": "L'Éclipse de la Lune Noire, l'éclipse totale. Nyxara a avalé la lune noire et revient en géante : la Reine de l'Éclipse ! Sa dernière armée, des Dragons et des Colosses de l'Éclipse, la protège. Vainquez-la pour de bon ! Récompense : 500 000 or et 2 Dragons de l'Éclipse (la Reine de l'Éclipse vous rejoint avec 3 étoiles).",
 	"ITEM_6307_NAME": "Nyxara, Reine de l'Éclipse",
 	"ITEM_6308_NAME": "Reine de l'Éclipse",
-	"ITEM_6314_NAME": "Éclipse Totale"
+	"ITEM_6314_NAME": "Éclipse Totale",
+	"SAGA_RIFT_1_DESCRIP": "La Faille d'Acier, chapitre 1. La lune noire s'est brisée et a laissé une faille dans le ciel : par elle tombe une autre époque, l'Ère d'Acier. Les Orks de fer ont bâti une forteresse d'acier sur Iron Fang Isle, avec des tourelles, des zoldats et des chevaucheurs d'ours. Abattez-la ! Récompense : 3 Tank III (3 Ork Bear Knight avec 3 étoiles).",
+	"SAGA_RIFT_2_DESCRIP": "La Faille d'Acier, chapitre 2. Les Vikings de l'espace se sont posés sur la glace de Frostforge : un camp de guerre de dirigeables, de motos et de golems runiques. Brisez leur camp avant que le prochain navire ne passe la faille ! Récompense : 3 Helicopter II (un Rune Golem avec 3 étoiles).",
+	"SAGA_RIFT_3_DESCRIP": "La Faille d'Acier, chapitre 3. Dans les dunes, la faille a lâché une ruche d'Aliens : griffes, cornes et bêtes explosives derrière un mur de pierre vivante. Brûlez la ruche ! Récompense : 2 Stealth Fighter (un Alien Instigator avec 3 étoiles).",
+	"SAGA_RIFT_4_DESCRIP": "La Faille d'Acier, chapitre 4. Les araignées mécaniques tissent des toiles d'acier sur les rochers de Steelweb Mire : poison, griffes et araignées géantes dans le labyrinthe de leurs murs. Trouvez le chemin à travers la toile ! Récompense : un Hercules Mech (un Brutus Mech avec 3 étoiles).",
+	"SAGA_RIFT_5_DESCRIP": "La Faille d'Acier, dernier chapitre. La faille s'ouvre sur la Porte Nébulaire, gardée par les guerriers Nébulaires : chevaliers, prêtres, chevaucheurs de dragons et le Swamp Monster. Battez leur armée et refermez la faille pour de bon ! Récompense : 750 000 or et 2 Dino Rider Elf (le Swamp Monster vous rejoint avec 3 étoiles).",
+	"GOAL_3301_TITLE": "La faille dans le ciel",
+	"GOAL_3301_DESC": "Par la lune brisée s'est ouverte une faille sur l'Ère d'Acier, et les Orks de fer en sortent. Naviguez jusqu'à Iron Fang Isle (Monde > Quêtes, dernière page) et abattez leur forteresse !",
+	"GOAL_3302_TITLE": "Des Vikings sur la glace",
+	"GOAL_3302_DESC": "Des Vikings de l'espace se sont posés sur la glace de Frostforge. Brisez leur camp de guerre, le deuxième chapitre de la Faille d'Acier !",
+	"GOAL_3303_TITLE": "La ruche des dunes",
+	"GOAL_3303_DESC": "Une ruche d'Aliens grandit dans les Xeno Dunes. Brûlez-la avant qu'elle ne gagne vos îles !",
+	"GOAL_3304_TITLE": "La toile d'acier",
+	"GOAL_3304_DESC": "Des araignées mécaniques tissent leurs toiles sur Steelweb Mire. Trouvez le chemin à travers leur labyrinthe !",
+	"GOAL_3305_TITLE": "Refermer la faille",
+	"GOAL_3305_DESC": "La faille s'ouvre sur la Porte Nébulaire. Battez les guerriers Nébulaires et refermez la faille pour de bon !",
+	"GOAL_3306_TITLE": "Maître de la Faille d'Acier",
+	"GOAL_3306_DESC": "Gagnez la Porte Nébulaire avec 3 étoiles, et le Swamp Monster lui-même rejoindra votre armée !"
 }

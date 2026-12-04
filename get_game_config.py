@@ -504,6 +504,9 @@ def _apply_content_isles(isles, by_id, fname):
 		if tiles and len(tiles) == 25:  # frames of the 5 x 5 big tiles of the ground: tools/patch_client_shores.py
 			cfg.setdefault("tiles", {})[quest] = [int(t) for t in tiles]
 		g["ISLE_ORDER"].append(quest)
+		# the page of the map of the quests the island is on (723 pixels each): an image the client
+		# loads only if the config lists it (the eighth page: tools/patch_client_quest_pages.py)
+		__game_config["images"].setdefault(f"quests_manager_img_{int(isle['x']) // 723 + 1}.jpg", "")
 		# the client locks an island while the islands before it in ISLE_ORDER are not won:
 		# these are locked by their level and by "requires" (checked by the patched client)
 		g["UNLOCKED_FOREVER_QUESTS"].append(quest)

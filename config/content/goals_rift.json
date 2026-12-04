@@ -1,0 +1,84 @@
+{
+	"name": "The Steel Rift",
+	"description": "Goals of the saga of config/content/saga_rift.json, after the Black Moon Eclipse",
+	"goals": [
+		{
+			"types": "complete_quest",
+			"reward": 1500,
+			"title": "The rift in the sky",
+			"description": "The broken moon has opened a rift on the Steel Era and the Iron Orks pour out of it. Sail to Iron Fang Isle (World > Quests, last page) and tear down their fortress!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3301,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_07.png",
+			"params": "{\"id\":\"100000111\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 2000,
+			"title": "Vikings on the ice",
+			"description": "Space Vikings have landed on the ice of Frostforge. Break their war camp, the second chapter of the Steel Rift!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3302,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_04.png",
+			"params": "{\"id\":\"100000112\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 2500,
+			"title": "The hive in the dunes",
+			"description": "A hive of Aliens grows in the Xeno Dunes. Burn it before it spreads to your islands!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3303,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_08.png",
+			"params": "{\"id\":\"100000113\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 3000,
+			"title": "The web of steel",
+			"description": "Mechanical spiders weave their webs over Steelweb Mire. Find the way through their maze!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3304,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_03.png",
+			"params": "{\"id\":\"100000114\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 3500,
+			"title": "Close the rift",
+			"description": "The rift opens on the Nebular Gate. Defeat the Nebular warriors and close the rift for good!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3305,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_07.png",
+			"params": "{\"id\":\"100000115\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 6000,
+			"title": "Master of the Steel Rift",
+			"description": "Win the Nebular Gate on 3 stars, and the Swamp Monster itself will join your army!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3306,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_03.png",
+			"params": "{\"id\":\"100000115\",\"difficulty\":3,\"ammount\":3}"
+		}
+	]
+}

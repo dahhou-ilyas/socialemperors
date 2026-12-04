@@ -105,6 +105,31 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
     projectiles : laser bleu et l'éclair de la Tour de foudre du jeu ;
   - les Forteresses II et IV ne sont pas vendues : on les obtient en améliorant la Forteresse I, comme nos
     châteaux ; les forteresses d'entraînement de la Légion (82, 84, 85) tirent aussi.
+- **Étape 5 faite.** La saga 2 « La Faille d'Acier » : `tools/make_rift_saga.py` convertit 5 cartes de mission
+  de Social Wars en villages de quête (`villages/quests/100000111` à `100000115`) et écrit les packs
+  `config/content/saga_rift.json` (îles, textes, récompenses) et `goals_rift.json` (6 objectifs), plus les textes
+  français dans `config/lang/fr.json`. `tools/make_rift_page.py` peint la huitième page de la carte des quêtes
+  (`quests_manager_img_8.jpg` : « Steel Rift Map », la faille et une maquette de chaque île), et
+  `tools/patch_client_quest_pages.py` (appliqué au client) passe la carte des quêtes de 7 à 8 pages.
+
+  | Chapitre | Île | Ennemis | Niveau | Récompense (3 étoiles) |
+  |---|---|---|---|---|
+  | 1 | Iron Fang Isle (jungle) | Orks de fer | 41 | 3 Tank III (3 Ork Bear Knight) |
+  | 2 | Frostforge (glace) | Vikings de l'espace | 44 | 3 Helicopter II (Rune Golem) |
+  | 3 | Xeno Dunes (désert) | Aliens | 47 | 2 Stealth Fighter (Alien Instigator) |
+  | 4 | Steelweb Mire (minerai) | Araignées mécaniques, Brutus Mech | 50 | Hercules Mech (Brutus Mech) |
+  | 5 | The Nebular Gate (jungle) | Guerriers Nébulaires | 54 | 750 000 or et 2 Dino Rider Elf (Swamp Monster) |
+
+  Vérifié en jeu : la page 8 et ses cinq îles (verrous de niveau, étoiles), le texte de chaque chapitre en
+  français, et le combat sur les cinq cartes (côte, bâtiments et unités ennemis, tirs) sans erreur dans la
+  console. Les récompenses passent par le même code que la saga de l'Éclipse (vérifié : or et unités au dépôt).
+- Choix faits pour la saga 2 :
+  - le chapitre 1 s'ouvre après l'Éclipse Totale ; chaque chapitre demande le précédent ;
+  - murs, tourelles et bâtiments de Social Wars restent ceux du jeu d'origine (sprites importés) ; leur rôle au
+    combat est celui des murs, tours et maisons orks de Social Empires ; arbres et rochers sont neutres ;
+  - la zone d'arrivée des troupes (coin 82-99, 42-58) est vidée sur chaque carte ; la carte du chapitre 1 est
+    retournée pour que la base ork soit face au débarquement ;
+  - Frostforge : les arbres de Social Wars sont remplacés par des pins enneigés sur la glace.
 - Choix faits à l'import :
   - un bâtiment garde son prix (l'acier devient de la pierre, le pétrole de l'or), une unité coûte la somme de ses
     ressources en or et rapporte un dixième de son prix en XP, comme les unités du jeu ;
