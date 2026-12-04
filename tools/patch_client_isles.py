@@ -11,7 +11,8 @@ This tool lets the server add islands with globals.SE_ISLES:
     {"list":     [[quest id, island item id, x, y], ...],   (one per island added to ISLE_ORDER)
      "island":   {island item id: quest id},
      "requires": {quest id: quest id that must be won first},
-     "quest":    {quest id: [hardcore quest class 1-7, literal id of the loading text, island item id]},
+     "quest":    {quest id: [hardcore quest class 1-7, literal id of the loading text, island item id,
+                             ground (optional: a Constants.ID_LAND_* name, e.g. "ID_LAND_HIELO")]},
      "ids":      [quest id, ...]}
 
 1. PopupQuestsManager.<init> adds the islands of "list" to questIdConversor and buttonCoords.
@@ -20,10 +21,15 @@ This tool lets the server add islands with globals.SE_ISLES:
 3. Quest.setIslandQuest makes, for a quest of "quest", the quest of one of the hardcore
    islands (QuestIslaHardN: every enemy must be killed; N gives the ground of the map), with
    the id of the new quest (sent to the server at the end) and its own loading text.
+4. QuestIslaHardGeneric.hardcoreQuests (the loading popup shows the text of the quest for
+   these ids) gets the ids of "ids".
+5. getTerrainTileId of the hardcore islands (QuestIslaHardGeneric and QuestIslaHard1-6) gives
+   the ground of "quest" when it has one: the ice of the frozen islands is a ground no
+   hardcore island has.
 
 Without SE_ISLES in the config, the client behaves as before.
 
-Five strings are added at the end of the string pool of the ABC block; the method bodies are
+Six strings are added at the end of the string pool of the ABC block; the method bodies are
 never shifted (see patch_client_lands.py): new code is appended at the end of a method.
 
 Usage: python tools/patch_client_isles.py <in.swf> [out.swf]   (default: in place)
@@ -174,8 +180,90 @@ def _bodies(abc_bytes, abc, pattern):
 	return found
 
 
+def class_methods(abc):
+	"""{(class name, trait name): method index} of the instance traits of the classes."""
+	r = Reader(abc, 4)
+	for _ in range(2):
+		for _ in range(max(0, r.u30() - 1)):
+			r.u30()
+	r.skip(8 * max(0, r.u30() - 1))
+	strings = [""]
+	for _ in range(max(0, r.u30() - 1)):
+		n = r.u30()
+		strings.append(abc[r.pos:r.pos + n].decode("utf-8", "replace"))
+		r.skip(n)
+	for _ in range(max(0, r.u30() - 1)):
+		r.u8(); r.u30()
+	for _ in range(max(0, r.u30() - 1)):
+		for _ in range(r.u30()):
+			r.u30()
+	names = [None]
+	for _ in range(max(0, r.u30() - 1)):
+		kind = r.u8()
+		name = None
+		if kind in (0x07, 0x0D):
+			r.u30(); name = strings[r.u30()]
+		elif kind in (0x09, 0x0E):
+			name = strings[r.u30()]; r.u30()
+		elif kind in (0x0F, 0x10):
+			name = strings[r.u30()]
+		elif kind in (0x1B, 0x1C):
+			r.u30()
+		elif kind == 0x1D:
+			r.u30()
+			for _ in range(r.u30()):
+				r.u30()
+		names.append(name)
+	for _ in range(r.u30()):
+		params = r.u30()
+		r.u30()
+		for _ in range(params):
+			r.u30()
+		r.u30()
+		flags = r.u8()
+		if flags & 0x08:
+			for _ in range(r.u30()):
+				r.u30(); r.u8()
+		if flags & 0x80:
+			for _ in range(params):
+				r.u30()
+	for _ in range(r.u30()):
+		r.u30()
+		for _ in range(r.u30()):
+			r.u30(); r.u30()
+	out = {}
+	for _ in range(r.u30()):
+		cname = names[r.u30()]
+		r.u30()
+		if r.u8() & 0x08:
+			r.u30()
+		for _ in range(r.u30()):
+			r.u30()
+		r.u30()
+		for _ in range(r.u30()):
+			tname = names[r.u30()]
+			kind = r.u8()
+			k = kind & 0x0F
+			if k in (0, 6):
+				r.u30(); r.u30()
+				if r.u30():
+					r.u8()
+			else:
+				r.u30()
+				method = r.u30()
+				if k in (1, 2, 3):
+					out[(cname, tname)] = method
+			if kind & 0x40:
+				for _ in range(r.u30()):
+					r.u30()
+	return out
+
+
+TERRAIN_CLASSES = ["QuestIslaHardGeneric"] + [f"QuestIslaHard{k}" for k in range(1, 7)]
+
+
 def regions(abc_bytes, abc):
-	"""The three places to patch: {name: (body, code, match)}, empty when already patched."""
+	"""The places to patch: {name: (body, code, match)} (terrain: [bodies]), empty when already patched."""
 	out = {}
 	qic = b"(?:" + b"|".join(re.escape(m) for m in abc.mn("questIdConversor")) + b")"
 	# newobject 29; initproperty questIdConversor; getlocal0; constructsuper 0; getlocal0; getlocal1; initproperty x
@@ -200,13 +288,20 @@ def regions(abc_bytes, abc):
 	found = _bodies(abc_bytes, abc, rb"\x60" + U30 + rb"\x66" + h6 + rb"\x60" + U30 + rb"\x66" + h7 + rb"\x56\x07\x48\Z")
 	if len(found) == 1:
 		out["hard"] = found[0]
+	# getTerrainTileId of the hardcore islands: getlocal0; pushscope; getlex Constants; getproperty ID_LAND_*; returnvalue
+	methods = class_methods(abc_bytes)
+	wanted = {methods.get((c, "getTerrainTileId")) for c in TERRAIN_CLASSES} - {None}
+	terrain = [b for b in abc.bodies if b[2] in wanted
+		and re.fullmatch(rb"\xd0\x30\x60" + U30 + rb"\x66" + U30 + rb"\x48", abc_bytes[b[7]:b[7] + b[8]])]
+	if len(terrain) == len(TERRAIN_CLASSES):
+		out["terrain"] = terrain
 	return out
 
 
 def patch_abc(abc_bytes):
-	report = {"init": 0, "click": 0, "quest": 0, "hard": 0}
+	report = {"init": 0, "click": 0, "quest": 0, "hard": 0, "terrain": 0}
 	abc = Abc(abc_bytes)
-	if len(regions(abc_bytes, abc)) != 4:
+	if len(regions(abc_bytes, abc)) != 5:
 		return abc_bytes, report
 	abc_bytes, S = add_strings(abc_bytes, NEW_STRINGS)
 	abc = Abc(abc_bytes)
@@ -376,6 +471,26 @@ def patch_abc(abc_bytes):
 	changes[body[0]] = (code[:m.start()] + new_code, body[3] + 3, None)
 	report["hard"] = 1
 
+	# 5. getTerrainTileId: the ground of SE_ISLES.quest[this._questId][3], else the island's own
+	# (QuestBase has _questId: every quest has it)
+	L = u30_bytes(late_ids[0])
+	for body in found["terrain"]:
+		code = abc_bytes[body[7]:body[7] + body[8]]
+		new_code = assemble([
+			b"\xd0\x30",
+			GLOBALS + ps(KEY) + b"\x66" + L + b"\x2a", (0x12, "none"),
+			ps("quest") + b"\x66" + L + b"\xd0\x66" + qid + b"\x66" + L + b"\x2a", (0x12, "none"),
+			b"\x24\x03\x66" + L + b"\x2a", (0x12, "none"),
+			code[2:re.match(rb"\xd0\x30\x60" + U30, code).end()] + b"\x2b\x66" + L + b"\x48",  # Constants[name]
+			("label", "none"), b"\x29",
+			code[2:],
+		])
+		changes[body[0]] = (new_code, 4, None)
+		report["terrain"] += 1
+	if report["terrain"] != len(TERRAIN_CLASSES):
+		raise ValueError("getTerrainTileId: not every hardcore island found")
+	report["terrain"] = 1
+
 	return _rewrite(abc_bytes, changes), report
 
 
@@ -387,7 +502,7 @@ def state(body):
 			if b"PopupQuestsManager" not in abc_bytes:
 				return None
 			found = regions(abc_bytes, Abc(abc_bytes))
-			if len(found) == 4 and KEY.encode() not in abc_bytes:
+			if len(found) == 5 and KEY.encode() not in abc_bytes:
 				return "original"
 			return "patched" if KEY.encode() in abc_bytes else None
 	return None
@@ -412,7 +527,7 @@ def main(argv):
 		print(f"{src}: no map of the quests to patch, not written")
 		return 1
 	new_body, report = patch_swf(body, patch_abc)
-	if sum(report.values()) != 4 or state(new_body) != "patched":
+	if sum(report.values()) != 5 or state(new_body) != "patched":
 		print(f"{src}: not written: {report}")
 		return 1
 	header = b"CWS" + bytes([version]) + struct.pack("<I", len(new_body) + 8)

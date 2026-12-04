@@ -481,6 +481,8 @@ def _apply_content_isles(isles, by_id, fname):
 		if isle.get("requires"):
 			cfg["requires"][quest] = str(isle["requires"])
 		cfg["quest"][quest] = [int(isle.get("class", 2)), int(isle["text"]), int(island)]
+		if isle.get("terrain"):  # a ground of the client (Constants.ID_LAND_*): "ID_LAND_HIELO" for ice
+			cfg["quest"][quest].append(str(isle["terrain"]))
 		g["ISLE_ORDER"].append(quest)
 		# the client locks an island while the islands before it in ISLE_ORDER are not won:
 		# these are locked by their level and by "requires" (checked by the patched client)

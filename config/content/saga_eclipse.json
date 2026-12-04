@@ -9,13 +9,13 @@
 		{"id": 6305, "from": 2241, "set": {"name": "Eclipse Dragon", "img_name": "se_eclipse_dragon", "attack": 180, "life": 7400, "achievement": 0, "new_item": 1}},
 		{"id": 6306, "from": 791, "set": {"name": "Silver Moon Werewolf", "img_name": "se_silvermoon_werewolf", "attack": 52, "life": 1800, "xp": 60, "achievement": 0, "new_item": 1}},
 		{"id": 6311, "from": 1506, "set": {"name": "Ashmoon Isle"}},
-		{"id": 6312, "from": 1506, "set": {"name": "Blackfrost Isle"}},
-		{"id": 6313, "from": 1506, "set": {"name": "Black Moon Throne"}}
+		{"id": 6312, "from": 1506, "set": {"name": "Blackfrost"}},
+		{"id": 6313, "from": 1506, "set": {"name": "Moon Throne"}}
 	],
 	"isles": [
 		{"quest": "100000101", "island": 6311, "x": 4210, "y": 235, "class": 4, "text": 20101, "min_level": 25,
 		 "rewards": {"win": {"u": {"6301": 2}}, "win3": {"u": {"6302": 1}}}},
-		{"quest": "100000102", "island": 6312, "x": 4180, "y": 520, "class": 3, "text": 20102, "min_level": 30, "requires": "100000101",
+		{"quest": "100000102", "island": 6312, "x": 4180, "y": 520, "class": 3, "terrain": "ID_LAND_HIELO", "text": 20102, "min_level": 30, "requires": "100000101",
 		 "rewards": {"win": {"u": {"6306": 1}}, "win3": {"u": {"6304": 1}}}},
 		{"quest": "100000103", "island": 6313, "x": 4898, "y": 490, "class": 1, "text": 20103, "min_level": 35, "requires": "100000102",
 		 "rewards": {"win": {"u": {"6305": 1}}, "win3": {"u": {"6303": 1}}}}

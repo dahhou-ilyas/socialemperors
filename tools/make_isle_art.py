@@ -67,7 +67,7 @@ CHAPTERS = [
 	{
 		"name": "Black Moon Throne",
 		"page": 7, "slot": (462, 312, 648, 508),
-		"island": (4, (490, 60, 723, 250), (120, 110), LAVA),
+		"island": (4, (490, 60, 723, 250), (120, 110), LAVA, 0.42, [(0, 60, 44, 84)]),  # the path on the left
 		"centre": (560, 428),
 		"creatures": [("se_eclipse_dragon", 132, 16, -4), ("se_nyxara", 88, -42, 40)],
 	},
@@ -104,7 +104,9 @@ def flood(mask, seeds):
 		cur = grown
 
 
-def cut_island(page, box, seed, recolor, sea_sat=0.42):
+def cut_island(page, box, seed, recolor, sea_sat=0.42, clear=()):
+	"""The island of the page at `seed` (in the crop box), recoloured, with its white shore.
+	clear: boxes of the crop to leave out (a path of the map that touches the shore)."""
 	rgb = np.asarray(original(page).crop(box))
 	h, w = rgb.shape[:2]
 	sea = sea_mask(rgb, sea_sat)
@@ -112,6 +114,8 @@ def cut_island(page, box, seed, recolor, sea_sat=0.42):
 		[(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
 	outer = flood(sea, border)
 	island = flood(~outer, [seed])  # the island and its white shore, holes included
+	for x0, y0, x1, y1 in clear:
+		island[y0:y1, x0:x1] = False
 	alpha = Image.fromarray(np.where(island, 255, 0).astype(np.uint8), "L")
 	alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 	new = recolor.array(rgb)
