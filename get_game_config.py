@@ -420,7 +420,7 @@ def apply_mods():
 
 	remove_duplicate_items()
 
-# Unit packs of config/content/units_*.json: changes to existing items, by id.
+# Content packs of config/content/units_*.json (and saga_*.json, items_*.json): changes to existing items, by id.
 # Used to make units that exist in the game files (with their graphics) available to players.
 _CONTENT_UNIT_FIELDS = {
 	"name", "race", "in_store", "cost", "cost_type", "cost_unit_cash", "xp", "min_level", "store_groups",
@@ -523,7 +523,7 @@ def apply_content_units():
 		return
 	by_id = {str(item["id"]): item for item in __game_config["items"]}
 	for fname in sorted(os.listdir(content_dir)):
-		if not (fname.startswith(("units_", "saga_")) and fname.endswith(".json")):
+		if not (fname.startswith(("units_", "saga_", "items_")) and fname.endswith(".json")):
 			continue
 		try:
 			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))

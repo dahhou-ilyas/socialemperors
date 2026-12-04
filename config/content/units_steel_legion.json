@@ -758,8 +758,12 @@
 				"display_order": 132,
 				"giftable": 0,
 				"achievement": 0,
-				"achievement_desc": ""
-			}
+				"achievement_desc": "",
+				"attack": 26,
+				"attack_range": 12,
+				"attack_interval": 15
+			},
+			"projectile": "p.bulletBig"
 		},
 		{
 			"id": 30084,
@@ -781,8 +785,12 @@
 				"display_order": 133,
 				"giftable": 0,
 				"achievement": 0,
-				"achievement_desc": ""
-			}
+				"achievement_desc": "",
+				"attack": 22,
+				"attack_range": 11,
+				"attack_interval": 15
+			},
+			"projectile": "p.bulletBig"
 		},
 		{
 			"id": 30085,
@@ -804,8 +812,12 @@
 				"display_order": 134,
 				"giftable": 0,
 				"achievement": 0,
-				"achievement_desc": ""
-			}
+				"achievement_desc": "",
+				"attack": 30,
+				"attack_range": 13,
+				"attack_interval": 15
+			},
+			"projectile": "p.bulletBig"
 		},
 		{
 			"id": 30154,

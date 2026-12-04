@@ -89,6 +89,22 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
   Vérifié en jeu : l'Académie I s'achète (onglet Attaque, après les casernes) et se pose, entraîne des Soldats,
   s'améliore en Académie II qui entraîne des Soldats II ; au combat (Île mystérieuse) les soldats tirent des balles
   aux côtés des dragons, sans erreur dans la console.
+- **Étape 4 faite.** Le pack `config/content/items_steel_era.json` : 46 défenses (21 tourelles, 13 murs, 4
+  forteresses, 5 bunkers, et 3 défenses ennemies hors boutique pour les cartes de la saga 2) et 31 décors.
+  `tools/patch_client_tower_projectiles.py` (appliqué au client) : une tour dont l'id n'est pas connu du client
+  tire le projectile de `globals.SE_PROJECTILES` au lieu d'une flèche, et `Projectiles.preloadProjectiles`
+  accepte un nom seul (avant, il ne chargeait rien pour un nom : erreur #1065 au premier tir).
+  Vérifié en jeu : les tourelles, les murs et les décors sont dans la boutique avec leurs images ; la Dual-Rocket
+  Turret et la Victory Arch s'achètent et se posent dans le village ; sur l'Île mystérieuse, des
+  tourelles (Tesla, mitrailleuses, roquettes), la Forteresse I et un bunker tirent sur les dragons, sans erreur
+  dans la console.
+- Choix faits à l'import (défenses) :
+  - catégories du jeu : tourelles → Tours, murs → Murs, forteresses → Châteaux, bunkers → Refuges (ils abritent
+    des troupes comme les refuges et tirent) ;
+  - Social Wars dessine les tirs des tourelles laser et Tesla en rayons (pas de vol) ; nos tours tirent des
+    projectiles : laser bleu et l'éclair de la Tour de foudre du jeu ;
+  - les Forteresses II et IV ne sont pas vendues : on les obtient en améliorant la Forteresse I, comme nos
+    châteaux ; les forteresses d'entraînement de la Légion (82, 84, 85) tirent aussi.
 - Choix faits à l'import :
   - un bâtiment garde son prix (l'acier devient de la pierre, le pétrole de l'or), une unité coûte la somme de ses
     ressources en or et rapporte un dixième de son prix en XP, comme les unités du jeu ;

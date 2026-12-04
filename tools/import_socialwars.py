@@ -22,9 +22,19 @@ garages, hangars, factories) and the unit each one trains: in our game a trainin
 trains one unit (trains), as in Social Wars (trains_ids). They are sold in the Army tab of the
 store, after the buildings of the game (display_order 100+), line by line. The units keep their names (the items of the game are not translated).
 
+What is imported (DEFENSES, DECORATIONS): the defenses of the Steel Era, in the Defense tab
+(turrets 21, walls 22, fortresses 23, bunkers 24), and decorations (trees, flowers, flags,
+statues, others). A turret, a fortress or a bunker that attacks in Social Wars keeps its
+attack, range and weapon (globals.SE_PROJECTILES, read by the towers with
+tools/patch_client_tower_projectiles.py). Social Wars draws the laser and the electric
+turrets with beams (no flight), our towers with projectiles: they shoot p.laserBlue and the
+lightning of our game. The turrets and the wall of the enemy (ENEMY_DEFENSES) are not sold:
+the maps of the quests use them.
+
 Writes:
   assets/buildingsprites/<img>.swf, assets/buildingthumbs/<img>.jpg, assets/fx/<effect>.swf
-  config/content/units_steel_legion.json (new_items, loaded by get_game_config.py)
+  config/content/units_steel_legion.json, config/content/items_steel_era.json (new_items,
+  loaded by get_game_config.py)
 
 Usage: python tools/import_socialwars.py <socialwarriors folder>
 """
@@ -72,6 +82,39 @@ SUBCATEGORY = {"SHORT_RANGE": ("31", "Infantry"), "MELEE": ("31", "Infantry"),
 
 UNIT_BASE = "509"  # Spearman: the fields of a unit of our config
 BUILDING_BASE = "38"  # Barracks I: the fields of a training building
+
+DEFENSE_PACK = "config/content/items_steel_era.json"
+# the defenses of Social Wars: kind -> (our item whose fields they take, subcategory of the
+# Defense tab of the store, ids in Social Wars). Turrets and walls by line (I to V/VI), then the
+# turrets and walls of the factions (orks, vikings, aliens, spiders, nebulars, space elves,
+# Andromeda); bunkers are our refuges (they hold units) that also shoot, as in Social Wars
+DEFENSES = {
+	"turret": ("29", "21", [22, 57, 49, 39, 88, 87, 45, 46, 164, 165, 189, 185, 220, 221, 226, 227, 229, 230,
+		245, 272, 294]),
+	"wall": ("34", "22", [23, 24, 25, 78, 79, 166, 186, 222, 225, 228, 244, 271, 293]),
+	"fortress": ("27", "23", [80, 81, 83, 205]),
+	"bunker": ("151", "24", [50, 51, 52, 53, 201]),
+}
+# the weaker copies the maps of Social Wars give to the enemies: not sold, for the maps of the saga
+ENEMY_DEFENSES = {"turret": [207, 208], "wall": [206]}
+# Fortress I, II and III are a line, as our castles (in Social Wars II and III were not sold)
+FORTRESS_LINE = {"80": "81", "81": "83"}
+# decorations: subcategory of the Decorations tab (trees 41, flowers 42, flags 43, statues 44, others 45)
+DECORATIONS = {
+	"41": [92, 93, 94, 103, 196, 198, 231, 248],
+	"42": [96, 97, 98, 100, 101, 102],
+	"43": [152, 188],  # Robo flag, Powa Banna
+	"44": [107, 136, 153, 187, 223, 275, 297],
+	"45": [95, 104, 105, 106, 197, 224, 232, 252],
+}
+DECORATION_BASE = "117"  # Skeleton Statue
+# the weapon of a building that shoots and that the registry does not name
+DEFAULT_BUILDING_WEAPON = {"FORTRESS": "p.bulletBig", "BUNKER": "p.bulletBig", "TURRET": "p.bullet"}
+# the beams of Social Wars (a ray drawn from the tower to its target: laser and Tesla turrets)
+# have no flight: our towers shoot projectiles that fly to the target. A laser bolt (the shot
+# of the robots) and the lightning of our Lightning Tower (an effect of the game) instead
+BEAM_WEAPON = {"p.laser": "p.laserBlue", "p.electric": "p.lightning"}
+OWN_EFFECTS = {"p.lightning"}
 
 
 def new_id(sw_id):
@@ -129,7 +172,7 @@ def weapons(sw_dir):
 				if op != "getproperty":
 					continue
 				name = args[0]
-				if name in consts and name.startswith("ID_UNIT"):
+				if name in consts and name.startswith(("ID_UNIT", "ID_BUILDING")):
 					ids.append(consts[name])
 				elif projectile is None and str(name).startswith("P_"):
 					projectile = names.get(name)
@@ -236,6 +279,44 @@ def building_entry(b, unit, imported, order):
 	}}
 
 
+def shooting(entry, b, weapon):
+	"""The attack of a building that shoots (and its weapon: tools/patch_client_tower_projectiles.py)."""
+	if int(b["attack"] or 0) <= 0:
+		return entry
+	entry["set"].update({"attack": int(b["attack"]), "attack_range": int(b["attack_range"]),
+		"attack_interval": int(b["attack_interval"])})
+	weapon = BEAM_WEAPON.get(weapon, weapon)
+	entry["projectile"] = weapon or DEFAULT_BUILDING_WEAPON.get(b["group_type"], "p.bulletBig")
+	return entry
+
+
+def defense_entry(b, base, subcategory, order, imported, in_store, our):
+	value, kind = cost(b["costs"], False)
+	up = FORTRESS_LINE.get(b["id"], b["upgrades_to"])
+	entry = {"id": new_id(b["id"]), "from": int(base), "set": {
+		"name": b["name"].strip(), "img_name": first_img(b), "in_store": in_store,
+		"cost": value, "cost_type": kind, "xp": int(b["xp"]), "min_level": level(b["min_level"]),
+		"width": int(b["width"]), "height": int(b["height"]), "life": int(b["life"]),
+		"attack": 0, "attack_range": 0, "attack_interval": 0,
+		"unit_capacity": int(b["unit_capacity"] or 0), "trains": our["29"]["trains"],
+		"upgrades_to": new_id(up) if up in imported and in_store else 0,
+		"subcategory_id": subcategory, "display_order": order,
+		"giftable": 0, "achievement": 0, "achievement_desc": "",
+	}}
+	return entry
+
+
+def decoration_entry(b, subcategory, order):
+	value, kind = cost(b["costs"], False)
+	return {"id": new_id(b["id"]), "from": int(DECORATION_BASE), "set": {
+		"name": b["name"].strip(), "img_name": first_img(b), "in_store": 1,
+		"cost": value, "cost_type": kind, "xp": max(int(b["xp"]), value // 10 if kind == "g" else 0),
+		"min_level": level(b["min_level"]), "width": int(b["width"]), "height": int(b["height"]),
+		"life": max(100, int(b["life"])), "subcategory_id": subcategory, "display_order": order,
+		"giftable": 0, "achievement": 0, "achievement_desc": "",
+	}}
+
+
 def copy_graphics(sw_dir, item):
 	img = first_img(item)
 	shutil.copyfile(os.path.join(sw_dir, "assets", "sprites", f"{img}.swf"),
@@ -257,14 +338,10 @@ def main(argv):
 	imported = {str(b) for b in LEGION}
 	units, buildings = [], []
 	effects = {}
-	for bid in LEGION:
-		b = by_id[str(bid)]
-		u = by_id[b["trains_ids"]]
-		for item in (b, u):
-			if str(new_id(item["id"])) in ours:
-				raise SystemExit(f"id {new_id(item['id'])} is already an item of the game")
-		entry = unit_entry(u, weapon.get(u["id"]))
-		if "projectile" in entry:
+
+	def armed(entry):
+		"""The weapon of the entry, copied to assets/fx (or no weapon: an arrow)."""
+		if "projectile" in entry and entry["projectile"] not in OWN_EFFECTS:
 			name = entry["projectile"]
 			if name not in effects:
 				effects[name] = copy_effect(sw_dir, name)
@@ -272,8 +349,15 @@ def main(argv):
 				entry["projectile"] = effects[name]
 			else:
 				del entry["projectile"]
-		units.append(entry)
-		buildings.append(building_entry(b, u, imported, 100 + len(buildings)))
+		return entry
+	for bid in LEGION:
+		b = by_id[str(bid)]
+		u = by_id[b["trains_ids"]]
+		for item in (b, u):
+			if str(new_id(item["id"])) in ours:
+				raise SystemExit(f"id {new_id(item['id'])} is already an item of the game")
+		units.append(armed(unit_entry(u, weapon.get(u["id"]))))
+		buildings.append(armed(shooting(building_entry(b, u, imported, 100 + len(buildings)), b, weapon.get(b["id"]))))
 		copy_graphics(sw_dir, b)
 		copy_graphics(sw_dir, u)
 	pack = {
@@ -285,6 +369,36 @@ def main(argv):
 	with open(os.path.join(ROOT, PACK), "w", encoding="utf-8") as f:
 		json.dump(pack, f, indent="\t", ensure_ascii=False)
 		f.write("\n")
+
+	# the defenses and decorations of the Steel Era
+	our = {i["id"]: i for i in json.load(open(os.path.join(ROOT, "config", "main.json"), encoding="utf-8"))["items"]}
+	defended = {str(i) for kind in DEFENSES.values() for i in kind[2]}
+	defenses, decorations = [], []
+	for kind, (base, subcategory, ids) in DEFENSES.items():
+		for i in ids + ENEMY_DEFENSES.get(kind, []):
+			b = by_id[str(i)]
+			if str(new_id(i)) in ours:
+				raise SystemExit(f"id {new_id(i)} is already an item of the game")
+			in_store = 0 if i in ENEMY_DEFENSES.get(kind, []) or b["id"] in FORTRESS_LINE.values() else 1
+			entry = defense_entry(b, base, subcategory, 100 + len(defenses), defended, in_store, our)
+			defenses.append(armed(shooting(entry, b, weapon.get(b["id"]))))
+			copy_graphics(sw_dir, b)
+	for subcategory, ids in DECORATIONS.items():
+		for i in ids:
+			b = by_id[str(i)]
+			decorations.append(decoration_entry(b, subcategory, 100 + len(decorations)))
+			copy_graphics(sw_dir, b)
+	pack = {
+		"name": "The defenses of the Steel Era",
+		"description": "Turrets, walls, fortresses, bunkers and decorations of Social Wars (tools/import_socialwars.py). "
+			"Needs tools/patch_client_tower_projectiles.py in the client.",
+		"new_items": defenses + decorations,
+	}
+	with open(os.path.join(ROOT, DEFENSE_PACK), "w", encoding="utf-8") as f:
+		json.dump(pack, f, indent="\t", ensure_ascii=False)
+		f.write("\n")
+	print(f"{DEFENSE_PACK}: {len(defenses)} defenses, {len(decorations)} decorations")
+
 	renamed = {k: v for k, v in effects.items() if v and v != k}
 	print(f"{PACK}: {len(buildings)} buildings, {len(units)} units; effects: {sorted(v for v in effects.values() if v)}"
 		f"{'; renamed: ' + str(renamed) if renamed else ''}")

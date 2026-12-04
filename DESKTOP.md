@@ -154,6 +154,12 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - l'arme de chaque unité est lue dans le client de Social Wars (son registre d'unités) ; le client du jeu la lit
     dans la config (`globals.SE_PROJECTILES`, rempli par le champ `projectile` d'un pack) :
     `tools/patch_client_projectiles.py` (sinon toutes les unités importées tireraient des flèches) ;
+  - les défenses de l'Ère d'Acier (onglet Défense) : 21 tourelles (mitrailleuses, lance-roquettes, laser, Tesla,
+    canons), 13 murs (sacs de sable, béton, barbelés…), la Forteresse I qui s'améliore en II et IV, 5 bunkers
+    qui abritent des troupes et tirent ; et 31 décors (arbres, fleurs, drapeaux, statues, fontaines, Victory
+    Arch, Skyscraper). Pack `config/content/items_steel_era.json`, écrit par le même outil. Une tourelle
+    tire l'arme de Social Wars : le client lit le projectile des tours dans la même table
+    (`tools/patch_client_tower_projectiles.py`, qui charge aussi l'effet avant le premier tir) ;
   - `tools/avm2.py` désassemble le code d'un client Flash (utilisé par l'import, utile pour les patchs).
 - **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
   turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;
