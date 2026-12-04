@@ -848,7 +848,7 @@ def _tournament_call():
 
 def _tournament_give_prize(player, prize):
 	"""Gold or cash, and units to the inventory of the home village."""
-	home = player["maps"][get_default_town_id()]
+	home = player["maps"][0]
 	for resource, amount in prize.items():
 		if resource == "u":
 			for unit, quantity in (amount or {}).items():
