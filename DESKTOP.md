@@ -41,6 +41,8 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     (le crâne s'appelait « Cuivre », « Forger » était sous le minerai de fer) : Ruffle ne parcourt pas la liste des
     objets dans le même ordre que Flash. Le bouton d'achat du croc recouvrait la carte du crâne et disparaissait à la
     fin du temps de recharge. Corrigé dans le client par `tools/patch_client_forge.py`.
+  - La fenêtre du Dragon de Pâques dépassait en haut de la zone de jeu (titre et bouton de fermeture coupés) :
+    une fenêtre qui ne tient pas est maintenant déplacée et, si besoin, réduite (`tools/patch_client_popups.py`).
 - **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
   (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
   Les rangs des niveaux et d'honneur sont traduits (`RANK_<NOM>`, `HONOR_RANK_<id>`).
