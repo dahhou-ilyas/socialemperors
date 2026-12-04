@@ -51,6 +51,14 @@
 		.race-a { border-top: 4px solid #c99a1a; }
 		.race-e { border-top: 4px solid #8c2f2f; }
 		.race-n { border-top: 4px solid #6b6b6b; }
+		.card { position: relative; }
+		.card.era-steel { background: linear-gradient(#e6edf2, #fffdf3 55%); border-color: #a9b8c4; }
+		.card.era-steel:hover { border-color: #4f6475; }
+		.era-badge {
+			position: absolute; top: 4px; left: 4px; padding: 1px 6px; border-radius: 9px; font-size: 10px;
+			background: #4f6475; color: #eef4f8; font-weight: 600; z-index: 1;
+		}
+		header select#era { max-width: 230px; }
 		#detail {
 			position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none;
 			align-items: center; justify-content: center; z-index: 5;
@@ -75,6 +83,7 @@
 		<h1>📖 Encyclopédie</h1>
 		<input id="q" type="search" placeholder="Rechercher un nom…" autofocus>
 		<div class="chips" id="races"></div>
+		<select id="era" title="Ère"></select>
 		<select id="kind">
 			<option value="">Unités et bâtiments</option>
 			<option value="unit">Unités</option>
@@ -118,6 +127,28 @@
 			racesBox.appendChild(chip);
 		});
 
+		var ERA_BADGES = { steel: "⚙ Ère d'Acier" };
+		var eraSelect = document.getElementById("era");
+		eraSelect.add(new Option("Toutes les ères", ""));
+		DATA.era_order.forEach(function (era) {
+			var origins = DATA.origins[era] || [];
+			if (!origins.length) { eraSelect.add(new Option(DATA.eras[era], era)); return; }
+			var group = document.createElement("optgroup");
+			group.label = DATA.eras[era];
+			group.appendChild(new Option(DATA.eras[era] + " : tout", era));
+			origins.forEach(function (o) { group.appendChild(new Option(o, era + "|" + o)); });
+			eraSelect.appendChild(group);
+		});
+		// /encyclopedia?era=steel opens on an era
+		var wanted = new URLSearchParams(location.search).get("era");
+		if (wanted && DATA.eras[wanted]) eraSelect.value = wanted;
+
+		function eraMatch(it, value) {
+			if (!value) return true;
+			var parts = value.split("|");
+			return it.era === parts[0] && (parts.length < 2 || it.origin === parts[1]);
+		}
+
 		function thumb(item, cls) {
 			return item.img
 				? '<img loading="lazy" src="' + esc(item.img) + '" alt="">'
@@ -129,8 +160,10 @@
 			var kind = document.getElementById("kind").value;
 			var sort = document.getElementById("sort").value;
 			var store = document.getElementById("store").checked;
+			var era = eraSelect.value;
 			var list = DATA.items.filter(function (it) {
 				return activeRaces.has(it.race)
+					&& eraMatch(it, era)
 					&& (!kind || it.kind === kind)
 					&& (!store || it.in_store)
 					&& (!q || it.name.toLowerCase().indexOf(q) !== -1);
@@ -143,10 +176,12 @@
 			document.getElementById("count").textContent = list.length + " / " + DATA.items.length;
 			if (!list.length) { grid.innerHTML = '<div class="empty">Aucun résultat</div>'; return; }
 			grid.innerHTML = list.slice(0, 600).map(function (it) {
-				return '<div class="card race-' + esc(it.race) + '" data-id="' + it.id + '">'
+				return '<div class="card race-' + esc(it.race) + ' era-' + esc(it.era) + '" data-id="' + it.id + '">'
+					+ (ERA_BADGES[it.era] ? '<span class="era-badge">' + esc(ERA_BADGES[it.era]) + '</span>' : '')
 					+ '<div class="thumb">' + thumb(it) + '</div>'
 					+ '<div class="name">' + esc(it.name) + '</div>'
-					+ '<div class="meta">' + esc(DATA.races[it.race] || "") + ' · niv. ' + it.min_level + '</div></div>';
+					+ '<div class="meta">' + esc(it.era !== "classic" && it.origin ? it.origin : (DATA.races[it.race] || ""))
+					+ ' · niv. ' + it.min_level + '</div></div>';
 			}).join("");
 		}
 
@@ -160,6 +195,8 @@
 			var rows = [
 				["Type", it.kind === "unit" ? "Unité" : "Bâtiment"],
 				["Civilisation", DATA.races[it.race] || ""],
+				["Ère", DATA.eras[it.era] || ""],
+				["Origine", it.origin],
 				["Catégorie", [it.category, it.subcategory].filter(Boolean).join(" › ")],
 				["Niveau requis", it.min_level],
 				["Prix", it.cost ? it.cost + " " + it.cost_type : "—"],
@@ -187,7 +224,7 @@
 		document.addEventListener("keydown", function (e) {
 			if (e.key === "Escape") document.getElementById("detail").classList.remove("open");
 		});
-		["q", "kind", "sort", "store"].forEach(function (id) {
+		["q", "era", "kind", "sort", "store"].forEach(function (id) {
 			document.getElementById(id).addEventListener("input", render);
 		});
 		render();

@@ -130,6 +130,18 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
   - la zone d'arrivée des troupes (coin 82-99, 42-58) est vidée sur chaque carte ; la carte du chapitre 1 est
     retournée pour que la base ork soit face au débarquement ;
   - Frostforge : les arbres de Social Wars sont remplacés par des pins enneigés sur la glace.
+- **Étape 6 faite.** L'encyclopédie (`/encyclopedia`, Ctrl+E) a un menu « Ère » : Social Empires, ou l'Ère
+  d'Acier en tout (293 fiches) ou par origine : Légion d'Acier (138), Défenses et décors (77), Envahisseurs de la
+  Faille (40), Bases de la Faille (38). Les fiches de l'Ère d'Acier ont un badge et leur origine à la place de
+  la race. Fonctionnement :
+  - les packs `units_steel_legion.json`, `items_steel_era.json` et `saga_rift.json` ont le champ `era: "steel"`
+    (écrit par les outils d'import) ; `get_game_config.py` retient le pack de chaque objet ajouté
+    (`get_content_origin`) et `encyclopedia.py` en tire l'ère et l'origine ;
+  - toutes les fiches ont une vignette : celles que Social Wars n'a pas (Rune Golem, Bridge) sont dessinées
+    depuis le sprite par `tools/import_socialwars.py` ; les pins enneigés par `tools/make_rift_saga.py` ; les
+    cinq îles reprennent leur modèle réduit de la page 8 (`tools/make_rift_page.py`) ;
+  - les bâtiments ennemis et les îles ont le niveau de leur chapitre (avant : celui de l'objet copié, 8 ou 40).
+  Vérifié : les filtres, les fiches et `/encyclopedia?era=steel`, sans erreur dans la console.
 - Choix faits à l'import :
   - un bâtiment garde son prix (l'acier devient de la pierre, le pétrole de l'or), une unité coûte la somme de ses
     ressources en or et rapporte un dixième de son prix en XP, comme les unités du jeu ;

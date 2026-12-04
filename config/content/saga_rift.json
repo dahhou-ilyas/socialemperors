@@ -1,6 +1,7 @@
 {
 	"name": "The Steel Rift",
 	"description": "The second saga: five mission maps of Social Wars (tools/make_rift_saga.py), after the Black Moon Eclipse. Needs tools/patch_client_isles.py, tools/patch_client_quest_pages.py and the patches of the Steel Era in the client.",
+	"era": "steel",
 	"new_items": [
 		{
 			"id": 30929,
@@ -12,6 +13,7 @@
 				"width": 5,
 				"height": 5,
 				"life": 210,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -28,6 +30,7 @@
 				"width": 1,
 				"height": 1,
 				"life": 1,
+				"min_level": 40,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -44,6 +47,7 @@
 				"width": 2,
 				"height": 2,
 				"life": 50,
+				"min_level": 40,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -89,6 +93,7 @@
 				"width": 2,
 				"height": 2,
 				"life": 200,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -105,6 +110,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -121,6 +127,7 @@
 				"width": 3,
 				"height": 3,
 				"life": 1000,
+				"min_level": 41,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -165,6 +172,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -210,6 +218,7 @@
 				"width": 2,
 				"height": 2,
 				"life": 1000,
+				"min_level": 41,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -226,6 +235,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -242,6 +252,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -258,6 +269,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -274,6 +286,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 41,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -284,7 +297,8 @@
 			"id": 6321,
 			"from": 1506,
 			"set": {
-				"name": "Iron Fang Isle"
+				"name": "Iron Fang Isle",
+				"min_level": 41
 			}
 		},
 		{
@@ -384,6 +398,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -400,6 +415,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -416,6 +432,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -432,6 +449,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -506,6 +524,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -637,6 +656,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -653,6 +673,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -669,6 +690,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 2500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -714,6 +736,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 2500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -730,6 +753,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 2500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -804,6 +828,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -814,7 +839,8 @@
 			"id": 6322,
 			"from": 1506,
 			"set": {
-				"name": "Frostforge"
+				"name": "Frostforge",
+				"min_level": 44
 			}
 		},
 		{
@@ -942,6 +968,7 @@
 				"width": 3,
 				"height": 3,
 				"life": 1500,
+				"min_level": 70,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -987,6 +1014,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1003,6 +1031,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1048,6 +1077,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1058,7 +1088,8 @@
 			"id": 6323,
 			"from": 1506,
 			"set": {
-				"name": "Xeno Dunes"
+				"name": "Xeno Dunes",
+				"min_level": 47
 			}
 		},
 		{
@@ -1209,7 +1240,8 @@
 			"id": 6324,
 			"from": 1506,
 			"set": {
-				"name": "Steelweb Mire"
+				"name": "Steelweb Mire",
+				"min_level": 50
 			}
 		},
 		{
@@ -1309,6 +1341,7 @@
 				"width": 3,
 				"height": 3,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1325,6 +1358,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1000,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1486,6 +1520,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1502,6 +1537,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1518,6 +1554,7 @@
 				"width": 4,
 				"height": 4,
 				"life": 1500,
+				"min_level": 45,
 				"giftable": 0,
 				"achievement": 0,
 				"achievement_desc": "",
@@ -1701,7 +1738,8 @@
 			"id": 6325,
 			"from": 1506,
 			"set": {
-				"name": "The Nebular Gate"
+				"name": "The Nebular Gate",
+				"min_level": 54
 			}
 		},
 		{
@@ -1713,6 +1751,7 @@
 				"width": 2,
 				"height": 2,
 				"in_store": 0,
+				"min_level": 44,
 				"new_item": 0
 			}
 		}

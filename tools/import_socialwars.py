@@ -32,7 +32,8 @@ lightning of our game. The turrets and the wall of the enemy (ENEMY_DEFENSES) ar
 the maps of the quests use them.
 
 Writes:
-  assets/buildingsprites/<img>.swf, assets/buildingthumbs/<img>.jpg, assets/fx/<effect>.swf
+  assets/buildingsprites/<img>.swf, assets/buildingthumbs/<img>.jpg (drawn from the sprite when Social
+  Wars has no thumbnail), assets/fx/<effect>.swf
   config/content/units_steel_legion.json, config/content/items_steel_era.json (new_items,
   loaded by get_game_config.py)
 
@@ -317,13 +318,48 @@ def decoration_entry(b, subcategory, order):
 	}}
 
 
+THUMB_SIZE = 90
+
+# "era" of the packs: the encyclopedia (encyclopedia.py) groups their items under the Steel Era
+ERA = "steel"
+
+
+def make_thumbnail(img, unit):
+	"""assets/buildingthumbs/<img>.jpg drawn from the sprite, for an item Social Wars has no thumbnail
+	of (tools/render_creature.py): a unit seen close (head and shoulders, as the thumbnails of Social
+	Wars), a building whole, on white. False if the sprite could not be rendered."""
+	import tempfile
+	from PIL import Image
+	from render_creature import render
+	with tempfile.TemporaryDirectory() as work:
+		png = os.path.join(work, "render.png")
+		# a building is drawn from its top corner down: higher on the stage, smaller
+		if not (render(img, png) if unit else render(img, png, scale=0.5, x=250, y=200)):
+			return False
+		im = Image.open(png).convert("RGBA")
+	im = im.crop(im.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox() or (0, 0) + im.size)
+	w, h = im.size
+	if unit and h > w * 0.8:
+		side = int(w * 0.8)
+		im = im.crop(((w - side) // 2, 0, (w - side) // 2 + side, side))
+	thumb = Image.new("RGB", (THUMB_SIZE, THUMB_SIZE), (255, 255, 255))
+	scale = (THUMB_SIZE - (0 if unit else 8)) / max(im.size)
+	im = im.resize((max(1, round(im.size[0] * scale)), max(1, round(im.size[1] * scale))), Image.LANCZOS)
+	thumb.paste(im, ((THUMB_SIZE - im.size[0]) // 2, (THUMB_SIZE - im.size[1]) // 2), im)
+	thumb.save(os.path.join(ROOT, "assets", "buildingthumbs", f"{img}.jpg"), quality=90)
+	return True
+
+
 def copy_graphics(sw_dir, item):
 	img = first_img(item)
 	shutil.copyfile(os.path.join(sw_dir, "assets", "sprites", f"{img}.swf"),
 		os.path.join(ROOT, "assets", "buildingsprites", f"{img}.swf"))
 	thumb = os.path.join(sw_dir, "assets", "thumbs", f"{img}.jpg")
+	ours = os.path.join(ROOT, "assets", "buildingthumbs", f"{img}.jpg")
 	if os.path.isfile(thumb):
-		shutil.copyfile(thumb, os.path.join(ROOT, "assets", "buildingthumbs", f"{img}.jpg"))
+		shutil.copyfile(thumb, ours)
+	elif not os.path.isfile(ours) and not make_thumbnail(img, item.get("type") == "u"):
+		print(f"{img}: no thumbnail")
 
 
 def main(argv):
@@ -364,6 +400,7 @@ def main(argv):
 		"name": "The Steel Legion",
 		"description": "The army of Social Wars (tools/import_socialwars.py): its training buildings and their units, "
 			"after the saga of the Eclipse. Needs tools/patch_client_projectiles.py in the client.",
+		"era": ERA,
 		"new_items": buildings + units,
 	}
 	with open(os.path.join(ROOT, PACK), "w", encoding="utf-8") as f:
@@ -392,6 +429,7 @@ def main(argv):
 		"name": "The defenses of the Steel Era",
 		"description": "Turrets, walls, fortresses, bunkers and decorations of Social Wars (tools/import_socialwars.py). "
 			"Needs tools/patch_client_tower_projectiles.py in the client.",
+		"era": ERA,
 		"new_items": defenses + decorations,
 	}
 	with open(os.path.join(ROOT, DEFENSE_PACK), "w", encoding="utf-8") as f:

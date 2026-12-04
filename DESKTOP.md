@@ -176,6 +176,7 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     serveur déclare l'image de la page de chaque île ajoutée ;
   - `tools/make_rift_page.py <dossier de travail> --render --font <police>` peint cette page : la faille dans le
     ciel, et chaque île en modèle réduit de sa carte (son sol, et les sprites Social Wars qui y vivent).
+    Le même modèle réduit sert de vignette à l'île dans l'encyclopédie.
 - **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
   turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;
   l'intérieur a des nuances (dunes, herbe sèche, neige et glace, roche) sans joint entre les tuiles. La terre de
@@ -189,7 +190,11 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - les îles des sagas et les îles « hardcore » étaient un seul sol plat sans rivage : le client lit maintenant les
     25 grandes tuiles d'une île dans la config (`globals.SE_ISLES.tiles`, `"tiles": "coast"` dans une île de
     `config/content/saga_*.json`) : `tools/patch_client_shores.py`.
-- **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
+- **Encyclopédie** des unités et bâtiments (recherche, filtres par race, type et ère, fiches détaillées).
+  Le menu « Ère » isole le contenu de l'Ère d'Acier (Social Wars), en tout ou par origine : Légion d'Acier,
+  Défenses et décors, Envahisseurs de la Faille, Bases de la Faille ; ces fiches portent un badge « ⚙ Ère
+  d'Acier » et leur origine. L'ère vient du champ `era` d'un pack de `config/content/` ;
+  `/encyclopedia?era=steel` ouvre directement sur l'Ère d'Acier.
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
 

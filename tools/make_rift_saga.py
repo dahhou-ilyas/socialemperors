@@ -32,8 +32,8 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from import_socialwars import (BEAM_WEAPON, OWN_EFFECTS, copy_effect, copy_graphics, first_img,  # noqa: E402
-	new_id, shooting, unit_entry, weapons)
+from import_socialwars import (BEAM_WEAPON, ERA, OWN_EFFECTS, copy_effect, copy_graphics, first_img,  # noqa: E402
+	level, make_thumbnail, new_id, shooting, unit_entry, weapons)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUESTS = os.path.join(ROOT, "villages", "quests")
@@ -120,7 +120,7 @@ CHAPTERS = [
 ]
 # our snowy pines (the picture of the item 914), neutral as the trees of the maps
 SNOWY_PINES = {"id": 6326, "from": int(SCENERY_BASE), "set": {"name": "Snowy Pines", "img_name": "pinosnevados2x2",
-	"width": 2, "height": 2, "in_store": 0, "new_item": 0}}
+	"width": 2, "height": 2, "in_store": 0, "min_level": 44, "new_item": 0}}  # level of Frostforge
 REQUIRES_FIRST = "100000104"  # the total eclipse, last island of the first saga
 TEXT_ID = 20111  # literal ids of the loading texts (SAGA_RIFT_<n>_DESCRIP)
 GOAL_ID = 3301
@@ -151,7 +151,7 @@ def kind(item):
 def enemy_entry(item, k, weapon):
 	sw = {"name": item["name"].strip(), "img_name": first_img(item), "in_store": 0,
 		"width": int(item["width"]), "height": int(item["height"]), "life": max(1, int(item["life"] or 1)),
-		"giftable": 0, "achievement": 0, "achievement_desc": "", "new_item": 0}
+		"min_level": level(item["min_level"]), "giftable": 0, "achievement": 0, "achievement_desc": "", "new_item": 0}
 	if k == "unit":
 		entry = unit_entry(item, weapon)
 		entry["set"]["new_item"] = 0
@@ -247,7 +247,8 @@ def main(argv):
 			f"Social Wars): {len(ours_here)} items, {units} units")
 
 		text = TEXT_ID + n
-		new_items.append({"id": chapter["island"], "from": int(ISLAND_BASE), "set": {"name": chapter["name"]}})
+		new_items.append({"id": chapter["island"], "from": int(ISLAND_BASE),
+			"set": {"name": chapter["name"], "min_level": chapter["min_level"]}})
 		isle = {"quest": chapter["quest"], "tiles": "coast", "island": chapter["island"], "x": chapter["x"],
 			"y": chapter["y"], "class": chapter.get("class", 4), "terrain": chapter["terrain"], "text": text,
 			"min_level": chapter["min_level"], "requires": chapter.get("requires", REQUIRES_FIRST),
@@ -260,6 +261,8 @@ def main(argv):
 			"image": "none", "characters": GOAL_CHARACTERS[n],
 			"params": json.dumps({"id": chapter["quest"], "difficulty": 1, "ammount": 1}, separators=(",", ":"))})
 	new_items.append(SNOWY_PINES)
+	if not os.path.isfile(os.path.join(ROOT, "assets", "buildingthumbs", f"{SNOWY_PINES['set']['img_name']}.jpg")):
+		make_thumbnail(SNOWY_PINES["set"]["img_name"], False)  # the game has none (encyclopedia)
 	last = CHAPTERS[-1]
 	goals.append({"types": "complete_quest", "reward": 6000, "title": "Master of the Steel Rift",
 		"description": "Win the Nebular Gate on 3 stars, and the Swamp Monster itself will join your army!",
@@ -272,6 +275,7 @@ def main(argv):
 		"description": "The second saga: five mission maps of Social Wars (tools/make_rift_saga.py), after the "
 			"Black Moon Eclipse. Needs tools/patch_client_isles.py, tools/patch_client_quest_pages.py and the "
 			"patches of the Steel Era in the client.",
+		"era": ERA,
 		"new_items": new_items, "isles": isles,
 		"strings": [{k: v for k, v in s.items() if k != "fr"} for s in strings],
 	}

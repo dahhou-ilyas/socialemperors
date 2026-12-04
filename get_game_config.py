@@ -428,7 +428,14 @@ _CONTENT_UNIT_FIELDS = {
 	"population", "training_time", "potion", "giftable", "new_item", "units_limit", "groups",
 }
 
-def _apply_content_new_items(entries, by_id, fname):
+# The pack of config/content each new item comes from: {item id: (file name, era of the pack or None)}
+_content_origins = {}
+
+def get_content_origin(item_id):
+	"""(file name, era) of the pack of config/content that adds the item, or None for an item of the game."""
+	return _content_origins.get(str(item_id))
+
+def _apply_content_new_items(entries, by_id, fname, era=None):
 	# new items, each a copy of an existing item ("from") with its own fields ("set"):
 	# new creatures (their graphics made by tools/make_creature.py) and new islands
 	added = 0
@@ -453,6 +460,7 @@ def _apply_content_new_items(entries, by_id, fname):
 			continue
 		__game_config["items"].append(item)
 		by_id[new_id] = item
+		_content_origins[new_id] = (fname, era)
 		projectile = entry.get("projectile")
 		if projectile and os.path.isfile(os.path.join(ASSETS_DIR, "fx", f"{projectile}.swf")):
 			# the weapon of the unit (an effect of assets/fx): tools/patch_client_projectiles.py
@@ -533,7 +541,7 @@ def apply_content_units():
 		except ValueError:
 			log.info(f" * Invalid unit pack: {fname}")
 			continue
-		new_items = _apply_content_new_items(pack.get("new_items", []), by_id, fname)
+		new_items = _apply_content_new_items(pack.get("new_items", []), by_id, fname, pack.get("era"))
 		if new_items:
 			log.info(f" * New items: {pack.get('name', fname)} ({new_items} items)")
 		isles = _apply_content_isles(pack.get("isles", []), by_id, fname)

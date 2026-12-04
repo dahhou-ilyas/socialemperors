@@ -68,22 +68,24 @@ GROUNDS = {
 
 # chapters: ground, island centre in the page, island width, seed of its shape,
 # sprites: (img_name, height, dx, dy of the feet from the centre), in any order
+THUMB, ISLAND_IMG = 90, "isladangerous"  # the thumbnails of the islands (img_name of item 1506)
+
 CHAPTERS = [
-	{"name": "Iron Fang Isle", "ground": "terrenoselva", "centre": (138, 196), "width": 214, "seed": 11,
+	{"name": "Iron Fang Isle", "island": 6321, "ground": "terrenoselva", "centre": (138, 196), "width": 214, "seed": 11,
 		"sprites": [("0177_orc_soldier_academy_1_m", 66, -46, 4), ("0189_orc_turret_2_m", 62, 52, -12),
 			("0183_orc_house_m", 44, 18, 12), ("1122_orc_basic_gun_2", 30, -8, 34),
 			("1109_orco_jinete_m_2", 46, 58, 36)]},
-	{"name": "Frostforge", "ground": "terrenohielo", "centre": (150, 432), "width": 214, "seed": 12,
+	{"name": "Frostforge", "island": 6322, "ground": "terrenohielo", "centre": (150, 432), "width": 214, "seed": 12,
 		"sprites": [("212_dwarf_soldier_academy", 64, -42, 2), ("221_dwarf_turret_2", 60, 56, -12),
 			("1161_viking_rune_golem", 54, 18, 34), ("1158_viking_copter_II", 50, -14, -50)]},
-	{"name": "Xeno Dunes", "ground": "terrenodesierto", "centre": (362, 336), "width": 220, "seed": 13,
+	{"name": "Xeno Dunes", "island": 6323, "ground": "terrenodesierto", "centre": (362, 336), "width": 220, "seed": 13,
 		"sprites": [("226_alien_turret_1", 56, -62, -6), ("1130_xplosive_boss_2", 58, 44, -2),
 			("1147_alien_bull_s", 52, -12, 26), ("1148_alien_claws_s", 44, 52, 38)]},
-	{"name": "Steelweb Mire", "ground": "terrenomineral", "centre": (588, 196), "width": 214, "seed": 14,
+	{"name": "Steelweb Mire", "island": 6324, "ground": "terrenomineral", "centre": (588, 196), "width": 214, "seed": 14,
 		"sprites": [("229_spider_turret_1", 58, 58, -10), ("1217_brutus_mech", 72, -36, 12),
 			("1143_melee_spider_s", 28, 30, 24), ("1144_ranged_spider_s", 28, 62, 38),
 			("1143_melee_spider_s", 26, 4, 40)]},
-	{"name": "The Nebular Gate", "ground": "terrenoselva", "centre": (580, 438), "width": 224, "seed": 15,
+	{"name": "The Nebular Gate", "island": 6325, "ground": "terrenoselva", "centre": (580, 438), "width": 224, "seed": 15,
 		"sprites": [("248_avatar_deco", 74, -58, 0), ("245_avatar_turret", 60, 62, -10),
 			("1228_nebula_monster", 66, 4, 36), ("1199_nebular_dragon_rider", 80, 26, -36)]},
 ]
@@ -302,18 +304,41 @@ def sprite(work, name, height):
 	return im.resize((max(1, round(im.width * k)), height), Image.LANCZOS)
 
 
+def island_model(work, ch):
+	"""The island of a chapter with its sprites (RGBA), its centre in the middle of the picture."""
+	im, (ox, oy) = island(work, ch["ground"], ch["width"], ch["seed"])
+	half = max(ox, oy, im.width - ox, im.height - oy) + 160
+	model = Image.new("RGBA", (2 * half, 2 * half))
+	model.alpha_composite(im, (half - ox, half - oy))
+	for name, height, dx, dy in sorted(ch["sprites"], key=lambda s: s[3]):
+		sp = sprite(work, name, height)
+		model.alpha_composite(sp, (half + dx - sp.width // 2, half + dy - sp.height))
+	return model
+
+
+def thumbnail(model, island_id):
+	"""assets/buildingthumbs/<id>_<img>.jpg: the island item of the chapter in the encyclopedia (all the
+	islands of the quests share one img_name, the thumbnail of an item id comes first)."""
+	im = model.crop(model.getchannel("A").point(lambda a: 255 if a > 60 else 0).getbbox())
+	k = (THUMB - 4) / max(im.size)
+	im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+	out = Image.new("RGB", (THUMB, THUMB), (255, 255, 255))
+	out.paste(im, ((THUMB - im.width) // 2, (THUMB - im.height) // 2), im)
+	out.save(os.path.join(ROOT, "assets", "buildingthumbs", f"{island_id}_{ISLAND_IMG}.jpg"), quality=90)
+
+
 def paint(work, font_path):
 	base = sea().convert("RGBA")
 	top_of_page7(base, font_path)
 	trails(base, [ch["centre"] for ch in CHAPTERS])
 	rift(base)
 	for ch in CHAPTERS:
-		im, (ox, oy) = island(work, ch["ground"], ch["width"], ch["seed"])
+		model = island_model(work, ch)
 		cx, cy = ch["centre"]
-		base.alpha_composite(im, (cx - ox, cy - oy))
-		for name, height, dx, dy in sorted(ch["sprites"], key=lambda s: s[3]):
-			sp = sprite(work, name, height)
-			base.alpha_composite(sp, (cx + dx - sp.width // 2, cy + dy - sp.height))
+		x, y = cx - model.width // 2, cy - model.height // 2
+		box = (max(0, -x), max(0, -y), min(model.width, base.width - x), min(model.height, base.height - y))
+		base.alpha_composite(model, (max(0, x), max(0, y)), box)
+		thumbnail(model, ch["island"])
 	path = os.path.join(ROOT, PAGES.format(PAGE))
 	base.convert("RGB").save(path, "JPEG", quality=92, subsampling=0)
 	print(path)
