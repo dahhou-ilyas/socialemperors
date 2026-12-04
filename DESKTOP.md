@@ -40,6 +40,16 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
 - **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
   (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
   Les objectifs se trouvent dans `config/content/goals_*.json` ; un nouveau fichier ajoute une nouvelle série.
+- **Légendes de l'Empire** (`config/content/units_legends.json`) :
+  - 35 nouvelles collections d'unités (Cadeaux > Unités) pour les familles de dragons sans collection
+    (Saint-Georges, Runique, Ivoire, Cerbère, Forge du tonnerre, Abysses…), les dieux, les colosses et les tourbillons :
+    114 unités de plus à collectionner (504 → 618), chaque collection terminée donne sa récompense ;
+  - les packs d'unités inachevés du jeu d'origine (« NOT SET UP / DO NOT BUY ») sont terminés et en vente :
+    Pack des Légendes (boss de quêtes jouables, 30 000 or), Gladiateurs, Dragons furieux, Dieux et Colosses ;
+    les packs de dragons épiques et anciens ont un contenu cohérent avec leur nom ;
+  - quatre dragons cachés deviennent des unités du joueur (ils étaient marqués ennemis et attaquaient la carte).
+  Un fichier `units_*.json` peut ajouter des chaînes, des collections, des packs et modifier des unités ;
+  ce qui est incohérent (unité inconnue, déjà dans une collection, sans image) est ignoré et signalé dans le journal.
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

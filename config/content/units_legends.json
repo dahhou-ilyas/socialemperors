@@ -1,0 +1,1370 @@
+{
+	"name": "Legends of the Empire",
+	"description": "Units that exist in the game files but players could not get: dragon families without a collection, gods and their minions, quest bosses. Adds unit collections and finishes the unit packs that were left unfinished.",
+	"units": [
+		{
+			"id": 657,
+			"set": {
+				"race": "h"
+			}
+		},
+		{
+			"id": 739,
+			"set": {
+				"race": "h"
+			}
+		},
+		{
+			"id": 2287,
+			"set": {
+				"race": "h"
+			}
+		},
+		{
+			"id": 2288,
+			"set": {
+				"race": "h"
+			}
+		}
+	],
+	"strings": [
+		{
+			"id": "20001",
+			"name": "CATEGORY_SAVAGE_DRAGONS",
+			"text": "SAVAGE DRAGONS"
+		},
+		{
+			"id": "20002",
+			"name": "CATEGORY_EASTER_DRAGONS",
+			"text": "EASTER DRAGONS"
+		},
+		{
+			"id": "20003",
+			"name": "CATEGORY_ANCIENT_DRAGONS",
+			"text": "ANCIENT DRAGONS"
+		},
+		{
+			"id": "20004",
+			"name": "CATEGORY_SHAMAN_ANCIENT_DRAGONS",
+			"text": "SHAMAN ANCIENT DRAGONS"
+		},
+		{
+			"id": "20005",
+			"name": "CATEGORY_SAINT_GEORGE_DRAGONS",
+			"text": "SAINT GEORGE DRAGONS"
+		},
+		{
+			"id": "20006",
+			"name": "CATEGORY_RUNE_ANCIENT_DRAGONS",
+			"text": "RUNE ANCIENT DRAGONS"
+		},
+		{
+			"id": "20007",
+			"name": "CATEGORY_CORPSE_ANCIENT_DRAGONS",
+			"text": "CORPSE ANCIENT DRAGONS"
+		},
+		{
+			"id": "20008",
+			"name": "CATEGORY_CORE_ANCIENT_DRAGONS",
+			"text": "CORE ANCIENT DRAGONS"
+		},
+		{
+			"id": "20009",
+			"name": "CATEGORY_HELLBORN_ANCIENT_DRAGONS",
+			"text": "HELLBORN ANCIENT DRAGONS"
+		},
+		{
+			"id": "20010",
+			"name": "CATEGORY_ENT_ANCIENT_DRAGONS",
+			"text": "ENT ANCIENT DRAGONS"
+		},
+		{
+			"id": "20011",
+			"name": "CATEGORY_HORROR_ANCIENT_DRAGONS",
+			"text": "HORROR ANCIENT DRAGONS"
+		},
+		{
+			"id": "20012",
+			"name": "CATEGORY_ANCIENT_HORRORS",
+			"text": "ANCIENT HORRORS"
+		},
+		{
+			"id": "20013",
+			"name": "CATEGORY_DARK_HORROR_ANCIENT_DRAGONS",
+			"text": "DARK HORRORS"
+		},
+		{
+			"id": "20014",
+			"name": "CATEGORY_FIREBORN_BAHAMUT_DRAGONS",
+			"text": "FIREBORN BAHAMUT"
+		},
+		{
+			"id": "20015",
+			"name": "CATEGORY_WATERBORN_BAHAMUT_DRAGONS",
+			"text": "WATERBORN BAHAMUT"
+		},
+		{
+			"id": "20016",
+			"name": "CATEGORY_WRAITH_EXTREME_DRAGONS",
+			"text": "WRAITH EXTREME DRAGONS"
+		},
+		{
+			"id": "20017",
+			"name": "CATEGORY_ROCK_EXTREME_DRAGONS",
+			"text": "ROCK EXTREME DRAGONS"
+		},
+		{
+			"id": "20018",
+			"name": "CATEGORY_IVORY_DYNASTY_DRAGONS",
+			"text": "IVORY DYNASTY DRAGONS"
+		},
+		{
+			"id": "20019",
+			"name": "CATEGORY_GHOST_EPIC_DRAGONS",
+			"text": "GHOST EPIC DRAGONS"
+		},
+		{
+			"id": "20020",
+			"name": "CATEGORY_NIGHT_ENEL_DRAGONS",
+			"text": "NIGHT ENEL DRAGONS"
+		},
+		{
+			"id": "20021",
+			"name": "CATEGORY_CERBERUS_ANCIENT_DRAGONS",
+			"text": "CERBERUS ANCIENT DRAGONS"
+		},
+		{
+			"id": "20022",
+			"name": "CATEGORY_THUNDER_FORGE_DRAGONS",
+			"text": "THUNDER FORGE DRAGONS"
+		},
+		{
+			"id": "20023",
+			"name": "CATEGORY_NIGHT_FORGE_DRAGONS",
+			"text": "NIGHT FORGE DRAGONS"
+		},
+		{
+			"id": "20024",
+			"name": "CATEGORY_WOLF_ANCIENT_DRAGONS",
+			"text": "WOLF ANCIENT DRAGONS"
+		},
+		{
+			"id": "20025",
+			"name": "CATEGORY_ABYSS_ANCIENT_DRAGONS",
+			"text": "ABYSS ANCIENT DRAGONS"
+		},
+		{
+			"id": "20026",
+			"name": "CATEGORY_DEVIL_ANCIENT_DRAGONS",
+			"text": "DEVIL ANCIENT DRAGONS"
+		},
+		{
+			"id": "20027",
+			"name": "CATEGORY_RED_ARMOR_DRAGONS",
+			"text": "RED ARMOR DRAGONS"
+		},
+		{
+			"id": "20028",
+			"name": "CATEGORY_GOLDEN_ARMOR_DRAGONS",
+			"text": "GOLDEN ARMOR DRAGONS"
+		},
+		{
+			"id": "20029",
+			"name": "CATEGORY_PLATINUM_ARMOR_DRAGONS",
+			"text": "PLATINUM ARMOR DRAGONS"
+		},
+		{
+			"id": "20030",
+			"name": "CATEGORY_BULL_ARMOR_DRAGONS",
+			"text": "BULL ARMOR DRAGONS"
+		},
+		{
+			"id": "20031",
+			"name": "CATEGORY_GENESIS_GODS",
+			"text": "GENESIS GODS"
+		},
+		{
+			"id": "20032",
+			"name": "CATEGORY_GENESIS_MINIONS",
+			"text": "GENESIS MINIONS"
+		},
+		{
+			"id": "20033",
+			"name": "CATEGORY_ELEMENTAL_GODS",
+			"text": "ELEMENTAL GODS"
+		},
+		{
+			"id": "20034",
+			"name": "CATEGORY_ELEMENTAL_MINIONS",
+			"text": "ELEMENTAL MINIONS"
+		},
+		{
+			"id": "20035",
+			"name": "CATEGORY_WHIRLWINDS",
+			"text": "WHIRLWINDS"
+		}
+	],
+	"collections": [
+		{
+			"category_id": 131,
+			"category_lang_id": 20001,
+			"units": [
+				2241,
+				2242,
+				2243
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 665
+		},
+		{
+			"category_id": 132,
+			"category_lang_id": 20002,
+			"units": [
+				2267,
+				2268
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 670
+		},
+		{
+			"category_id": 133,
+			"category_lang_id": 20003,
+			"units": [
+				2281,
+				2282,
+				2283
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 675
+		},
+		{
+			"category_id": 134,
+			"category_lang_id": 20004,
+			"units": [
+				2284,
+				2285,
+				2286
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 680
+		},
+		{
+			"category_id": 135,
+			"category_lang_id": 20005,
+			"units": [
+				2287,
+				2288
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 685
+		},
+		{
+			"category_id": 136,
+			"category_lang_id": 20006,
+			"units": [
+				2289,
+				2290,
+				2291
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 690
+		},
+		{
+			"category_id": 137,
+			"category_lang_id": 20007,
+			"units": [
+				2295,
+				2296,
+				2297
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 695
+		},
+		{
+			"category_id": 138,
+			"category_lang_id": 20008,
+			"units": [
+				2299,
+				2301
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 700
+		},
+		{
+			"category_id": 139,
+			"category_lang_id": 20009,
+			"units": [
+				2302,
+				2303,
+				2304
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 705
+		},
+		{
+			"category_id": 140,
+			"category_lang_id": 20010,
+			"units": [
+				2305,
+				2306,
+				2307,
+				2314
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 710
+		},
+		{
+			"category_id": 141,
+			"category_lang_id": 20011,
+			"units": [
+				2308,
+				2313
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 715
+		},
+		{
+			"category_id": 142,
+			"category_lang_id": 20012,
+			"units": [
+				2309,
+				2310,
+				2311,
+				2312
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 720
+		},
+		{
+			"category_id": 143,
+			"category_lang_id": 20013,
+			"units": [
+				2370,
+				2371,
+				2372,
+				2373,
+				2374
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 725
+		},
+		{
+			"category_id": 144,
+			"category_lang_id": 20014,
+			"units": [
+				2315,
+				2316,
+				2317
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 730
+		},
+		{
+			"category_id": 145,
+			"category_lang_id": 20015,
+			"units": [
+				2321,
+				2322,
+				2323
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 735
+		},
+		{
+			"category_id": 146,
+			"category_lang_id": 20016,
+			"units": [
+				2318,
+				2319,
+				2320
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 740
+		},
+		{
+			"category_id": 147,
+			"category_lang_id": 20017,
+			"units": [
+				2333,
+				2334,
+				2335
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 745
+		},
+		{
+			"category_id": 148,
+			"category_lang_id": 20018,
+			"units": [
+				2324,
+				2325,
+				2326
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 750
+		},
+		{
+			"category_id": 149,
+			"category_lang_id": 20019,
+			"units": [
+				2327,
+				2328,
+				2329
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 755
+		},
+		{
+			"category_id": 150,
+			"category_lang_id": 20020,
+			"units": [
+				2330,
+				2331,
+				2332
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 760
+		},
+		{
+			"category_id": 151,
+			"category_lang_id": 20021,
+			"units": [
+				2336,
+				2338,
+				2337,
+				2342,
+				2343
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 765
+		},
+		{
+			"category_id": 152,
+			"category_lang_id": 20022,
+			"units": [
+				2339,
+				2340,
+				2341
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 770
+		},
+		{
+			"category_id": 153,
+			"category_lang_id": 20023,
+			"units": [
+				2363,
+				2364,
+				2365
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 775
+		},
+		{
+			"category_id": 154,
+			"category_lang_id": 20024,
+			"units": [
+				2344,
+				2345,
+				2346
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 780
+		},
+		{
+			"category_id": 155,
+			"category_lang_id": 20025,
+			"units": [
+				2354,
+				2355,
+				2356
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 785
+		},
+		{
+			"category_id": 156,
+			"category_lang_id": 20026,
+			"units": [
+				2366,
+				2367,
+				2368
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 790
+		},
+		{
+			"category_id": 157,
+			"category_lang_id": 20027,
+			"units": [
+				2347,
+				2348,
+				2349
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 795
+		},
+		{
+			"category_id": 158,
+			"category_lang_id": 20028,
+			"units": [
+				2351,
+				2352,
+				2353
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 800
+		},
+		{
+			"category_id": 159,
+			"category_lang_id": 20029,
+			"units": [
+				2357,
+				2358,
+				2359
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 805
+		},
+		{
+			"category_id": 160,
+			"category_lang_id": 20030,
+			"units": [
+				2360,
+				2361,
+				2362
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 810
+		},
+		{
+			"category_id": 161,
+			"category_lang_id": 20031,
+			"units": [
+				2148,
+				2169,
+				2237
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 815
+		},
+		{
+			"category_id": 162,
+			"category_lang_id": 20032,
+			"units": [
+				2149,
+				2159,
+				2161,
+				2168,
+				2170
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 820
+		},
+		{
+			"category_id": 163,
+			"category_lang_id": 20033,
+			"units": [
+				2350,
+				2369,
+				2153,
+				2155
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 825
+		},
+		{
+			"category_id": 164,
+			"category_lang_id": 20034,
+			"units": [
+				2076,
+				2078,
+				2084,
+				2091,
+				2092
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 830
+		},
+		{
+			"category_id": 165,
+			"category_lang_id": 20035,
+			"units": [
+				2083,
+				2110,
+				2154,
+				2104
+			],
+			"rewards": 2022,
+			"cost": 150,
+			"costs": null,
+			"position": 835
+		}
+	],
+	"unit_packs": [
+		{
+			"id": 2,
+			"name": "Legends Pack",
+			"banner": "Quest Legends Included",
+			"img": "hardcore.png",
+			"price": {
+				"g": 30000
+			},
+			"max_purchable": 0,
+			"tooltip": "The bosses of the islands\njoin your army!",
+			"description": "Golems, giant vipers, mummies, Balrogs and wizards: the legends you fought on the islands now fight for you!",
+			"data": "Quest legends and a chance of any unit",
+			"pack_category": {
+				"0": 0,
+				"custom": 6.0,
+				"2": 4.0
+			},
+			"custom": [
+				{
+					"id": 615,
+					"chances": 8
+				},
+				{
+					"id": 635,
+					"chances": 8
+				},
+				{
+					"id": 653,
+					"chances": 8
+				},
+				{
+					"id": 683,
+					"chances": 6
+				},
+				{
+					"id": 652,
+					"chances": 6
+				},
+				{
+					"id": 651,
+					"chances": 6
+				},
+				{
+					"id": 641,
+					"chances": 5
+				},
+				{
+					"id": 896,
+					"chances": 4
+				},
+				{
+					"id": 746,
+					"chances": 4
+				},
+				{
+					"id": 650,
+					"chances": 3
+				},
+				{
+					"id": 2112,
+					"chances": 3
+				}
+			],
+			"carrusel": [
+				{
+					"id": 615,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 635,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 653,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 683,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 652,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 651,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 641,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 896,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 746,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 650,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2112,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				}
+			]
+		},
+		{
+			"id": 3,
+			"name": "Gladiators Pack",
+			"banner": "Gladiators Included",
+			"img": "gladiators.png",
+			"price": {
+				"c": 8
+			},
+			"max_purchable": 0,
+			"tooltip": "Gladiators Pack\nFrom the arena to\nyour army!",
+			"description": "Swords, spears, chariots and the mighty Caesar Gladiator: the champions of the arena!",
+			"data": "18 gladiators, from rookie to Caesar",
+			"pack_category": {
+				"0": 0,
+				"custom": 9.0,
+				"2": 1.0
+			},
+			"custom": [
+				{
+					"id": 2105,
+					"chances": 10
+				},
+				{
+					"id": 2106,
+					"chances": 10
+				},
+				{
+					"id": 2116,
+					"chances": 8
+				},
+				{
+					"id": 2158,
+					"chances": 8
+				},
+				{
+					"id": 2118,
+					"chances": 6
+				},
+				{
+					"id": 2117,
+					"chances": 5
+				},
+				{
+					"id": 2108,
+					"chances": 5
+				},
+				{
+					"id": 2107,
+					"chances": 5
+				},
+				{
+					"id": 2109,
+					"chances": 4
+				},
+				{
+					"id": 2125,
+					"chances": 4
+				},
+				{
+					"id": 2126,
+					"chances": 4
+				},
+				{
+					"id": 2143,
+					"chances": 3
+				},
+				{
+					"id": 2144,
+					"chances": 3
+				},
+				{
+					"id": 2150,
+					"chances": 3
+				},
+				{
+					"id": 2135,
+					"chances": 2
+				},
+				{
+					"id": 2136,
+					"chances": 2
+				},
+				{
+					"id": 2151,
+					"chances": 2
+				},
+				{
+					"id": 2157,
+					"chances": 1
+				}
+			],
+			"carrusel": [
+				{
+					"id": 2105,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2106,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2116,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2158,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2118,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2117,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2108,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2107,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2109,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2125,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2126,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2143,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2144,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2150,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2135,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2136,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2151,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2157,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				}
+			]
+		},
+		{
+			"id": 4,
+			"name": "Furious Dragons Pack",
+			"banner": "x10 Dragons Chance",
+			"img": "furious_dragon.png",
+			"price": {
+				"c": 25
+			},
+			"max_purchable": 0,
+			"tooltip": "Furious Dragons Pack\nDragon bosses and\nrare draggies!",
+			"description": "Furious, Crimson Scale and Golden dragons, the Saint George Dragon and their draggies!",
+			"data": "Dragons, dragon bosses and draggies",
+			"pack_category": {
+				"0": 0,
+				"custom": 9.0,
+				"2": 1.0
+			},
+			"custom": [
+				{
+					"id": 638,
+					"chances": 10
+				},
+				{
+					"id": 651,
+					"chances": 8
+				},
+				{
+					"id": 2001,
+					"chances": 6
+				},
+				{
+					"id": 2288,
+					"chances": 6
+				},
+				{
+					"id": 649,
+					"chances": 5
+				},
+				{
+					"id": 657,
+					"chances": 4
+				},
+				{
+					"id": 887,
+					"chances": 4
+				},
+				{
+					"id": 739,
+					"chances": 3
+				},
+				{
+					"id": 740,
+					"chances": 3
+				},
+				{
+					"id": 2287,
+					"chances": 1
+				}
+			],
+			"carrusel": [
+				{
+					"id": 638,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 651,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2001,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2288,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 649,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 657,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 887,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 739,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 740,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2287,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				}
+			]
+		},
+		{
+			"id": 5,
+			"name": "Gods & Colossus Pack",
+			"banner": "Gods Included",
+			"img": "gods_colossus.png",
+			"price": {
+				"c": 40
+			},
+			"max_purchable": 0,
+			"tooltip": "Gods & Colossus Pack\nSummon the gods\nof the elements!",
+			"description": "Genesis gods, elemental goddesses, tiny gods and their minions!",
+			"data": "Gods, colossus and their minions",
+			"pack_category": {
+				"0": 0,
+				"custom": 9.0,
+				"2": 1.0
+			},
+			"custom": [
+				{
+					"id": 2149,
+					"chances": 8
+				},
+				{
+					"id": 2159,
+					"chances": 8
+				},
+				{
+					"id": 2161,
+					"chances": 8
+				},
+				{
+					"id": 2168,
+					"chances": 8
+				},
+				{
+					"id": 2170,
+					"chances": 8
+				},
+				{
+					"id": 2076,
+					"chances": 6
+				},
+				{
+					"id": 2078,
+					"chances": 6
+				},
+				{
+					"id": 2084,
+					"chances": 6
+				},
+				{
+					"id": 2091,
+					"chances": 6
+				},
+				{
+					"id": 2092,
+					"chances": 6
+				},
+				{
+					"id": 2153,
+					"chances": 3
+				},
+				{
+					"id": 2155,
+					"chances": 3
+				},
+				{
+					"id": 2148,
+					"chances": 2
+				},
+				{
+					"id": 2169,
+					"chances": 2
+				},
+				{
+					"id": 2237,
+					"chances": 2
+				},
+				{
+					"id": 2113,
+					"chances": 1
+				},
+				{
+					"id": 2350,
+					"chances": 1
+				},
+				{
+					"id": 2369,
+					"chances": 1
+				}
+			],
+			"carrusel": [
+				{
+					"id": 2149,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2159,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2161,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2168,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2170,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2076,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2078,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2084,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2091,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2092,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2153,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2155,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2148,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2169,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2237,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2113,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2350,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				},
+				{
+					"id": 2369,
+					"scale": 1.0,
+					"orientation": "4",
+					"offset": -40
+				}
+			]
+		},
+		{
+			"id": 6,
+			"tooltip": "Epic Dragons Pack\nThe most powerful\nepic dragons!",
+			"description": "Shogun, Laser, Ghost, Black Demon and more epic dragons!",
+			"data": "Epic dragons and a chance of any unit",
+			"pack_category": {
+				"0": 0,
+				"custom": 7.0,
+				"2": 3.0
+			}
+		},
+		{
+			"id": 7,
+			"tooltip": "Savage & Ancients Pack\nSavage and ancient\ndragons!",
+			"description": "Savage dragons of every element and ancient dragons!",
+			"data": "Savage and ancient dragons",
+			"pack_category": {
+				"0": 0,
+				"custom": 7.0,
+				"2": 3.0
+			}
+		},
+		{
+			"id": 8,
+			"name": "Ancient Dragons Pack",
+			"banner": "x8 Ancients Chance",
+			"price": {
+				"c": 45
+			},
+			"tooltip": "Ancient Dragons Pack\nOnly ancient dragons!",
+			"description": "Rune, Cerberus, Abyss, Devil and the Dark Horror ancient dragons!",
+			"data": "Ancient dragons only",
+			"pack_category": {
+				"0": 0,
+				"custom": 10.0,
+				"2": 0
+			}
+		}
+	]
+}
