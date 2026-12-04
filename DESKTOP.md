@@ -115,6 +115,30 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - Les avatars du jeu (`config/avatars.json`) ne s'affichaient pas en mode desktop : leur adresse contient le port
     du serveur qui les a enregistrés (il change à chaque lancement) et rien n'est téléchargé hors ligne. Ils sont
     maintenant servis depuis `templates/`, et les seigneurs rivaux ont chacun un portrait (`pic` dans `rivals.json`).
+- **L'Éclipse de la Lune Noire** (`config/content/saga_eclipse.json`) : une saga de trois îles d'aventure, avec six
+  nouvelles créatures. Une lune noire a avalé le soleil ; Nyxara, la Reine sans Lune, change les créatures des îles.
+  Les trois îles occupent les emplacements « ? » de la carte des quêtes que le jeu d'origine n'a jamais ouverts
+  (*Monde > Quêtes*, pages 6 et 7) ; chaque chapitre s'ouvre une fois le précédent gagné, et son texte raconte
+  l'histoire au chargement :
+  1. **Cendrelune** (niveau 25) : l'avant-poste de Nyxara, des golems aux yeux violets et des loups sans lune.
+     Victoire : 2 Golems de l'Éclipse ; 3 étoiles : un Loup sans Lune.
+  2. **Givre Noir** (niveau 30) : une forteresse gelée, sur un sol de glace qu'aucune île du jeu n'avait, où le
+     gardien des glaces est devenu le Colosse de l'Éclipse. Victoire : le Loup-garou de la Lune d'Argent ;
+     3 étoiles : le Colosse de l'Éclipse.
+  3. **Trône Noir** (niveau 35) : le trône de Nyxara au-dessus des nuages, gardé par le Dragon de l'Éclipse.
+     Victoire : le Dragon de l'Éclipse ; 3 étoiles : Nyxara elle-même.
+
+  Les créatures arrivent dans l'entrepôt (une seule fois par récompense). Fonctionnement :
+  - le client lit les îles dans la config (`globals.SE_ISLES` : boutons de la carte, verrou du chapitre précédent,
+    classe de quête, texte de chargement, sol) : `tools/patch_client_isles.py` ; le serveur les construit à partir
+    des `isles` d'un fichier `config/content/saga_*.json` (une île sans carte dans `villages/quests/` est ignorée) ;
+  - les cartes de combat sont écrites par `tools/make_saga_maps.py` (graine fixe) ;
+  - les créatures ont leurs propres sprites, faits à partir d'unités existantes avec de nouvelles couleurs
+    (`tools/make_creature.py` : recoloration des images et des formes, nouveaux noms de classes pour que le
+    jeu les charge à côté de l'original) ;
+  - les îles de la carte des quêtes sont peintes par `tools/make_isle_art.py` : la silhouette « ? » est effacée,
+    une île d'une autre page est détourée et recolorée, et les créatures y sont posées, rendues par Ruffle
+    (`tools/render_creature.py`, rendu sur fond noir et sur fond blanc pour retrouver la transparence).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
