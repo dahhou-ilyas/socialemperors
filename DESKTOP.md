@@ -80,6 +80,11 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     dans le jeu d'origine, abandonner tout de suite en rapportait le plus (50 points). Le client est corrigé par
     `tools/patch_client_pvp.py` et la valeur est dans `config/patch/3-pvp_honor.json`.
   - La vengeance depuis le journal d'attaques fonctionne (`pvp/pool/check`).
+  - En combat, la mort d'une unité touchée par une tour de défense s'arrêtait à moitié (erreur du client à chaque
+    tour détruite ou attaquante), et le minuteur des dragons lanceurs d'œufs continuait après leur mort en levant
+    une erreur à chaque tick : corrigé par `tools/patch_client_battle.py` (1.4.07 et 0.9.26b).
+  - La recherche d'adversaire choisit parmi les rivaux sans bouclier, au plus près du niveau du joueur ; elle tirait
+    au hasard jusqu'à 2 200 fois et pouvait échouer (500 or perdus) alors que des rivaux étaient disponibles.
   - **Trophées d'événement** : les clés du Dragon de Pâques, du Défi d'ivoire et de la Forge de nuit, et les cornes
     de la Forge infernale, ne venaient que d'amis invités (ou de cash) : hors de portée d'une partie solo. Chaque
     seigneur rival battu pendant un événement remplit maintenant une clé (une corne sur l'île), une fois par rival et
