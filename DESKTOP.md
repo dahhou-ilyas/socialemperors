@@ -37,6 +37,10 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   tournent automatiquement, une semaine chacun. Chaque nouvelle édition d'un événement repart de zéro pour le joueur.
   Réglage : `event_calendar` dans `server_config.json` (`enabled`, `days_per_event`, `rotation`).
   Avec `"enabled": false`, la liste `events` (dates fixes) est utilisée comme avant.
+  - Dans la fenêtre de l'Île de la Forge infernale, chaque objet avait l'image, le compteur et le bouton d'un autre
+    (le crâne s'appelait « Cuivre », « Forger » était sous le minerai de fer) : Ruffle ne parcourt pas la liste des
+    objets dans le même ordre que Flash. Le bouton d'achat du croc recouvrait la carte du crâne et disparaissait à la
+    fin du temps de recharge. Corrigé dans le client par `tools/patch_client_forge.py`.
 - **Chroniques de l'Empire** : 17 nouveaux objectifs de fin de partie après « Golden Hall »
   (nids de dragons et de monstres, temple du dragon suprême, îles en 2 et 3 étoiles, JcJ…), avec des récompenses en or.
   Les rangs des niveaux et d'honneur sont traduits (`RANK_<NOM>`, `HONOR_RANK_<id>`).
@@ -53,7 +57,7 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   ce qui est incohérent (unité inconnue, déjà dans une collection, sans image) est ignoré et signalé dans le journal.
 - **La Frontière** : l'île passe de 9 à 25 parcelles. Les 16 parcelles autour du carré 3 × 3 (l'anneau
   extérieur de la grille 5 × 5) s'achètent comme les autres, avec le panneau « À vendre », une fois une parcelle
-  voisine possédée : chaque joueur dessine la forme de son île. Prix progressifs, de 600 000 à 4 000 000 d'or
+  voisine possédée (au-dessus, en dessous, ou à gauche ou à droite sur la même rangée) : chaque joueur dessine la forme de son île. Prix progressifs, de 600 000 à 4 000 000 d'or
   (ou 65 à 140 cash), et 5 objectifs « Frontière » (12, 15, 19, 22 et 25 parcelles).
   - Le client du jeu est modifié par `tools/patch_client_lands.py` (déjà appliqué aux fichiers de `assets/flash/`,
     `--check` pour vérifier) ; les prix sont dans `config/content/lands_frontier.json`.
