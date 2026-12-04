@@ -43,7 +43,7 @@ WEEKLY_LORD_SCORES = (0.40, 0.93)
 NUM_PLAYERS = 4
 # strength of each lord's team, relative to the player's team
 LORD_STRENGTHS = (0.75, 0.9, 1.05)
-WEEKLY_STRENGTHS = (0.9, 1.0, 1.1)
+WEEKLY_STRENGTHS = (0.8, 0.9, 1.0)
 # units that do not fight in an arena
 GROUPS_NOT_FIGHTING = ("siege", "kamikaze", "worker", "pet", "cow", "sheep", "cart", "horse", "boar")
 # formations 0-3 (classic, tortoise, assault, aggressive) are the player's, facing right; 4-7 are the

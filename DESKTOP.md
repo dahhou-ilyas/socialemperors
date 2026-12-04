@@ -102,7 +102,14 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   le prix de chaque tournoi change chaque jour. Quitter avant le premier match rembourse l'entrée.
   - Serveur : `tournament.py` (état dans `privateState._tournament`) et les services `tournaments/*.php` de
     `server.py` ; activation, images et grilles des quatre formations (classique, tortue, assaut, agressive, et leur
-    miroir pour le défenseur) dans `config/patch/4-tournament.json`. Le tournoi hebdomadaire reste fermé.
+    miroir pour le défenseur) dans `config/patch/4-tournament.json`.
+  - **Tournoi de la semaine** (bouton *Weekly Tournament*, compte à rebours jusqu'au lundi 00:00 UTC) : même partie
+    contre trois des douze seigneurs, mais le prix dépend du classement de la semaine (onglet *Résultats*) : le
+    meilleur tournoi du joueur face aux meilleurs scores des seigneurs, qui jouent un tournoi presque chaque jour
+    (scores tirés de la semaine et du seigneur : le classement est le même d'une visite à l'autre). En fin de
+    semaine, les dix premiers gagnent l'or et le dragon de leur place, versés à la visite suivante dans les
+    ressources et l'entrepôt (`settle_weekly`, état dans `privateState._weekly`). Le client numérotait le top 10
+    à partir de 0 : corrigé par `tools/patch_client_tournament.py`.
   - En arène, le minuteur de bombardement d'un dragon continuait après sa mort : corrigé par
     `tools/patch_client_battle.py`.
   - Les avatars du jeu (`config/avatars.json`) ne s'affichaient pas en mode desktop : leur adresse contient le port
