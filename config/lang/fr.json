@@ -2096,5 +2096,17 @@
 	"INVITE_HIRE_BODY": "Invitez vos amis à bâtir leur propre empire !",
 	"INVITE_HIRE_REQUEST_TITLE": "Bâtissez votre empire !",
 	"INVITE_HIRE_REQUEST_BODY": "Venez bâtir votre empire à côté du mien !",
-	"POPUP_TOURNAMENT_INSCRIPTION": "Inscription"
+	"POPUP_TOURNAMENT_INSCRIPTION": "Inscription",
+	"SAGA_ECLIPSE_1_DESCRIP": "L'Éclipse de la Lune Noire, chapitre 1. Une lune noire a avalé le soleil. Sur l'île de Cendrelune, les golems s'éveillent les yeux violets et les loups hurlent à une lune qui n'existe pas. Détruisez l'avant-poste de Nyxara, la Reine sans Lune ! Récompense : 2 Golems de l'Éclipse (un Loup sans Lune avec 3 étoiles).",
+	"SAGA_ECLIPSE_2_DESCRIP": "L'Éclipse de la Lune Noire, chapitre 2. Nyxara a changé le gardien des glaces en Colosse de l'Éclipse. Dans sa forteresse gelée, un Loup-garou de la Lune d'Argent attend, enchaîné. Brisez la forteresse et libérez-le ! Récompense : le Loup-garou de la Lune d'Argent (le Colosse de l'Éclipse avec 3 étoiles).",
+	"SAGA_ECLIPSE_3_DESCRIP": "L'Éclipse de la Lune Noire, dernier chapitre. Au-dessus des nuages, Nyxara trône, gardée par le Dragon de l'Éclipse. Vainquez la Reine sans Lune et rendez le soleil aux îles ! Récompense : le Dragon de l'Éclipse (Nyxara vous rejoint avec 3 étoiles).",
+	"ITEM_6301_NAME": "Golem de l'Éclipse",
+	"ITEM_6302_NAME": "Loup sans Lune",
+	"ITEM_6303_NAME": "Nyxara, la Reine sans Lune",
+	"ITEM_6304_NAME": "Colosse de l'Éclipse",
+	"ITEM_6305_NAME": "Dragon de l'Éclipse",
+	"ITEM_6306_NAME": "Loup-garou de la Lune d'Argent",
+	"ITEM_6311_NAME": "Cendrelune",
+	"ITEM_6312_NAME": "Givre Noir",
+	"ITEM_6313_NAME": "Trône de la Lune Noire"
 }

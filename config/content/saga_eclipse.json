@@ -1,0 +1,28 @@
+{
+	"name": "The Black Moon Eclipse",
+	"description": "A saga of three adventure islands (the three islands of the map of the quests the original game never opened), with six new creatures. Needs tools/patch_client_isles.py in the client.",
+	"new_items": [
+		{"id": 6301, "from": 2145, "unset": ["breeding_order", "sm_training_time", "pack_num", "pack_category", "pack_chance"], "set": {"name": "Eclipse Golem", "img_name": "se_eclipse_golem", "attack": 58, "life": 2300, "xp": 40, "achievement": 0, "new_item": 1}},
+		{"id": 6302, "from": 735, "set": {"name": "Moonless Wolf", "img_name": "se_moonless_wolf", "attack": 44, "life": 1250, "population": 4, "xp": 45, "achievement": 0, "new_item": 1}},
+		{"id": 6303, "from": 731, "set": {"name": "Nyxara, the Moonless Queen", "img_name": "se_nyxara", "attack": 70, "life": 3200, "attack_range": 8, "population": 6, "groups": "ranged medium normal", "xp": 90, "achievement": 0, "new_item": 1}},
+		{"id": 6304, "from": 2235, "unset": ["breeding_order", "sm_training_time", "pack_num", "pack_category", "pack_chance"], "set": {"name": "Eclipse Colossus", "img_name": "se_eclipse_colossus", "attack": 112, "life": 4900, "achievement": 0, "new_item": 1}},
+		{"id": 6305, "from": 2241, "set": {"name": "Eclipse Dragon", "img_name": "se_eclipse_dragon", "attack": 180, "life": 7400, "achievement": 0, "new_item": 1}},
+		{"id": 6306, "from": 791, "set": {"name": "Silver Moon Werewolf", "img_name": "se_silvermoon_werewolf", "attack": 52, "life": 1800, "xp": 60, "achievement": 0, "new_item": 1}},
+		{"id": 6311, "from": 1506, "set": {"name": "Ashmoon Isle"}},
+		{"id": 6312, "from": 1506, "set": {"name": "Blackfrost Isle"}},
+		{"id": 6313, "from": 1506, "set": {"name": "Black Moon Throne"}}
+	],
+	"isles": [
+		{"quest": "100000101", "island": 6311, "x": 4210, "y": 235, "class": 4, "text": 20101, "min_level": 25,
+		 "rewards": {"win": {"u": {"6301": 2}}, "win3": {"u": {"6302": 1}}}},
+		{"quest": "100000102", "island": 6312, "x": 4180, "y": 520, "class": 3, "text": 20102, "min_level": 30, "requires": "100000101",
+		 "rewards": {"win": {"u": {"6306": 1}}, "win3": {"u": {"6304": 1}}}},
+		{"quest": "100000103", "island": 6313, "x": 4898, "y": 490, "class": 1, "text": 20103, "min_level": 35, "requires": "100000102",
+		 "rewards": {"win": {"u": {"6305": 1}}, "win3": {"u": {"6303": 1}}}}
+	],
+	"strings": [
+		{"id": 20101, "name": "SAGA_ECLIPSE_1_DESCRIP", "text": "The Black Moon Eclipse, chapter 1. A black moon has swallowed the sun. On Ashmoon Isle the golems wake with violet eyes and the wolves howl at a moon that is not there. Destroy the outpost of Nyxara, the Moonless Queen! Reward: 2 Eclipse Golems (a Moonless Wolf on 3 stars)."},
+		{"id": 20102, "name": "SAGA_ECLIPSE_2_DESCRIP", "text": "The Black Moon Eclipse, chapter 2. Nyxara has turned the ice guardian into the Eclipse Colossus. In its frozen fortress a Silver Moon Werewolf waits in chains. Break the fortress and set him free! Reward: the Silver Moon Werewolf (the Eclipse Colossus on 3 stars)."},
+		{"id": 20103, "name": "SAGA_ECLIPSE_3_DESCRIP", "text": "The Black Moon Eclipse, last chapter. Above the clouds Nyxara sits on her throne, guarded by the Eclipse Dragon. Defeat the Moonless Queen and give the sun back to the islands! Reward: the Eclipse Dragon (Nyxara joins you on 3 stars)."}
+	]
+}

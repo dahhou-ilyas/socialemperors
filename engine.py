@@ -136,6 +136,9 @@ quest_ids = [
 	"100000090",	# gods
 	"100000091",
 	"100000092",
+	"100000101",	# The Black Moon Eclipse (config/content/saga_eclipse.json)
+	"100000102",
+	"100000103",
 ]
 
 # survival maps

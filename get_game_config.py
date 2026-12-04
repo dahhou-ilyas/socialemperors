@@ -428,19 +428,92 @@ _CONTENT_UNIT_FIELDS = {
 	"population", "training_time", "potion", "giftable", "new_item", "units_limit", "groups",
 }
 
+def _apply_content_new_items(entries, by_id, fname):
+	# new items, each a copy of an existing item ("from") with its own fields ("set"):
+	# new creatures (their graphics made by tools/make_creature.py) and new islands
+	added = 0
+	for entry in entries:
+		new_id = str(entry["id"])
+		if new_id in by_id:
+			log.info(f" * [{fname}] Item id {new_id} already exists, skipped")
+			continue
+		base = by_id.get(str(entry["from"]))
+		if not base:
+			log.info(f" * [{fname}] Item {new_id}: unknown item {entry['from']} to copy, skipped")
+			continue
+		item = dict(base)
+		for key in entry.get("unset", []):
+			item.pop(key, None)
+		for key, value in entry.get("set", {}).items():
+			item[key] = str(value) if isinstance(base.get(key), str) else value
+		item["id"] = new_id
+		img = item.get("img_name", "")
+		if item.get("type") == "u" and not os.path.isfile(os.path.join(ASSETS_DIR, "buildingsprites", f"{img}.swf")):
+			log.info(f" * [{fname}] Item {new_id}: no sprite {img}.swf, skipped")
+			continue
+		__game_config["items"].append(item)
+		by_id[new_id] = item
+		added += 1
+	return added
+
+# Adventure islands of config/content/saga_*.json ("isles"), in the map of the quests.
+# The client (tools/patch_client_isles.py) reads globals.SE_ISLES; the rewards stay on the server.
+_content_isles = {}
+
+def _apply_content_isles(isles, by_id, fname):
+	from bundle import QUESTS_DIR
+	g = __game_config["globals"]
+	added = 0
+	for isle in isles:
+		quest = str(isle["quest"])
+		island = str(isle["island"])
+		if quest in g["ISLE_ORDER"]:
+			log.info(f" * [{fname}] Quest {quest} already in the map, skipped")
+			continue
+		# the quest id must also be in engine.quest_ids (the server answers its map and keeps its stars)
+		if island not in by_id or not os.path.isfile(os.path.join(QUESTS_DIR, f"{quest}.save.json")):
+			log.info(f" * [{fname}] Quest {quest}: unknown island item {island} or no map villages/quests/{quest}.save.json, skipped")
+			continue
+		cfg = g.setdefault("SE_ISLES", {"list": [], "island": {}, "requires": {}, "quest": {}, "ids": []})
+		cfg["list"].append([quest, int(island), int(isle["x"]), int(isle["y"])])
+		cfg["ids"].append(quest)
+		cfg["island"][island] = quest
+		if isle.get("requires"):
+			cfg["requires"][quest] = str(isle["requires"])
+		cfg["quest"][quest] = [int(isle.get("class", 2)), int(isle["text"]), int(island)]
+		g["ISLE_ORDER"].append(quest)
+		# the client locks an island while the islands before it in ISLE_ORDER are not won:
+		# these are locked by their level and by "requires" (checked by the patched client)
+		g["UNLOCKED_FOREVER_QUESTS"].append(quest)
+		if isle.get("min_level"):
+			g["QUESTS_MIN_LEVELS"][quest] = int(isle["min_level"])
+		_content_isles[quest] = isle
+		added += 1
+	return added
+
+def get_content_isle(quest_id):
+	"""The island of config/content of a quest id (its rewards...), or None."""
+	return _content_isles.get(str(quest_id))
+
 def apply_content_units():
 	content_dir = os.path.join(CONFIG_DIR, "content")
 	if not os.path.isdir(content_dir):
 		return
 	by_id = {str(item["id"]): item for item in __game_config["items"]}
 	for fname in sorted(os.listdir(content_dir)):
-		if not (fname.startswith("units_") and fname.endswith(".json")):
+		if not (fname.startswith(("units_", "saga_")) and fname.endswith(".json")):
 			continue
 		try:
 			pack = json.load(open(os.path.join(content_dir, fname), 'r', encoding='utf-8'))
 		except ValueError:
 			log.info(f" * Invalid unit pack: {fname}")
 			continue
+		new_items = _apply_content_new_items(pack.get("new_items", []), by_id, fname)
+		if new_items:
+			log.info(f" * New items: {pack.get('name', fname)} ({new_items} items)")
+		isles = _apply_content_isles(pack.get("isles", []), by_id, fname)
+		if isles:
+			log.info(f" * New islands: {pack.get('name', fname)} ({isles} quests)")
 		_apply_content_strings(pack.get("strings", []), fname)
 		_apply_content_collections(pack.get("collections", []), by_id, fname)
 		_apply_content_unit_packs(pack.get("unit_packs", []), by_id, fname)
@@ -457,7 +530,8 @@ def apply_content_units():
 				# keep the config's own type for each field (most numbers are strings)
 				item[key] = str(value) if isinstance(item.get(key), str) else value
 			changed += 1
-		log.info(f" * Unit pack: {pack.get('name', fname)} ({changed} units)")
+		if changed or "units" in pack:
+			log.info(f" * Unit pack: {pack.get('name', fname)} ({changed} units)")
 
 def apply_content_strings():
 	# "strings" of the other content files (units_*.json apply their own)

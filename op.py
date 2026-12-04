@@ -1268,6 +1268,23 @@ def cmd_start_quest_new(player, cmd, args, gameversion, last_town_id):
 
 	return True
 
+def _give_isle_rewards(player, quest_id, difficulty, rank):
+	# islands of config/content/saga_*.json: units for the first win, and for the first win on 3 stars
+	isle = get_content_isle(quest_id)
+	if not isle:
+		return
+	from tournament import give_prize
+	rewards = isle.get("rewards", {})
+	given = []
+	if rank == 0 and rewards.get("win"):
+		give_prize(player, rewards["win"])
+		given.append(rewards["win"])
+	if difficulty >= 3 and rank < 3 and rewards.get("win3"):
+		give_prize(player, rewards["win3"])
+		given.append(rewards["win3"])
+	if given:
+		log.info(f"Quest {quest_id}: rewards {given}")
+
 def cmd_end_quest(player, cmd, args, gameversion, last_town_id):
 	# json
 	data = json.loads(args[0])
@@ -1317,6 +1334,7 @@ def cmd_end_quest(player, cmd, args, gameversion, last_town_id):
 		honor_points = 0
 		if rank == None:
 			rank = 0
+		_give_isle_rewards(player, quest_id, difficulty, rank)
 		if difficulty > rank:
 			honor_points = cfg_globals["HONOR_POINT_QUEST_FIRST_TIME"][difficulty - 1]
 		else:

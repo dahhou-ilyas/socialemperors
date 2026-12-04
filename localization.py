@@ -86,6 +86,22 @@ def localize_config(config, lang):
 			cid: {**cat, "sub": [{**sub, "name": sub_name(sub.get("name", ""))} for sub in cat.get("sub", [])]}
 			for cid, cat in categories.items()
 		} if isinstance(categories, dict) else categories
+	# Names and descriptions of the items added by config/content (ITEM_<id>_NAME, ITEM_<id>_DESC)
+	items = config.get("items", [])
+	ikey = (lang, "items", id(items))
+	if ikey not in _localized_strings:
+		def item_text(item):
+			name = translations.get(f"ITEM_{item.get('id')}_NAME")
+			desc = translations.get(f"ITEM_{item.get('id')}_DESC")
+			if name is None and desc is None:
+				return item
+			item = dict(item)
+			if name is not None:
+				item["name"] = name
+			if desc is not None:
+				item["description"] = desc
+			return item
+		_localized_strings[ikey] = [item_text(i) for i in items]
 	return {**config, "localization_strings": _localized_strings[key], "goals": _localized_strings[gkey],
 		"levels": _localized_strings[lkey], "honor_levels": _localized_strings[hkey],
-		"categories": _localized_strings[ckey]}
+		"categories": _localized_strings[ckey], "items": _localized_strings[ikey]}
