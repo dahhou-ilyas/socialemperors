@@ -128,7 +128,8 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   3. **Trône Noir** (niveau 35) : le trône de Nyxara au-dessus des nuages, gardé par le Dragon de l'Éclipse.
      Victoire : le Dragon de l'Éclipse ; 3 étoiles : Nyxara elle-même.
 
-  Les créatures arrivent dans l'entrepôt (une seule fois par récompense). Fonctionnement :
+  Les créatures arrivent dans l'entrepôt (une seule fois par récompense). Quatre objectifs suivent la saga, après
+  les Chroniques de l'Empire (`config/content/goals_eclipse.json`). Fonctionnement :
   - le client lit les îles dans la config (`globals.SE_ISLES` : boutons de la carte, verrou du chapitre précédent,
     classe de quête, texte de chargement, sol) : `tools/patch_client_isles.py` ; le serveur les construit à partir
     des `isles` d'un fichier `config/content/saga_*.json` (une île sans carte dans `villages/quests/` est ignorée) ;

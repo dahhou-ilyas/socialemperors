@@ -2108,5 +2108,13 @@
 	"ITEM_6306_NAME": "Loup-garou de la Lune d'Argent",
 	"ITEM_6311_NAME": "Cendrelune",
 	"ITEM_6312_NAME": "Givre Noir",
-	"ITEM_6313_NAME": "Trône Noir"
+	"ITEM_6313_NAME": "Trône Noir",
+	"GOAL_3201_TITLE": "La lune noire se lève",
+	"GOAL_3201_DESC": "Une lune noire a avalé le soleil et les golems de Cendrelune s'éveillent les yeux violets. Partez pour Cendrelune (Monde > Quêtes) et détruisez l'avant-poste de Nyxara !",
+	"GOAL_3202_TITLE": "Briser le givre noir",
+	"GOAL_3202_DESC": "Dans la forteresse gelée de Givre Noir, un Loup-garou de la Lune d'Argent attend, enchaîné. Gagnez le deuxième chapitre de l'Éclipse et libérez-le !",
+	"GOAL_3203_TITLE": "La Reine sans Lune",
+	"GOAL_3203_DESC": "Nyxara attend sur son trône, au-dessus des nuages. Vainquez la Reine sans Lune et rendez le soleil aux îles !",
+	"GOAL_3204_TITLE": "Maître de l'Éclipse",
+	"GOAL_3204_DESC": "Seuls les plus braves remportent le trône de la lune noire en 3 étoiles. Réussissez, et Nyxara elle-même rejoindra votre armée !"
 }

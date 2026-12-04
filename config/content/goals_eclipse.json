@@ -1,0 +1,58 @@
+{
+	"name": "The Black Moon Eclipse",
+	"description": "Goals of the saga of config/content/saga_eclipse.json, after the Chronicles of the Empire",
+	"goals": [
+		{
+			"types": "complete_quest",
+			"reward": 1200,
+			"title": "The black moon rises",
+			"description": "A black moon has swallowed the sun and the golems of Ashmoon Isle wake with violet eyes. Sail to Ashmoon Isle (World > Quests) and destroy the outpost of Nyxara!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3201,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_07.png",
+			"params": "{\"id\":\"100000101\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 1500,
+			"title": "Break the black frost",
+			"description": "In the frozen fortress of Blackfrost, a Silver Moon Werewolf waits in chains. Win the second chapter of the Eclipse and set him free!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3202,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_04.png",
+			"params": "{\"id\":\"100000102\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 2000,
+			"title": "The Moonless Queen",
+			"description": "Nyxara waits on her throne above the clouds. Defeat the Moonless Queen and give the sun back to the islands!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3203,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_08.png",
+			"params": "{\"id\":\"100000103\",\"difficulty\":1,\"ammount\":1}"
+		},
+		{
+			"types": "complete_quest",
+			"reward": 3000,
+			"title": "Master of the Eclipse",
+			"description": "Only the bravest win the throne of the black moon on 3 stars. Do it, and Nyxara herself will join your army!",
+			"orders": 1,
+			"instructions": "",
+			"id": 3204,
+			"min_level": 1,
+			"image": "none",
+			"characters": "nino_03.png",
+			"params": "{\"id\":\"100000103\",\"difficulty\":3,\"ammount\":3}"
+		}
+	]
+}
