@@ -143,6 +143,18 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - les îles de la carte des quêtes sont peintes par `tools/make_isle_art.py` : la silhouette « ? » est effacée,
     une île d'une autre page est détourée et recolorée, et les créatures y sont posées, rendues par Ruffle
     (`tools/render_creature.py`, rendu sur fond noir et sur fond blanc pour retrouver la transparence).
+- **La Légion d'Acier** (contenu de Social Wars, voir `docs/FUSION_SOCIAL_WARS.md`) : après la saga de l'Éclipse,
+  l'armée de l'Ère d'Acier arrive dans la boutique (onglet Attaque, après les casernes) : 69 bâtiments
+  d'entraînement (académies, garages, hangars, usines à robots) et l'unité que chacun entraîne (soldats, bazookas,
+  chars, jeeps, hélicoptères, avions, croisés, elfes de l'espace, mechs), du niveau 41 au niveau 72. Chaque
+  bâtiment s'améliore comme une caserne (Académie I → V). Fonctionnement :
+  - `tools/import_socialwars.py <dossier socialwarriors>` lit le dépôt Social Wars et écrit le pack
+    `config/content/units_steel_legion.json` (nouvel id = 30000 + id Social Wars, prix en ressources du jeu,
+    niveaux après 40, groupes, vol), copie les sprites, les vignettes et les effets de tir ;
+  - l'arme de chaque unité est lue dans le client de Social Wars (son registre d'unités) ; le client du jeu la lit
+    dans la config (`globals.SE_PROJECTILES`, rempli par le champ `projectile` d'un pack) :
+    `tools/patch_client_projectiles.py` (sinon toutes les unités importées tireraient des flèches) ;
+  - `tools/avm2.py` désassemble le code d'un client Flash (utilisé par l'import, utile pour les patchs).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

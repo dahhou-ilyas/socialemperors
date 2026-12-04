@@ -1,0 +1,298 @@
+"""Imports content of Social Wars (github.com/AcidCaos/socialwarriors) into the game.
+
+Both games run on the same engine: a sprite of Social Wars plays in our client as it is (same
+symbol structure, same animations). The import gives every item a new id (30000 + its id in
+Social Wars: the ids of the two games overlap) and the fields of our config:
+
+- prices: one resource (cost, cost_type) instead of several (costs). Both games price in the
+  same units (Academy I and Barracks I both cost 125 wood): a building keeps its price, steel
+  becomes stone; a unit costs the sum of its resources in gold (Social Empires units cost
+  gold), or its cash price;
+- levels: the content arrives after the saga of the Eclipse (level 40): a level of Social Wars
+  L becomes 40 + 0.6 L;
+- groups (melee/ranged, size, speed) and flying, from the unit;
+- the weapon: our client gives a hard-coded projectile to each unit id, an arrow to the others.
+  The weapon of each unit is read in the client of Social Wars (its registry of unit
+  delegates: projectile of the delegate of the unit), its effect is copied to assets/fx and
+  the item gets "projectile" (globals.SE_PROJECTILES: tools/patch_client_projectiles.py).
+  Effects whose name exists in our game with another picture get a new name (p.swCannon).
+
+What is imported (LEGION): the training buildings of the army of Social Wars (academies,
+garages, hangars, factories) and the unit each one trains: in our game a training building
+trains one unit (trains), as in Social Wars (trains_ids). They are sold in the Army tab of the
+store, after the buildings of the game (display_order 100+), line by line. The units keep their names (the items of the game are not translated).
+
+Writes:
+  assets/buildingsprites/<img>.swf, assets/buildingthumbs/<img>.jpg, assets/fx/<effect>.swf
+  config/content/units_steel_legion.json (new_items, loaded by get_game_config.py)
+
+Usage: python tools/import_socialwars.py <socialwarriors folder>
+"""
+import json
+import os
+import shutil
+import struct
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from avm2 import abc_blocks, disassemble, ints  # noqa: E402
+from make_creature import rename_abc, rename_symbols  # noqa: E402
+from patch_client_lands import Abc, abc_offset, read_swf, tags  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ID_OFFSET = 30000
+CLIENT = "assets/flash/Debug_1.5.4.swf"  # the client of Social Wars that is not obfuscated
+PACK = "config/content/units_steel_legion.json"
+
+# training buildings of Social Wars (ids), by line
+LEGION = [
+	30, 41, 42, 143, 144,  # Academy I-V: Soldier I-V
+	31, 43, 44, 141, 142,  # Bazooka Academy I-V
+	38, 62, 63, 150, 151,  # Tank Academy I-V
+	40, 64, 65,  # Jeep garage I-III
+	54, 55, 56, 146, 147,  # Helicopter Hangar I-V
+	37, 76, 77,  # Hangar I-III: Aircraft I-III
+	145, 149, 148, 129, 130, 131, 82, 84, 85,  # mortar, antiaircraft, demolition, flamethrower...
+	154, 155, 156, 157, 158, 159, 160, 161, 162, 168, 169, 170, 171, 172,  # crusaders and robo-soldiers
+	276, 277, 278, 279, 280, 281, 282, 286, 288, 289, 290, 291, 292,  # space elves
+	301, 284, 287, 283, 270, 269, 210,  # bots and mechs
+]
+
+# the weapon of a ranged unit the registry does not name, by group_type
+DEFAULT_WEAPON = {"AIR_VEHICLE": "p.rocketM", "ROBOT": "p.laserBlue", "DRAGON": "p.laserBlue",
+	"LONG_RANGE": "p.cannon", "LAND_VEHICLE": "p.missileM"}
+
+# Army tab of the store: Infantry 31, Archers 32, Cavalry 33, Siege weapons 34, Specials 35;
+# (subcategory of the training building, store_groups of the unit) by group_type of the unit:
+# soldiers are infantry, bazookas and mortars shoot from afar, vehicles are the cavalry
+SUBCATEGORY = {"SHORT_RANGE": ("31", "Infantry"), "MELEE": ("31", "Infantry"),
+	"LONG_RANGE": ("32", "Archery"), "LAND_VEHICLE": ("33", "Cavalry"),
+	"AIR_VEHICLE": ("35", "Specials"), "ROBOT": ("35", "Specials"), "DRAGON": ("35", "Specials")}
+
+UNIT_BASE = "509"  # Spearman: the fields of a unit of our config
+BUILDING_BASE = "38"  # Barracks I: the fields of a training building
+
+
+def new_id(sw_id):
+	return ID_OFFSET + int(sw_id)
+
+
+def level(sw_level):
+	return 40 + round(0.6 * int(sw_level))
+
+
+def first_img(item):
+	return item["img_name"].split(",")[0].strip()
+
+
+# ---------------------------------------------------------------- weapons
+
+def weapons(sw_dir):
+	"""{unit id: projectile name or None} from the registry of unit delegates of the client:
+	registerDelegate(new SomeDelegate({pDef: ProjectileDefinition.X, ...}), Constants.ID_UNIT_A, ...)"""
+	abcb = next(abc_blocks(os.path.join(sw_dir, CLIENT)))
+	abc = Abc(abcb)
+	I = ints(abcb)
+	code = {b[2]: disassemble(abcb, abc, b, I) for b in abc.bodies}
+	consts, names = {}, {}
+	for ops in code.values():
+		for (_, op0, a0), (_, op1, a1) in zip(ops, ops[1:]):
+			if op1 != "initproperty" or not a1 or not isinstance(a1[0], str):
+				continue
+			if op0 in ("pushbyte", "pushshort", "pushint", "pushuint") and a1[0].startswith("ID_"):
+				consts[a1[0]] = int(a0[0])
+			elif op0 == "pushstring" and a1[0].startswith(("P_", "B_", "T_")):
+				names[a1[0]] = a0[0]
+	# ProjectileDefinition.X = new ProjectileDefinition(...).set({projectileID: ProjectilesNames.P_Y})
+	pdefs = {}
+	for ops in code.values():
+		current = projectile = None
+		for _, op, args in ops:
+			if op == "findproperty":
+				current, projectile = args[0], None
+			elif op == "getproperty" and str(args[0]).startswith("P_") and projectile is None:
+				projectile = args[0]
+			elif op == "initproperty" and args[0] == current and projectile:
+				pdefs[current] = projectile
+	registry = max(code.values(), key=lambda ops: sum(1 for _, op, a in ops if a and a[0] == "registerDelegate"))
+	out = {}
+	k = 0
+	while k < len(registry):
+		if registry[k][1] == "findpropstrict" and registry[k][2] == ["registerDelegate"]:
+			j = k + 1
+			while not (registry[j][1] == "callpropvoid" and registry[j][2][0] == "registerDelegate"):
+				j += 1
+			projectile = None
+			ids = []
+			for _, op, args in registry[k + 1:j]:
+				if op != "getproperty":
+					continue
+				name = args[0]
+				if name in consts and name.startswith("ID_UNIT"):
+					ids.append(consts[name])
+				elif projectile is None and str(name).startswith("P_"):
+					projectile = names.get(name)
+				elif projectile is None and name in pdefs:
+					projectile = names.get(pdefs[name])
+			for i in ids:
+				out[str(i)] = projectile
+			k = j
+		k += 1
+	return out
+
+
+def copy_effect(sw_dir, name):
+	"""Copies the effect p.<name>.swf to assets/fx; the name it has in our game."""
+	src = os.path.join(sw_dir, "assets", "fx", f"{name}.swf")
+	if not os.path.isfile(src):
+		return None
+	dst = os.path.join(ROOT, "assets", "fx", f"{name}.swf")
+	if not os.path.isfile(dst):
+		shutil.copyfile(src, dst)
+		return name
+	if open(src, "rb").read() == open(dst, "rb").read():
+		return name
+	# same name, another picture: p.cannon -> p.swCannon (class and symbol renamed)
+	short = name.split(".", 1)[1]
+	new_short = "sw" + short[0].upper() + short[1:]
+	new = f"p.{new_short}"
+	dst = os.path.join(ROOT, "assets", "fx", f"{new}.swf")
+	if not os.path.isfile(dst):
+		version, body = read_swf(src)
+		out = bytearray()
+		for code, tag_start, start, end in tags(body):
+			if code is None:
+				out += body[:end]
+				continue
+			payload = body[start:end]
+			if code == 82:
+				off = abc_offset(body, start, code) - start
+				payload = payload[:off] + rename_abc(payload[off:], short, new_short)
+			elif code == 76:
+				payload = rename_symbols(payload, short, new_short)
+			else:
+				out += body[tag_start:end]
+				continue
+			out += struct.pack("<HI", (code << 6) | 0x3F, len(payload)) + payload
+		with open(dst, "wb") as f:
+			f.write(b"CWS" + bytes([version]) + struct.pack("<I", len(out) + 8) + zlib.compress(bytes(out), 9))
+	return new
+
+
+# ---------------------------------------------------------------- items
+
+def cost(costs, unit):
+	costs = json.loads(costs or "{}")
+	if "c" in costs:
+		return costs["c"], "c"
+	if unit:
+		return sum(costs.values()), "g"
+	(kind, value), = costs.items()
+	return value, {"o": "g"}.get(kind, kind)
+
+
+def groups(u):
+	ranged = int(u["attack_range"]) > 1
+	pop = int(u["population"])
+	size = "small" if pop <= 1 else "medium" if pop <= 3 else "big"
+	vel = int(u["velocity"])
+	speed = "slow" if vel <= 3 else "normal" if vel <= 5 else "fast"
+	return f"{'ranged' if ranged else 'melee'} {size} {speed}"
+
+
+def unit_entry(u, weapon):
+	value, kind = cost(u["costs"], True)
+	flying = u["group_type"] in ("AIR_VEHICLE", "DRAGON") or "ft_flying" in (u["properties"] or "")
+	entry = {"id": new_id(u["id"]), "from": int(UNIT_BASE), "set": {
+		"name": u["name"].strip(), "img_name": first_img(u), "in_store": 0,
+		"cost": value, "cost_type": kind, "cost_unit_cash": int(u["cost_unit_cash"] or 1),
+		"xp": max(int(u["xp"]), value // 10 if kind == "g" else 0),  # our units: a tenth of their price
+		"min_level": level(u["min_level"]),
+		"attack": int(u["attack"]), "defense": int(u["defense"]), "life": int(u["life"]),
+		"velocity": int(u["velocity"]), "attack_range": int(u["attack_range"]),
+		"attack_interval": int(u["attack_interval"]), "population": int(u["population"]),
+		"groups": groups(u), "flying": 1 if flying else 0, "giftable": 0,
+		"achievement": 0, "achievement_desc": "",
+		"store_groups": SUBCATEGORY.get(u["group_type"], ("35", "Specials"))[1],
+	}}
+	if int(u["attack_range"]) > 1:
+		entry["projectile"] = weapon or DEFAULT_WEAPON.get(u["group_type"], "p.bullet")
+	return entry
+
+
+def building_entry(b, unit, imported, order):
+	value, kind = cost(b["costs"], False)
+	up = b["upgrades_to"]
+	return {"id": new_id(b["id"]), "from": int(BUILDING_BASE), "set": {
+		"name": b["name"].strip(), "img_name": first_img(b), "in_store": 1,
+		"cost": value, "cost_type": kind, "xp": int(b["xp"]), "min_level": level(b["min_level"]),
+		"width": int(b["width"]), "height": int(b["height"]), "life": int(b["life"]),
+		"trains": new_id(unit["id"]),
+		"upgrades_to": new_id(up) if up in imported else 0,
+		"subcategory_id": SUBCATEGORY.get(unit["group_type"], ("35", "Specials"))[0],
+		"display_order": order,
+		"giftable": 0, "achievement": 0, "achievement_desc": "",
+	}}
+
+
+def copy_graphics(sw_dir, item):
+	img = first_img(item)
+	shutil.copyfile(os.path.join(sw_dir, "assets", "sprites", f"{img}.swf"),
+		os.path.join(ROOT, "assets", "buildingsprites", f"{img}.swf"))
+	thumb = os.path.join(sw_dir, "assets", "thumbs", f"{img}.jpg")
+	if os.path.isfile(thumb):
+		shutil.copyfile(thumb, os.path.join(ROOT, "assets", "buildingthumbs", f"{img}.jpg"))
+
+
+def main(argv):
+	if not argv:
+		print(__doc__)
+		return 2
+	sw_dir = argv[0]
+	config = json.load(open(os.path.join(sw_dir, "config", "main.json"), encoding="utf-8"))
+	by_id = {i["id"]: i for i in config["items"]}
+	ours = {i["id"] for i in json.load(open(os.path.join(ROOT, "config", "main.json"), encoding="utf-8"))["items"]}
+	weapon = weapons(sw_dir)
+	imported = {str(b) for b in LEGION}
+	units, buildings = [], []
+	effects = {}
+	for bid in LEGION:
+		b = by_id[str(bid)]
+		u = by_id[b["trains_ids"]]
+		for item in (b, u):
+			if str(new_id(item["id"])) in ours:
+				raise SystemExit(f"id {new_id(item['id'])} is already an item of the game")
+		entry = unit_entry(u, weapon.get(u["id"]))
+		if "projectile" in entry:
+			name = entry["projectile"]
+			if name not in effects:
+				effects[name] = copy_effect(sw_dir, name)
+			if effects[name]:
+				entry["projectile"] = effects[name]
+			else:
+				del entry["projectile"]
+		units.append(entry)
+		buildings.append(building_entry(b, u, imported, 100 + len(buildings)))
+		copy_graphics(sw_dir, b)
+		copy_graphics(sw_dir, u)
+	pack = {
+		"name": "The Steel Legion",
+		"description": "The army of Social Wars (tools/import_socialwars.py): its training buildings and their units, "
+			"after the saga of the Eclipse. Needs tools/patch_client_projectiles.py in the client.",
+		"new_items": buildings + units,
+	}
+	with open(os.path.join(ROOT, PACK), "w", encoding="utf-8") as f:
+		json.dump(pack, f, indent="\t", ensure_ascii=False)
+		f.write("\n")
+	renamed = {k: v for k, v in effects.items() if v and v != k}
+	print(f"{PACK}: {len(buildings)} buildings, {len(units)} units; effects: {sorted(v for v in effects.values() if v)}"
+		f"{'; renamed: ' + str(renamed) if renamed else ''}")
+	missing = sorted(k for k, v in effects.items() if not v)
+	if missing:
+		print(f"effects not found (the units shoot arrows): {missing}")
+	return 0
+
+
+if __name__ == "__main__":
+	sys.exit(main(sys.argv[1:]))

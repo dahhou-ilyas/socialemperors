@@ -35,7 +35,7 @@ progression ; le contenu de Social Wars y entre comme une nouvelle époque de l'
   → Patch client : l'arme d'une unité est lue d'abord dans la config (`globals.SE_PROJECTILES`), sinon dans
   la table d'origine. Les fichiers d'effets de Social Wars (`p.bullet`, `p.tankMissile`, `p.missileM`,
   `p.laserBlue`…) sont copiés dans `assets/fx/` ; 8 noms existent dans les deux jeux avec un contenu différent
-  (`p.cannon`, `p.laser`, `p.arrow`…) et sont renommés (`p.sw_cannon`…).
+  (`p.cannon`, `p.laser`, `p.arrow`…) et sont renommés quand ils sont importés (`p.cannon` → `p.swCannon`).
 - **Les mécaniques propres à Social Wars** (laboratoire de recherche, fusion atomique, maison des enchères,
   pétrole et acier, missions scénarisées) sont dans le client Social Wars : on ne les reprend pas. Leur contenu
   (unités, défenses, décors, cartes) est repris avec les mécaniques de Social Empires.
@@ -80,6 +80,23 @@ recalées sur les unités Social Empires de même puissance pour garder l'équil
 | 4 | Défenses et décors de l'Ère d'Acier | pose dans le village, combat contre les tourelles |
 | 5 | Saga 2 « La Faille d'Acier » : cartes de mission converties, textes, récompenses, objectifs, image de carte | chaque chapitre joué, captures |
 | 6 | Encyclopédie : filtre Ère d'Acier ; documentation | captures |
+
+### Avancement
+
+- **Étapes 1 à 3 faites.** `tools/patch_client_projectiles.py` (appliqué au client), `tools/import_socialwars.py`
+  et le pack `config/content/units_steel_legion.json` : 69 bâtiments d'entraînement et 69 unités, 11 effets de tir
+  (`p.bullet`, `p.bulletBig`, `p.missileM`, `p.rocketM`, `p.laserBlue`, `p.swCannon`…), 51 Mo.
+  Vérifié en jeu : l'Académie I s'achète (onglet Attaque, après les casernes) et se pose, entraîne des Soldats,
+  s'améliore en Académie II qui entraîne des Soldats II ; au combat (Île mystérieuse) les soldats tirent des balles
+  aux côtés des dragons, sans erreur dans la console.
+- Choix faits à l'import :
+  - un bâtiment garde son prix (l'acier devient de la pierre, le pétrole de l'or), une unité coûte la somme de ses
+    ressources en or et rapporte un dixième de son prix en XP, comme les unités du jeu ;
+  - niveau = 40 + 0,6 × niveau Social Wars (Académie I : 41 … Char V : 72) ;
+  - les noms restent ceux du jeu d'origine (les objets du jeu ne sont pas traduits) ;
+  - onglets : soldats → Infanterie, bazookas et mortiers → Archers, véhicules terrestres → Cavalerie, avions,
+    robots et mechs → Spéciaux ;
+  - non importés : ouvriers, soigneurs, animaux, bateaux et camions, frappe aérienne, Ms. Evilia.
 
 Les outils restent reproductibles : tout est généré depuis le dépôt Social Wars (chemin passé en argument),
 rien n'est modifié à la main dans les fichiers produits.
