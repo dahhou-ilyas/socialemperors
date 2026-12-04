@@ -463,6 +463,14 @@ def _apply_content_new_items(entries, by_id, fname):
 		added += 1
 	return added
 
+# Shapes of the ground of an island ("tiles" of an isle: a name or 25 frames, row by row), for the
+# grounds with shores (desert, ice, jungle, mineral): 3 inside, 5 sea, 6/7/8/9 shore at the
+# top/bottom/left/right, 10/11/12/13 corners (top-left, top-right, bottom-left, bottom-right).
+ISLE_SHAPES = {
+	# the island fills the map, a beach all around
+	"coast": [10, 6, 6, 6, 11, 8, 3, 3, 3, 9, 8, 3, 3, 3, 9, 8, 3, 3, 3, 9, 12, 7, 7, 7, 13],
+}
+
 # Adventure islands of config/content/saga_*.json ("isles"), in the map of the quests.
 # The client (tools/patch_client_isles.py) reads globals.SE_ISLES; the rewards stay on the server.
 _content_isles = {}
@@ -490,6 +498,11 @@ def _apply_content_isles(isles, by_id, fname):
 		cfg["quest"][quest] = [int(isle.get("class", 2)), int(isle["text"]), int(island)]
 		if isle.get("terrain"):  # a ground of the client (Constants.ID_LAND_*): "ID_LAND_HIELO" for ice
 			cfg["quest"][quest].append(str(isle["terrain"]))
+		tiles = isle.get("tiles")
+		if isinstance(tiles, str):
+			tiles = ISLE_SHAPES.get(tiles)
+		if tiles and len(tiles) == 25:  # frames of the 5 x 5 big tiles of the ground: tools/patch_client_shores.py
+			cfg.setdefault("tiles", {})[quest] = [int(t) for t in tiles]
 		g["ISLE_ORDER"].append(quest)
 		# the client locks an island while the islands before it in ISLE_ORDER are not won:
 		# these are locked by their level and by "requires" (checked by the patched client)

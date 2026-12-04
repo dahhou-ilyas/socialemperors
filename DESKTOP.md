@@ -155,6 +155,16 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
     dans la config (`globals.SE_PROJECTILES`, rempli par le champ `projectile` d'un pack) :
     `tools/patch_client_projectiles.py` (sinon toutes les unités importées tireraient des flèches) ;
   - `tools/avm2.py` désassemble le code d'un client Flash (utilisé par l'import, utile pour les patchs).
+- **Des îles avec une vraie côte** : les sols des îles (désert, jungle, glace, minerai) ont une plage, une eau
+  turquoise peu profonde, de l'écume et une côte découpée au lieu d'un losange de couleur plate coupé net ;
+  l'intérieur a des nuances (dunes, herbe sèche, neige et glace, roche) sans joint entre les tuiles. Fonctionnement :
+  - `tools/make_shores.py <desert|ice|jungle|mineral> <original.swf> <out.swf>` redessine les images d'un sol
+    (`assets/buildingsprites/terreno*.swf`) : la bande de côte (une image miroir pour les 4 côtés), les pointes
+    des coins et l'intérieur, à partir d'un bruit périodique (graine fixe) ;
+  - `tools/preview_island.py <sol> coast <out.png>` montre une île sans lancer de combat ;
+  - les îles des sagas et les îles « hardcore » étaient un seul sol plat sans rivage : le client lit maintenant les
+    25 grandes tuiles d'une île dans la config (`globals.SE_ISLES.tiles`, `"tiles": "coast"` dans une île de
+    `config/content/saga_*.json`) : `tools/patch_client_shores.py`.
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).

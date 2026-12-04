@@ -16,13 +16,13 @@
 		{"id": 6314, "from": 1506, "set": {"name": "Total Eclipse"}}
 	],
 	"isles": [
-		{"quest": "100000101", "island": 6311, "x": 4210, "y": 235, "class": 4, "text": 20101, "min_level": 25,
+		{"quest": "100000101", "tiles": "coast", "island": 6311, "x": 4210, "y": 235, "class": 4, "text": 20101, "min_level": 25,
 		 "rewards": {"win": {"u": {"6301": 2}}, "win3": {"u": {"6302": 1}}}},
-		{"quest": "100000102", "island": 6312, "x": 4180, "y": 520, "class": 3, "terrain": "ID_LAND_HIELO", "text": 20102, "min_level": 30, "requires": "100000101",
+		{"quest": "100000102", "tiles": "coast", "island": 6312, "x": 4180, "y": 520, "class": 3, "terrain": "ID_LAND_HIELO", "text": 20102, "min_level": 30, "requires": "100000101",
 		 "rewards": {"win": {"u": {"6306": 1}}, "win3": {"u": {"6304": 1}}}},
 		{"quest": "100000103", "island": 6313, "x": 4898, "y": 490, "class": 1, "text": 20103, "min_level": 35, "requires": "100000102",
 		 "rewards": {"win": {"u": {"6305": 1}}, "win3": {"u": {"6303": 1}}}},
-		{"quest": "100000104", "island": 6314, "x": 4426, "y": 462, "class": 5, "text": 20104, "min_level": 40, "requires": "100000103",
+		{"quest": "100000104", "tiles": "coast", "island": 6314, "x": 4426, "y": 462, "class": 5, "text": 20104, "min_level": 40, "requires": "100000103",
 		 "rewards": {"win": {"g": 500000, "u": {"6305": 2}}, "win3": {"u": {"6308": 1}}}}
 	],
 	"strings": [
