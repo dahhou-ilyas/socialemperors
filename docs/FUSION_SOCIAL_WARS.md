@@ -4,6 +4,8 @@ But : agrandir le jeu avec le contenu de Social Wars (dépôt `AcidCaos/socialwa
 deuxième jeu collé à côté. Il n'y a qu'un client (Social Empires), un serveur, une économie, une
 progression ; le contenu de Social Wars y entre comme une nouvelle époque de l'histoire.
 
+Captures du résultat (saga, combats, encyclopédie) : [CAPTURES.md](CAPTURES.md).
+
 ## 1. Ce que l'analyse a montré
 
 ### Les deux jeux partagent le même moteur
