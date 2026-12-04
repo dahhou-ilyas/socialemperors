@@ -453,6 +453,13 @@ def _apply_content_new_items(entries, by_id, fname):
 			continue
 		__game_config["items"].append(item)
 		by_id[new_id] = item
+		projectile = entry.get("projectile")
+		if projectile and os.path.isfile(os.path.join(ASSETS_DIR, "fx", f"{projectile}.swf")):
+			# the weapon of the unit (an effect of assets/fx): tools/patch_client_projectiles.py
+			__game_config["globals"].setdefault("SE_PROJECTILES", {})[new_id] = projectile
+		elif projectile:
+			# never a missing effect: the client would fail at each frame of the battle
+			log.info(f" * [{fname}] Item {new_id}: no effect {projectile}.swf, it shoots arrows")
 		added += 1
 	return added
 
