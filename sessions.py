@@ -22,6 +22,7 @@ from get_game_config import get_game_config
 from avatars import assign_random_avatar
 from bundle import VILLAGES_DIR, SAVES_DIR, ENEMIES_DIR, FRIENDS_DIR, OFFLINE_MODE
 from jsonio import load_json, write_json_atomic
+from rivals import ensure_rivals
 
 __villages = {}  # ALL static neighbors (excluding friend/ and enemy/)
 __saves = {}  # ALL saved villages
@@ -93,6 +94,7 @@ def load_saved_villages():
 	load_static_villages(True)
 	copy_static_friends()
 	load_friends(True)
+	ensure_rivals()
 	load_enemies(True)
 
 	pvp_pool_size = len(__pvp_pool)
@@ -538,7 +540,9 @@ def pvp_modify_victim(request, town_id = 0):
 	cfg_globals = get_game_config()["globals"]
 	honor = cfg_globals["HONOR_POINT_PVP_WIN_ATTACK"]
 	if not is_winner:
-		honor = int(round(100 * (1.0 - request["percentage"]) / 10) * cfg_globals["HONOR_POINT_PVP_LOSE_ATTACK"])
+		# a lost attack earns honour for the damage done (the client shows the same: tools/patch_client_pvp.py)
+		damage = max(0.0, min(1.0, float(request.get("percentage", 0))))
+		honor = int(round(100 * damage / 10) * cfg_globals["HONOR_POINT_PVP_LOSE_ATTACK"])
 
 	attacker = session(request["user_id"])
 	attacker["playerInfo"]["honor_points"] += honor

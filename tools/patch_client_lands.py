@@ -423,7 +423,9 @@ def abc_offset(body, start, code):
 	return pos + 1
 
 
-def patch_swf(body):
+def patch_swf(body, patch=None):
+	"""Rewrite the first ABC block of a SWF body with patch(abc) -> (new abc, report)."""
+	patch = patch or patch_abc
 	out = bytearray()
 	report = None
 	for code, tag_start, start, end in tags(body):
@@ -432,7 +434,7 @@ def patch_swf(body):
 			continue
 		if code in (72, 82) and report is None:
 			off = abc_offset(body, start, code)
-			new_abc, report = patch_abc(body[off:end])
+			new_abc, report = patch(body[off:end])
 			payload = body[start:off] + new_abc
 			out += struct.pack("<HI", (code << 6) | 0x3F, len(payload)) + payload
 			continue

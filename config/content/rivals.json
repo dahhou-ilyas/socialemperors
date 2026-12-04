@@ -1,0 +1,17 @@
+{
+	"_comment": "Rival lords: AI empires that can be attacked in PVP (World > PVP). Each one is built once, in the enemy/ folder of the game data, from a village layout of villages/. Levels are spread so every player finds rivals near their level.",
+	"rivals": [
+		{"pid": "200000001", "name": "Aldric", "level": 8, "template": "initial1407.json"},
+		{"pid": "200000002", "name": "Morgane", "level": 11, "template": "friend_static/AcidCaos.save.json"},
+		{"pid": "200000003", "name": "Garreth", "level": 15, "template": "friend_static/AcidCaos.save.json"},
+		{"pid": "200000004", "name": "Ysolde", "level": 20, "template": "Arthur32.json"},
+		{"pid": "200000005", "name": "Halvard", "level": 26, "template": "Arthur32.json"},
+		{"pid": "200000006", "name": "Kadir", "level": 32, "template": "Arthur32.json"},
+		{"pid": "200000007", "name": "Valère", "level": 38, "template": "Arthur30.json"},
+		{"pid": "200000008", "name": "Otwin", "level": 44, "template": "Arthur30.json"},
+		{"pid": "200000009", "name": "Casimir", "level": 50, "template": "Arthur31.json"},
+		{"pid": "200000010", "name": "Haruto", "level": 58, "template": "Arthur31.json"},
+		{"pid": "200000011", "name": "Lothar", "level": 66, "template": "Arthur30.json"},
+		{"pid": "200000012", "name": "Malkor", "level": 75, "template": "Arthur31.json"}
+	]
+}

@@ -63,6 +63,15 @@ Les réglages de la fenêtre sont dans `desktop-settings.json`. Changer la vites
   - En solo, l'exigence de voisins réels pour acheter une extension est retirée (elle bloquait la partie à la
     2e extension) : `lands.neighbors_required` dans `server_config.json`.
   - Le serveur vérifie chaque achat (parcelle de la grille, libre, voisine d'une parcelle possédée, prix existant).
+- **Seigneurs rivaux** (`config/content/rivals.json`) : 12 empires gérés par le jeu, du niveau 8 au niveau 75, à
+  attaquer dans *Monde > JcJ*. Sans eux, la recherche d'adversaire d'une partie solo échouait toujours après avoir
+  coûté 500 or. Chaque rival est créé une fois dans le dossier `enemy/` des données ; après une attaque il est
+  protégé par un bouclier pendant quelques heures (`pvp.shield_hours_after_attack_pve`) et ses ressources reviennent
+  avec le temps. Les victoires donnent de l'honneur, qui fait monter le rang d'honneur.
+  - Une attaque perdue rapporte de l'honneur selon les dégâts faits (0 à 10 points, une victoire en vaut 15) ;
+    dans le jeu d'origine, abandonner tout de suite en rapportait le plus (50 points). Le client est corrigé par
+    `tools/patch_client_pvp.py` et la valeur est dans `config/patch/3-pvp_honor.json`.
+  - La vengeance depuis le journal d'attaques fonctionne (`pvp/pool/check`).
 - **Encyclopédie** des unités et bâtiments (recherche, filtres par race et type, fiches détaillées).
 - **Traduction française** du jeu (`config/lang/fr.json`), y compris les nouveaux objectifs (`GOAL_<id>_TITLE` / `GOAL_<id>_DESC`).
 - **Rythme de partie** : `gameplay.speed` et `gameplay.harvest` dans `server_config.json` (ou le menu *Partie*).
